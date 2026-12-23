@@ -6,7 +6,7 @@ const PAL = {
   o:'#ff9a3c', O:'#c25e14', n:'#a07a52', N:'#6e4e30', l:'#c9c9d8', L:'#8a8aa0',
   d:'#4a4a62', v:'#b07aff', V:'#7240d0', e:'#1d1530', t:'#f2e2b0', T:'#cbb070',
   m:'#9ff5c0', x:'#ff2f6e', z:'#2b2b3d',
-  a:'#474d82', A:'#2c305a', i:'#a9add0', D:'#125a38'
+  a:'#474d82', A:'#2c305a', i:'#a9add0', D:'#125a38', Q:'#86152f'
 };
 const SPRITES = {
   fee: [
@@ -78,22 +78,39 @@ const SPRITES = {
     "...kAkkAAk......",
     "...kkkkkkk......"],
   rubis: [
-    "................",
-    "......kkkk......",
-    ".....kwxxxk.....",
-    "....kwxxxxxk....",
-    "...kwxxxxxxxk...",
-    "...kxxwxxxxxk...",
-    "...kxxxxxxxRk...",
-    "...kxxxxxxRRk...",
-    "...kxxxxxxRRk...",
-    "...kRxxxxRRRk...",
-    "....kRxxRRRk....",
-    ".....kRRRRk.....",
-    "......kRRk......",
     ".......kk.......",
-    "................",
-    "................"],
+    "......kldk......",
+    ".....kllddk.....",
+    "....kllyyddk....",
+    "...kllyxRyddk...",
+    "..kllyxwRRyddk..",
+    ".kllyxwxRRRyddk.",
+    "kllyxxxxRRRRyddk",
+    "kddYRRRRQQQQYzzk",
+    ".kddYRRRQQQYzzk.",
+    "..kddYRRQQYzzk..",
+    "...kddYRQYzzk...",
+    "....kddYYzzk....",
+    ".....kddzzk.....",
+    "......kdzk......",
+    ".......kk......."],
+  rubis_dore: [
+    ".......kk.......",
+    "......kyYk......",
+    ".....kyyYYk.....",
+    "....kyyddYYk....",
+    "...kyydyYdYYk...",
+    "..kyydywYYdYYk..",
+    ".kyydywyYYYdYYk.",
+    "kyydyyyyYYYYdYYk",
+    "kYYdYYYYOOOOdOOk",
+    ".kYYdYYYOOOdOOk.",
+    "..kYYdYYOOdOOk..",
+    "...kYYdYOdOOk...",
+    "....kYYddOOk....",
+    ".....kYYOOk.....",
+    "......kYOk......",
+    ".......kk......."],
   slime: [
     "................",
     "................",
@@ -393,6 +410,14 @@ function leverPied(rows, x0) {
 ['heros', 'heros_dos', 'heros_profil'].forEach((nom, i) => {
   SPRITES[`marche${i * 2 + 1}`] = leverPied(SPRITES[nom], 0);
   SPRITES[`marche${i * 2 + 2}`] = leverPied(SPRITES[nom], 8);
+});
+// Le rubis pas à pas (séance 1-9) : le contour, puis le carbone et le filet d'or.
+SPRITES.rubis_etape1 = SPRITES.rubis.map(rang => rang.replace(/[^k]/g, '.'));
+SPRITES.rubis_etape2 = SPRITES.rubis.map(rang => rang.replace(/[wxRQ]/g, '.'));
+// Les 4 images du rubis animé : l'éclat traverse la pierre, puis disparaît.
+const RUBIS_MAT = SPRITES.rubis.map(rang => rang.replace(/w/g, 'x'));
+[[[7, 5], [6, 6]], [[8, 6], [7, 7]], [[9, 7], [8, 8]], []].forEach((eclat, i) => {
+  SPRITES[`rubis_eclat${i + 1}`] = RUBIS_MAT.map((rang, y) => [...rang].map((c, x) => eclat.some(([a, b]) => a === x && b === y) ? 'w' : c).join(''));
 });
 function spriteSVG(name, size = 48, cls = '') {
   const rows = SPRITES[name];
