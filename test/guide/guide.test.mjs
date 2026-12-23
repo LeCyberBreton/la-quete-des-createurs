@@ -23,7 +23,7 @@ const NAMES = ['WORLDS', 'GLOSS', 'CHEATS', 'SPRITES', 'DEMOS', 'PAGES', 'TAGS',
 
 // A browser reduced to what the script needs to load and to render its pages.
 // Each call returns a new guide, so that no test depends on another.
-function loadGuide(saved = {}) {
+function loadGuide(saved = {}, session = {}) {
   const storage = (values = {}) => ({
     getItem: (key) => values[key] ?? null,
     setItem: (key, value) => { values[key] = value; },
@@ -31,7 +31,7 @@ function loadGuide(saved = {}) {
   const element = () => ({ style: { setProperty() {} }, dataset: {} });
   const context = createContext({
     localStorage: storage({ 'quete-createurs-v1': JSON.stringify(saved) }),
-    sessionStorage: storage(),
+    sessionStorage: storage(session),
     document: { addEventListener() {}, getElementById: element, documentElement: element() },
     window: { addEventListener() {} },
     setTimeout() {},
@@ -148,6 +148,30 @@ test('text typed by the reader is escaped', () => {
   assert.equal(g.tok('{PSEUDO}'), '&lt;img src=x onerror=alert(1)&gt;');
   assert.equal(g.tok('{FEE} {JEU}'), '&lt;b&gt; &lt;i&gt;');
   assert.doesNotMatch(g.tok(g.PAGES.profil()), /<img src=x/);
+});
+
+test('text typed by the reader cannot leave an attribute', () => {
+  const g = loadGuide({ pseudo: '" autofocus onfocus="alert(1)', jeu: "$'" });
+  assert.equal(g.tok('<i title="{PSEUDO}">'), '<i title="&quot; autofocus onfocus=&quot;alert(1)">');
+  assert.equal(g.tok('{JEU}'), '$&#39;');
+});
+
+test('a save made elsewhere cannot add HTML to the pages', () => {
+  const bad = '<img src=x onerror=alert(1)>';
+  const g = loadGuide({
+    xp: bad,
+    idees: [{ c: bad, t: bad }, null],
+    settings: { vol: `">${bad}`, pauseMin: `">${bad}`, theme: bad },
+    stats: { days: { [bad]: bad }, tr: bad, start: bad },
+  }, { 'parent-ok': '1' });
+  for (const name of ['accueil', 'profil', 'parent']) assert.doesNotMatch(g.tok(g.PAGES[name]()), /<img src=x/, name);
+});
+
+test('a normal save is read back unchanged', () => {
+  const save = { ...guide.DEF_STATE(), pseudo: 'Martin', fee: 'Lumi', jeu: "L'Aventure", xp: 1450, steps: { '1-1:0': 5 }, done: { '1-1': 6 },
+    hints: { '1-1': 7 }, chests: { '1-1': 8 }, quiz: { 1: 9 }, badges: { boss1: 10 }, idees: [{ c: '👾 Monstre', t: 'Dragon', d: 11 }], notes: 'Note',
+    settings: { sound: false, vol: 0.3, theme: 'nuit', pause: false, unlockAll: true, pauseMin: 30 }, stats: { tr: 1, gl: 2, days: { '2026-01-02': 3 }, start: 12 } };
+  assert.equal(JSON.stringify(loadGuide(save).S), JSON.stringify(save));
 });
 
 test('a damaged save does not prevent the guide from loading', () => {

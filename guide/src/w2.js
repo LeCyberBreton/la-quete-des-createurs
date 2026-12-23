@@ -238,7 +238,7 @@ func _on_body_entered(body: Node2D) -> void:
 `, 'GDScript', 'scripts/potion.gd')}
         ${info('Grâce au setter de Global, le HUD se met à jour tout seul ! Et grâce à <code>clampi</code>, impossible de dépasser 3 vies.')}`}
     ],
-    defi: {t: 'Le réceptacle de cœur', h: '<p>Crée un objet rare qui augmente le <b>maximum</b> de vies de 1 (et remplit toutes les vies). Le HUD doit alors afficher 4 cœurs !</p>', indice: 'Augmente <code>Global.vies_max</code>. Dans le HUD, au lieu d\'avoir 3 TextureRect fixes, tu peux en créer avec <code>TextureRect.new()</code> dans la boucle, ou en avoir préparé 8 cachés. Pense à envoyer un signal quand vies_max change.', solution: code(`
+    defi: {t: 'Le cœur bonus', h: '<p>Crée un objet rare qui augmente le <b>maximum</b> de vies de 1 (et remplit toutes les vies). Le HUD doit alors afficher 4 cœurs !</p>', indice: 'Augmente <code>Global.vies_max</code>. Dans le HUD, au lieu d\'avoir 3 TextureRect fixes, tu peux en créer avec <code>TextureRect.new()</code> dans la boucle, ou en avoir préparé 8 cachés. Pense à envoyer un signal quand vies_max change.', solution: code(`
 # global.gd : un setter aussi sur vies_max
 var vies_max: int = 3:
     set(valeur):

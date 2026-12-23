@@ -3,10 +3,27 @@ const KEY = 'quete-createurs-v1';
 const DEF_STATE = () => ({pseudo: '', fee: 'Lumi', jeu: '', xp: 0, steps: {}, done: {}, hints: {}, chests: {}, quiz: {}, badges: {}, idees: [], notes: '',
   settings: {sound: true, vol: 0.5, theme: 'jour', pause: true, unlockAll: false, pauseMin: 60}, parentHash: hash('1234'), stats: {tr: 0, gl: 0, days: {}, start: Date.now()}});
 function hash(s) { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return 'h' + h.toString(36); }
+// Relit une progression enregistrée ou importée : chaque valeur reprend le type
+// attendu, car un fichier ou un code reçu peut contenir n'importe quoi.
+function cleanState(raw) {
+  const def = DEF_STATE(), src = raw || {}, set = src.settings || {}, st = src.stats || {};
+  const num = (v, d) => v != null && Number.isFinite(Number(v)) ? Number(v) : d;
+  const text = (v, d) => typeof v === 'string' ? v : d;
+  const flag = (v, d) => v == null ? d : Boolean(v);
+  const marks = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v).map(([k, v]) => [k, num(v, 1)]));
+  return {
+    pseudo: text(src.pseudo, def.pseudo), fee: text(src.fee, def.fee), jeu: text(src.jeu, def.jeu), xp: Math.max(0, num(src.xp, def.xp)),
+    steps: marks(src.steps), done: marks(src.done), hints: marks(src.hints), chests: marks(src.chests), quiz: marks(src.quiz), badges: marks(src.badges),
+    idees: (Array.isArray(src.idees) ? src.idees : []).filter(x => x && typeof x.t === 'string').map(x => ({c: text(x.c, '✨ Autre'), t: x.t, d: num(x.d, 0)})),
+    notes: text(src.notes, def.notes),
+    settings: {sound: flag(set.sound, def.settings.sound), vol: Math.min(1, Math.max(0, num(set.vol, def.settings.vol))), theme: set.theme === 'nuit' ? 'nuit' : 'jour',
+      pause: flag(set.pause, def.settings.pause), unlockAll: flag(set.unlockAll, def.settings.unlockAll), pauseMin: Math.max(10, num(set.pauseMin, def.settings.pauseMin))},
+    parentHash: text(src.parentHash, def.parentHash),
+    stats: {tr: num(st.tr, 0), gl: num(st.gl, 0), days: marks(st.days), start: num(st.start, def.stats.start)}
+  };
+}
 let S;
-try { S = Object.assign(DEF_STATE(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEF_STATE(); }
-S.settings = Object.assign(DEF_STATE().settings, S.settings || {});
-S.stats = Object.assign(DEF_STATE().stats, S.stats || {});
+try { S = cleanState(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEF_STATE(); }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 let parentMode = sessionStorage.getItem('parent-ok') === '1';
 const $ = (q, el = document) => el.querySelector(q);
@@ -65,7 +82,7 @@ const BADGES = [
   ['marathon', '🔥', 'Marathon', 'Terminer 3 séances le même jour', () => Object.values(S.stats.days).some(v => v >= 3)],
   ['idee', '💡', 'Inventeur', 'Noter 3 idées dans le carnet', () => S.idees.length >= 3],
   ['sansIndice', '🧠', 'Esprit vif', 'Finir le Monde 1 sans aucun indice', () => S.quiz[1] && !WORLDS[0].seances.some(s => S.hints[s.id])],
-  ...[1, 2, 3, 4, 5, 6, 7].map(n => ['boss' + n, ['👑', '🦁', '🗿', '🤖', '❄️', '⚗️', '🌑'][n - 1], ['Rune du Roi Gluant', 'Rune du Sphinx', 'Rune de Jade', 'Rune d\'OMEGA-7', 'Rune de Givre', 'Rune de l\'Archimage', 'Rune de l\'Éclipse'][n - 1], 'Battre le boss du monde ' + n, () => !!S.quiz[n]]),
+  ...[1, 2, 3, 4, 5, 6, 7].map(n => ['boss' + n, ['👑', '🦁', '🗿', '🤖', '❄️', '⚗️', '🌑'][n - 1], ['Rune de Sire Gélatine', 'Rune du Sphinx', 'Rune de Jade', 'Rune d\'OMEGA-7', 'Rune de Givre', 'Rune de l\'Archimage', 'Rune de l\'Éclipse'][n - 1], 'Battre le boss du monde ' + n, () => !!S.quiz[n]]),
   ['alchi', '🧪', 'Alchimiste', 'Terminer la Tour des Arcanes', () => WORLDS[5] && WORLDS[5].seances.every(s => S.done[s.id])],
   ['bonus', '🎮', 'Maître de la manette', 'Terminer le chapitre bonus', () => { const b = WORLDS.find(w => w.bonus); return b && b.seances.every(s => S.done[s.id]); }],
   ['legende', '🌟', 'Légende', 'Atteindre le niveau Maître du Jeu', () => S.xp >= 4000]
@@ -76,9 +93,10 @@ function checkBadges() {
   }
 }
 /* ---------- Utilitaires ---------- */
-const nm = s => esc(s || '');
+// Texte saisi par le lecteur : les guillemets aussi, car il sert dans des attributs.
+const nm = s => esc(s || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 function tok(html) {
-  return html.replace(/\{PSEUDO\}/g, nm(S.pseudo || 'Héros')).replace(/\{FEE\}/g, nm(S.fee || 'Lumi')).replace(/\{JEU\}/g, nm(S.jeu || 'Mon Jeu'));
+  return html.replace(/\{PSEUDO\}/g, () => nm(S.pseudo || 'Héros')).replace(/\{FEE\}/g, () => nm(S.fee || 'Lumi')).replace(/\{JEU\}/g, () => nm(S.jeu || 'Mon Jeu'));
 }
 function worldUnlocked(w) { if (S.settings.unlockAll || parentMode) return true; if (w.id === 1) return true; if (w.bonus) return !!S.quiz[7]; return !!S.quiz[w.id - 1]; }
 function worldProgress(w) { const n = w.seances.length; const d = w.seances.filter(s => S.done[s.id]).length; return {n, d, pct: n ? d / n * 100 : 0}; }
@@ -304,7 +322,7 @@ PAGES.profil = () => {
   <div class="card"><h2>🔮 Mes runes (${Object.keys(S.badges).length}/${BADGES.length})</h2><div class="badges">${BADGES.map(([id, ico, name, desc]) => `<div class="badge ${S.badges[id] ? '' : 'off'}"><div style="font-size:32px">${ico}</div><b>${name}</b>${desc}</div>`).join('')}</div></div>
   <div class="card"><h2>💡 Mon carnet d'idées</h2><p class="muted">Note ici tes idées de monstres, de niveaux, d'objets ou d'histoire. Elles sont sauvegardées avec ta progression.</p>
     <div class="row"><select id="icat" class="inp" style="width:auto"><option>👾 Monstre</option><option>🗺️ Niveau</option><option>🗡️ Objet</option><option>📖 Histoire</option><option>🎵 Musique</option><option>✨ Autre</option></select><input id="itxt" class="inp" style="flex:1;min-width:180px" placeholder="Mon idée..."><button class="btn" id="iadd">Ajouter</button></div>
-    <div id="ilist">${S.idees.map((x, i) => `<div class="res" style="display:flex;gap:8px"><span>${x.c}</span><span style="flex:1">${nm(x.t)}</span><button class="btn small ghost" data-idel="${i}">✕</button></div>`).join('') || '<p class="muted">Ton carnet est vide pour l\'instant.</p>'}</div></div>
+    <div id="ilist">${S.idees.map((x, i) => `<div class="res" style="display:flex;gap:8px"><span>${nm(x.c)}</span><span style="flex:1">${nm(x.t)}</span><button class="btn small ghost" data-idel="${i}">✕</button></div>`).join('') || '<p class="muted">Ton carnet est vide pour l\'instant.</p>'}</div></div>
   <div class="card"><h2>🔄 Transférer ma progression (PC ↔ téléphone)</h2>
     <p>La progression est enregistrée dans <b>chaque appareil séparément</b>. Pour la copier d'un appareil à l'autre :</p>
     ${ol(['Sur l\'appareil où tu as le plus avancé, touche <b>Exporter</b> : un fichier <code>progression-quete.json</code> est téléchargé.', 'Envoie ce fichier sur l\'autre appareil (câble USB, e-mail, clé USB...).', 'Sur l\'autre appareil, ouvre le guide et touche <b>Importer</b>, puis choisis le fichier.'])}
@@ -323,8 +341,8 @@ PAGES.parent = () => {
   <div class="card"><h2>📊 Progression de ${nm(S.pseudo)}</h2>
    <p>${S.xp} XP · niveau <b>${level().name}</b> · ${Object.keys(S.done).length}/${allSessions().length} séances · ${Object.keys(S.chests).length} coffres · ${used} indice(s) utilisé(s) · commencé le ${new Date(S.stats.start).toLocaleDateString('fr-FR')}</p>
    ${tbl(['Monde', 'Séances', 'Boss', 'Indices'], WORLDS.map(w => [w.nom, `${worldProgress(w).d}/${w.seances.length}`, w.quiz ? (S.quiz[w.id] ? '⭐ vaincu' : '—') : '·', w.seances.filter(s => S.hints[s.id]).length]))}
-   <h3>Jours d'activité</h3><p>${Object.entries(S.stats.days).map(([d, n]) => `<span class="tag">${d} : ${n}</span>`).join(' ') || '<span class="muted">Aucune séance terminée pour l\'instant.</span>'}</p>
-   ${S.idees.length ? `<h3>Son carnet d'idées</h3>${ul(S.idees.map(x => x.c + ' ' + nm(x.t)))}` : ''}</div>
+   <h3>Jours d'activité</h3><p>${Object.entries(S.stats.days).map(([d, n]) => `<span class="tag">${nm(d)} : ${n}</span>`).join(' ') || '<span class="muted">Aucune séance terminée pour l\'instant.</span>'}</p>
+   ${S.idees.length ? `<h3>Son carnet d'idées</h3>${ul(S.idees.map(x => nm(x.c) + ' ' + nm(x.t)))}` : ''}</div>
   <div class="card"><h2>⚙️ Réglages parent</h2>
    <label class="row"><input type="checkbox" id="unl" ${S.settings.unlockAll ? 'checked' : ''}> Débloquer tous les mondes pour l'enfant</label>
    <label class="row"><input type="checkbox" id="pse" ${S.settings.pause ? 'checked' : ''}> Rappel de pause par la fée toutes les <input type="number" id="pmin" min="10" max="120" value="${S.settings.pauseMin}" style="width:70px" class="inp"> minutes</label>
@@ -408,14 +426,15 @@ function exportProg() {
 }
 function importProg(txt) {
   try {
-    const o = JSON.parse(txt); const d = o.data || o; if (typeof d.xp !== 'number') throw 0;
-    modal(`<h2>Importer cette progression ?</h2><p>${nm(d.pseudo)} · ${d.xp} XP · ${Object.keys(d.done || {}).length} séances. Elle remplacera celle de cet appareil.</p><div class="row"><button class="btn blue" id="imok">Importer</button><button class="btn ghost" data-close>Annuler</button></div>`);
-    $('#imok').onclick = () => { S = Object.assign(DEF_STATE(), d); S.settings = Object.assign(DEF_STATE().settings, d.settings || {}); S.stats = Object.assign(DEF_STATE().stats, d.stats || {}); save(); closeModal(); updTop(); toast('✔ Progression importée'); route(); };
+    const o = JSON.parse(txt); const raw = o.data || o; if (typeof raw.xp !== 'number') throw 0; const d = cleanState(raw);
+    modal(`<h2>Importer cette progression ?</h2><p>${nm(d.pseudo)} · ${d.xp} XP · ${Object.keys(d.done).length} séances. Elle remplacera celle de cet appareil.</p><div class="row"><button class="btn blue" id="imok">Importer</button><button class="btn ghost" data-close>Annuler</button></div>`);
+    $('#imok').onclick = () => { S = d; save(); closeModal(); updTop(); toast('✔ Progression importée'); route(); };
   } catch (e) { sfx('bad'); toast('❌ Fichier non reconnu'); }
 }
 function codeTransfer() {
   const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-  modal(`<h2>🔤 Transfert par code</h2><p>Copie ce code et colle-le dans le guide sur l'autre appareil (par exemple en te l'envoyant par message).</p><textarea id="ctx" rows="4" readonly>${code}</textarea><div class="row" style="margin:8px 0"><button class="btn small" id="ccp">📋 Copier mon code</button></div><h3>Coller un code reçu</h3><textarea id="cin" rows="3" placeholder="Colle le code ici"></textarea><div class="row" style="margin-top:8px"><button class="btn blue" id="cgo">Importer ce code</button><button class="btn ghost" data-close>Fermer</button></div>`);
+  modal(`<h2>🔤 Transfert par code</h2><p>Copie ce code et colle-le dans le guide sur l'autre appareil (par exemple en te l'envoyant par message).</p><textarea id="ctx" rows="4" readonly></textarea><div class="row" style="margin:8px 0"><button class="btn small" id="ccp">📋 Copier mon code</button></div><h3>Coller un code reçu</h3><textarea id="cin" rows="3" placeholder="Colle le code ici"></textarea><div class="row" style="margin-top:8px"><button class="btn blue" id="cgo">Importer ce code</button><button class="btn ghost" data-close>Fermer</button></div>`);
+  $('#ctx').value = code;
   $('#ccp').onclick = () => copyText(code);
   $('#cgo').onclick = () => { try { importProg(decodeURIComponent(escape(atob($('#cin').value.trim())))); } catch (e) { toast('❌ Code invalide'); } };
 }
@@ -429,11 +448,11 @@ function onboarding() {
   modal(`<div class="center">${spriteSVG('fee', 72)}</div>${fee('Bonjour, voyageur ! Je suis une fée de lumière et je serai ta guide tout au long de la grande quête des créateurs de jeux. Ensemble, nous allons dessiner des héros et programmer un vrai jeu d\'aventure ! Mais d\'abord... dis-moi qui tu es.')}
    <label><b>Ton pseudo de héros</b><input type="text" id="o1" maxlength="20" value="${nm(S.pseudo)}" placeholder="Ex. : PixelKnight"></label>
    <label><b>Le nom de ta fée</b><input type="text" id="o2" maxlength="20" value="${nm(S.fee || 'Lumi')}"></label>
-   <label><b>Le nom de ton futur jeu</b> <small class="muted">(tu pourras le changer plus tard)</small><input type="text" id="o3" maxlength="40" value="${nm(S.jeu)}" placeholder="Ex. : La Légende du Rubis perdu"></label>
+   <label><b>Le nom de ton futur jeu</b> <small class="muted">(tu pourras le changer plus tard)</small><input type="text" id="o3" maxlength="40" value="${nm(S.jeu)}" placeholder="Ex. : Le Mystère du Rubis perdu"></label>
    <p class="center" style="margin-top:14px"><button class="btn green big" id="ogo">⚔️ Commencer l'aventure</button></p>`);
   $('#ogo').onclick = () => {
     const p = $('#o1').value.trim(); if (!p) { $('#o1').focus(); sfx('bad'); return; }
-    S.pseudo = p; S.fee = $('#o2').value.trim() || 'Lumi'; S.jeu = $('#o3').value.trim() || 'La Légende de ' + p; save(); closeModal(); sfx('win'); route(); updTop();
+    S.pseudo = p; S.fee = $('#o2').value.trim() || 'Lumi'; S.jeu = $('#o3').value.trim() || 'L\'Aventure de ' + p; save(); closeModal(); sfx('win'); route(); updTop();
   };
 }
 /* ---------- Rappel de pause ---------- */
