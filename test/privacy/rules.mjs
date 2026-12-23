@@ -69,6 +69,7 @@ function isAllowedIPv6(address) {
 // and invisible operators, byte order mark, Unicode "tag" characters and
 // variation selectors supplement. The joiner and non-joiner (U+200D, U+200C)
 // and the no-break spaces of French typography stay allowed.
+// biome-ignore lint/suspicious/noMisleadingCharacterClass: these code points are matched one by one.
 const HIDDEN_RE = /[\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/gu;
 
 function* matchAll(re, text) {

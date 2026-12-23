@@ -37,4 +37,4 @@ Les règles propres à une technologie (langage, hébergeur) sont dans
 
 Les vérifications associées aux exigences sont décrites dans
 [11_controles.md](11_controles.md) et rangées dans `test/privacy`,
-`test/docs` et `test/github`.
+`test/docs`, `test/github` et `test/guide`.

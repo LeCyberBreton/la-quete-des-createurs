@@ -1,9 +1,9 @@
 # Contrôles automatisés
 
 Ce fichier décrit les contrôles qui font respecter les specs sans compter
-sur la vigilance humaine. Ils sont rangés dans `test/privacy` et
-`test/docs`, et s'exécutent à deux moments : sur le poste, avant chaque
-commit, et dans GitHub Actions, avant chaque fusion.
+sur la vigilance humaine. Ils sont rangés dans `test/` et s'exécutent à deux
+moments : sur le poste, avant chaque commit ou avec `npm run check`, et dans
+GitHub Actions, avant chaque fusion.
 
 ## Outils
 
@@ -18,14 +18,18 @@ commit, et dans GitHub Actions, avant chaque fusion.
 | `test/docs/check-docs.mjs` | Applique ces règles à tous les fichiers suivis |
 | `test/docs/docs.test.mjs` | Teste les règles de la documentation avec de faux fichiers |
 | `.github/workflows/workflows.yml` | Lance `actionlint` et `zizmor` sur les workflows (CI seulement) |
-| `.github/tools/` | Versions épinglées de ces deux outils (`go.mod`, `go.sum`, `Dockerfile`) |
+| `.github/tools/` | Versions épinglées des outils lancés en CI seulement (`go.mod`, `go.sum`, `Dockerfile`, `requirements.txt`) |
 | `test/github/settings.mjs` | Réglages GitHub attendus ; listes lues dans [la spec](3_reglages_github.md) |
 | `test/github/check-settings.mjs` | Compare un dépôt réel à ces réglages, en lecture seule |
 | `test/github/settings.test.mjs` | Teste ces règles avec un dépôt fictif |
+| `test/guide/guide.test.mjs` | Teste le guide construit : pages, liens, images, questionnaires, absence d'accès au réseau |
+| `test/guide/test_build.py` | Vérifie que le guide versionné correspond à ses sources |
+| `biome.jsonc` | Règles de `biome`, qui cherche les erreurs probables dans le JavaScript et le CSS |
+| `ruff.toml` | Règles de `ruff`, qui fait de même pour Python (CI seulement) |
 
-Les contrôles n'utilisent que Node.js (version 22 ou plus), sans
-dépendance externe. Node.js sert uniquement d'outil de vérification : le
-projet lui-même peut être écrit dans n'importe quel langage.
+Les contrôles demandent Node.js (version 22 ou plus) et Python (3.10 ou plus,
+sans dépendance). La seule dépendance npm est `@biomejs/biome`, installée par
+`npm ci` (CTL-011).
 
 ## Correspondance avec les exigences
 
@@ -52,6 +56,9 @@ projet lui-même peut être écrit dans n'importe quel langage.
 | DOC-007 | Lien relatif vers un fichier ou une ancre qui n'existe pas |
 | CTL-009 | Filtre `paths` ou `branches-ignore` sur `pull_request` dans un workflow |
 | DOC-008, DOC-009 | Spec mal nommée, ou absente de son index |
+| [GUI-001](20_guide.md#contenu-et-construction), GUI-010 | Ressource externe chargée par le guide, ou fonction d'envoi de données |
+| GUI-002 | Guide versionné différent du résultat de `guide/build.py` |
+| GUI-043 | Mention de droit d'auteur, licence ou adresse des sources absente en tête du guide |
 | [COM-010](6_commits.md#signature) | Signature SSH non configurée (avertissement du `pre-commit` seulement) |
 
 Les noms d'outils interdits sont stockés en base64 (un simple encodage
@@ -88,11 +95,14 @@ pas lui-même les mots qu'il interdit.
 - **CTL-007** `npm run check` DOIT lancer l'ensemble des contrôles locaux.
   Tout nouveau contrôle y est ajouté.
 - **CTL-008** Les contrôles écrits dans un autre langage que Node.js
-  (`actionlint` en Go, `zizmor` en Rust) ne tournent qu'en CI, pour ne pas
-  imposer leur installation. Leurs versions sont épinglées dans
+  (`actionlint` en Go, `zizmor` et `ruff` en Rust) ne tournent qu'en CI, pour
+  ne pas imposer leur installation. Leurs versions sont épinglées dans
   `.github/tools` : `go.mod` et `go.sum` pour `actionlint`, un
-  `Dockerfile` avec l'empreinte de l'image pour `zizmor`. Dependabot les
-  met à jour par PR ([CHA-010](9_dependances.md#mises-à-jour)).
+  `Dockerfile` avec l'empreinte de l'image pour `zizmor`, `requirements.txt`
+  avec les empreintes des paquets pour `ruff`. Deux exceptions tournent aussi
+  sur le poste : `biome`, que npm installe, et `test_build.py`, car Python sert
+  déjà à construire le guide. Dependabot met ces versions à jour par PR
+  ([CHA-010](9_dependances.md#mises-à-jour)).
 - **CTL-009** Un workflow dont le contrôle est obligatoire
   (CTL-002) NE DOIT PAS avoir de filtre
   `paths` ni `branches-ignore` sur `pull_request` : un contrôle qui ne
@@ -101,6 +111,15 @@ pas lui-même les mots qu'il interdit.
   de la CI : il demande le réseau et un accès administrateur, qu'aucun
   workflow NE DOIT recevoir sous forme de secret pour cela
   ([GH-074](3_reglages_github.md#vérification-des-réglages)).
+- **CTL-011** `biome` DOIT rester un outil de vérification : le guide ne dépend
+  d'aucun paquet npm. Il a été préféré à ESLint, qui installe une soixantaine
+  de paquets au lieu de deux
+  ([CHA-001](9_dependances.md#bibliothèques)). Seules les règles qui trouvent
+  des erreurs probables sont actives, pas celles de style. Toute règle
+  désactivée DOIT être justifiée dans `biome.jsonc`.
+- **CTL-012** Un nom utilisé par plusieurs fichiers de `guide/src` DOIT être
+  ajouté à la liste `globals` de `biome.jsonc` : ces fichiers sont réunis en un
+  seul script, mais `biome` les lit séparément.
 
 ## CI
 
@@ -110,6 +129,7 @@ pas lui-même les mots qu'il interdit.
 | `privacy / commits` | PR | Chaque commit de la PR |
 | `privacy / pull request text` | PR ouverte ou modifiée | Titre et description de la PR ([PR-013](7_pull_requests.md#contenu-dune-pr)) |
 | `docs / check` | PR et `main` | Tests des règles de documentation et de réglages, analyse de la documentation |
+| `code / check` | PR et `main` | Erreurs probables (`biome`, `ruff`), tests du guide, guide à jour avec ses sources |
 | `workflows / lint` | PR et `main` | Syntaxe (`actionlint`) et sécurité (`zizmor`) des workflows ([CHA-023](9_dependances.md#actions-github)) |
 | `dependency review` | PR | Dépendances vulnérables ajoutées ([CHA-011](9_dependances.md#mises-à-jour)) |
 | `scorecard analysis` (facultatif) | Chaque semaine, `main`, changement de règle de branche | Note OpenSSF Scorecard des pratiques de sécurité ([CHA-030](9_dependances.md#évaluation)) |
@@ -124,7 +144,12 @@ suffit de corriger le texte pour débloquer la PR.
 ## Commandes utiles
 
 ```sh
-npm run check          # lance tous les contrôles ci-dessous
+npm ci                 # installe biome, une fois par clone puis à chaque mise à jour
+npm run check          # lance tous les contrôles ci-dessous, sauf github:check
+npm run lint           # cherche les erreurs probables (JavaScript, CSS)
+npm test               # lance tous les tests test:* ci-dessous, sauf test:python
+npm run test:guide     # teste le guide construit
+npm run test:python    # vérifie que le guide correspond à ses sources
 npm run test:privacy   # teste les règles de confidentialité
 npm run privacy:scan   # analyse tous les fichiers suivis
 npm run test:docs      # teste les règles de la documentation
@@ -133,10 +158,11 @@ npm run test:github    # teste les règles de réglages GitHub
 npm run github:check   # compare les réglages du dépôt réel (réseau, `gh`)
 ```
 
-Pour lancer les contrôles de workflows sur le poste, avec les versions de
+Pour lancer sur le poste les contrôles réservés à la CI, avec les versions de
 `.github/tools` :
 
 ```sh
+uvx ruff@<version de requirements.txt> check
 uvx zizmor@<version du Dockerfile> --persona pedantic .github/workflows
 go -C .github/tools build -o <dossier>/actionlint github.com/rhysd/actionlint/cmd/actionlint
 <dossier>/actionlint   # à lancer depuis la racine du dépôt

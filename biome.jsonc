@@ -1,0 +1,47 @@
+// Lint rules of `npm run lint` (documentation/specs/11_controles.md).
+// Only rules that find probable bugs: style and formatting are left free.
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    // The built page is excluded: its sources are linted instead.
+    "includes": ["guide/src/*.js", "guide/src/*.css", "test/**/*.mjs"]
+  },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": {
+    "rules": {
+      "preset": "none",
+      "correctness": { "preset": "recommended", "noUndeclaredVariables": "error" },
+      "security": { "preset": "recommended" },
+      "suspicious": {
+        "preset": "recommended",
+        // Accepted on purpose: `list.forEach(x => action(x))`, `while ((m = re.exec(s)))`
+        // and `==` between a world number and the text of an address.
+        "useIterableCallbackReturn": "off",
+        "noAssignInExpressions": "off",
+        "noDoubleEquals": "off",
+        "noUselessEscapeInString": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      // guide/build.py joins these files into one script: a name declared in one
+      // file is used in another. Declare here every name shared between files.
+      "includes": ["guide/src/*.js"],
+      "javascript": {
+        "globals": [
+          "$", "$$", "CHEATS", "CK_GLOBAL_4", "CK_GLOBAL_6", "CK_HEROS_1", "CK_HEROS_2",
+          "CK_HEROS_3", "CK_HEROS_6", "E", "G", "GLOSS", "K", "M", "PARENT_HTML", "SPRITES",
+          "WORLDS", "code", "controle", "demo", "esc", "fee", "fig", "hlGD", "info", "math",
+          "ol", "runDemos", "sfx", "spriteSVG", "tbl", "tip", "ul", "warn"
+        ]
+      },
+      "linter": {
+        "rules": {
+          "correctness": { "noUnusedVariables": "off", "noUnusedFunctionParameters": "off" }
+        }
+      }
+    }
+  ]
+}

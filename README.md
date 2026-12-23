@@ -39,6 +39,7 @@ sont dans `guide/src` et un script Python (3.10 ou plus) les assemble :
 
 ```sh
 python3 guide/build.py  # rebuilds guide/la-quete-des-createurs.html
+npm ci                  # installs the linter, once per clone
 npm run check           # runs every repository check (Node.js 22 or later)
 ```
 

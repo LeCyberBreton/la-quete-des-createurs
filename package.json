@@ -9,13 +9,20 @@
     "node": ">=22"
   },
   "scripts": {
-    "check": "npm run -s test:privacy && npm run -s test:docs && npm run -s test:github && npm run -s privacy:scan && npm run -s docs:check",
+    "check": "npm run -s lint && npm run -s test && npm run -s test:python && npm run -s privacy:scan && npm run -s docs:check",
     "docs:check": "node test/docs/check-docs.mjs",
     "github:check": "node test/github/check-settings.mjs",
     "hooks:install": "git config core.hooksPath .githooks",
+    "lint": "biome lint --error-on-warnings",
     "privacy:scan": "node test/privacy/scan.mjs",
+    "test": "npm run -s test:privacy && npm run -s test:docs && npm run -s test:github && npm run -s test:guide",
     "test:docs": "node --test test/docs/*.test.mjs",
     "test:github": "node --test test/github/*.test.mjs",
-    "test:privacy": "node --test test/privacy/*.test.mjs"
+    "test:guide": "node --test test/guide/*.test.mjs",
+    "test:privacy": "node --test test/privacy/*.test.mjs",
+    "test:python": "python3 -m unittest discover -s test/guide"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11"
   }
 }
