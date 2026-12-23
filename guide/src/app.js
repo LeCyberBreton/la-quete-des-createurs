@@ -65,7 +65,7 @@ const BADGES = [
   ['marathon', '🔥', 'Marathon', 'Terminer 3 séances le même jour', () => Object.values(S.stats.days).some(v => v >= 3)],
   ['idee', '💡', 'Inventeur', 'Noter 3 idées dans le carnet', () => S.idees.length >= 3],
   ['sansIndice', '🧠', 'Esprit vif', 'Finir le Monde 1 sans aucun indice', () => S.quiz[1] && !WORLDS[0].seances.some(s => S.hints[s.id])],
-  ...[1, 2, 3, 4, 5, 6, 7].map(n => ['boss' + n, ['👑', '🦁', '🗿', '🤖', '❄️', '⚗️', '🌑'][n - 1], ['Rune du Roi Gluant', 'Rune du Sphinx', 'Rune de Jade', 'Rune d\'OMEGA-7', 'Rune de Givre', 'Rune de l\'Archimage', 'Rune de l\'Éclipse'][n - 1], 'Battre le boss du monde ' + n, () => !!S.quiz[n]]),
+  ...[1, 2, 3, 4, 5, 6, 7].map(n => ['boss' + n, ['👑', '🦁', '🗿', '🤖', '❄️', '⚗️', '🌑'][n - 1], ['Rune de Sire Gélatine', 'Rune du Sphinx', 'Rune de Jade', 'Rune d\'OMEGA-7', 'Rune de Givre', 'Rune de l\'Archimage', 'Rune de l\'Éclipse'][n - 1], 'Battre le boss du monde ' + n, () => !!S.quiz[n]]),
   ['alchi', '🧪', 'Alchimiste', 'Terminer la Tour des Arcanes', () => WORLDS[5] && WORLDS[5].seances.every(s => S.done[s.id])],
   ['bonus', '🎮', 'Maître de la manette', 'Terminer le chapitre bonus', () => { const b = WORLDS.find(w => w.bonus); return b && b.seances.every(s => S.done[s.id]); }],
   ['legende', '🌟', 'Légende', 'Atteindre le niveau Maître du Jeu', () => S.xp >= 4000]
