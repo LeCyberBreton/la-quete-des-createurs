@@ -12,7 +12,6 @@ dans son README. Les autres peuvent être supprimés du projet dérivé.
 | Fichier | Pour | Préfixe |
 | --- | --- | --- |
 | [node.md](node.md) | Projets JavaScript ou TypeScript (Node.js, npm) | `NODE` |
-| [cloudflare_workers.md](cloudflare_workers.md) | Hébergement sur Cloudflare Workers | `CFW` |
 
 ## Ajouter un profil
 

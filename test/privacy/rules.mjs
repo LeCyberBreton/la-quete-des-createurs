@@ -216,7 +216,12 @@ export const PATH_RULES = [
 ];
 
 // Files that legitimately contain text matching the rules.
-export const EXCLUDED_PATHS = [/^LICENSE$/, /(^|\/)package-lock\.json$/];
+export const EXCLUDED_PATHS = [
+  /^LICENSE$/,
+  /(^|\/)package-lock\.json$/,
+  // Copyright notice of the font author, to be kept unchanged (CTL-005).
+  /^LICENSES\/OFL-1\.1-press-start-2p\.txt$/,
+];
 
 // Image metadata (CONF-023).
 export function hasImageMetadata(path, buffer) {

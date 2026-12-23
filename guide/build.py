@@ -1,0 +1,50 @@
+import base64, pathlib, sys
+src = pathlib.Path(__file__).parent / 'src'
+b64 = lambda f: base64.b64encode((src/f).read_bytes()).decode()
+css = (src/'style.css').read_text(encoding='utf-8').replace('__PIXELIFY__', b64('pixelify.woff2')).replace('__PRESS__', b64('press.woff2'))
+order = ['sprites.js','helpers.js','mockups.js','demos.js','checkpoints.js'] + [f for f in ['w1.js','w2.js','w3.js','w4.js','w5.js','w6.js','w7.js','bonus.js','gloss.js','cheats.js','parent.js'] if (src/f).exists()]
+js = '\n'.join((src/f).read_text(encoding='utf-8') for f in order)
+worlds = [w for w in ['W1','W2','W3','W4','W5','W6','W7','WB'] if f"const {w} =" in js]
+js += f"\nconst WORLDS = [{','.join(worlds)}];\n"
+if 'const GLOSS' not in js: js += "const GLOSS = [];\n"
+if 'const CHEATS' not in js: js += "const CHEATS = [];\n"
+if 'const PARENT_HTML' not in js: js += "const PARENT_HTML = '';\n"
+js += (src/'app.js').read_text(encoding='utf-8')
+# The page is shared on its own: it must carry its licenses, fonts included (GUI-043).
+ofl = (src.parent.parent/'LICENSES'/'OFL-1.1-pixelify-sans.txt').read_text(encoding='utf-8')
+ofl = ofl[ofl.index('SIL OPEN FONT LICENSE Version 1.1'):].strip()
+notice = f'''<!--
+La Quête des Créateurs. Copyright (C) 2026 LeCyberBreton
+Sources et licences : https://github.com/LeCyberBreton/la-quete-des-createurs
+Code : AGPL-3.0-only, sans aucune garantie. https://www.gnu.org/licenses/agpl-3.0.html
+Textes et illustrations, au choix : AGPL-3.0-only (ci-dessus) ou CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+Exemples de code montrés dans les séances : CC0 1.0, réutilisables sans condition.
+https://creativecommons.org/publicdomain/zero/1.0/
+Projet indépendant, sans lien officiel avec Godot ni Pixelorama.
+
+Polices intégrées, sous licence SIL Open Font License 1.1 (texte ci-dessous) :
+- Pixelify Sans : Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
+- Press Start 2P : Copyright 2012 The Press Start 2P Project Authors, with Reserved Font Name "Press Start 2P"
+  (mention complète, avec l'adresse des auteurs, dans les métadonnées de la police)
+
+{ofl}
+-->'''
+html = f'''<!DOCTYPE html>
+{notice}
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La Quête des Créateurs · Godot & Pixelorama</title><meta name="theme-color" content="#1d1530">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23ffd84a'/%3E%3C/svg%3E">
+<style>{css}</style></head><body>
+<header id="top"><a class="logo" href="#accueil"><span id="logoimg"></span><span>La Quête des Créateurs</span></a>
+<div id="xpbox"><div class="lvl"><span id="lvlname"></span><span id="xpnum"></span></div><div id="xpbar"><i></i></div></div>
+<button class="tbtn" id="bsearch" title="Rechercher" aria-label="Rechercher">🔎</button><button class="tbtn" id="bsound" title="Sons" aria-label="Sons">🔊</button><button class="tbtn" id="btheme" title="Jour / nuit" aria-label="Jour ou nuit">☀️</button></header>
+<main></main>
+<nav id="nav"><a href="#accueil"><b>🗺️</b>Carte</a><a href="#index"><b>📖</b>Grimoire</a><a href="#bestiaire"><b>🐉</b>Bestiaire</a><a href="#pense-betes"><b>📜</b>Pense-bêtes</a><a href="#profil"><b>🎒</b>Profil</a></nav>
+<div id="pop"></div><div id="toast"></div><div id="modal"><div class="mbox"></div></div>
+<script>{js}
+document.getElementById('logoimg').outerHTML = spriteSVG('fee', 30);
+</script></body></html>'''
+out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).parent / 'la-quete-des-createurs.html'
+out.parent.mkdir(parents=True, exist_ok=True); out.write_text(html, encoding='utf-8', newline='\n')
+print(out, len(html)//1024, 'Ko')
