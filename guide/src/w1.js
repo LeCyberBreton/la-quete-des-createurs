@@ -44,7 +44,7 @@ const W1 = {
       {t: "Visiter l'atelier", h: `<p>Voici les grandes zones de Pixelorama. Clique sur les mots anglais pour les traduire !</p>
         ${M.pixelorama({hl: ['menu', 'tools', 'canvas', 'color', 'options', 'palette', 'timeline'], notes: [
           'Le ' + E('menu bar', 'barre de menus') + ' : ' + E('File', 'Fichier') + ', ' + E('Edit', 'Édition') + ', ' + E('View', 'Affichage') + '...',
-          'Les ' + E('Tools', 'Outils') + ' : crayon, gomme, pot de peinture... Le trait <b style="color:#3d9bff">bleu</b> montre l\'outil du clic gauche, le trait <b style="color:#ff5d5d">rouge</b> celui du clic droit.',
+          'Les ' + E('Tools', 'Outils') + ' : crayon, gomme, pot de peinture... Le trait <b style="color:var(--acc)">bleu</b> montre l\'outil du clic gauche, le trait <b style="color:var(--bad)">rouge</b> celui du clic droit.',
           'Le ' + E('Canvas', 'Toile') + ' : c\'est ta feuille de dessin. Le damier gris et blanc signifie « transparent ».',
           'Le ' + E('Color Picker', 'Sélecteur de couleur') + ' : la couleur du clic gauche et celle du clic droit.',
           'Les ' + E('Tool Options', 'Options de l\'outil') + ' : la taille du crayon, par exemple.',
@@ -144,7 +144,7 @@ const W1 = {
     fee: "Dans un jeu vidéo, chaque chose a une <b>adresse</b> sur l'écran, comme une case de bataille navale. Et chaque chose est construite avec des briques appelées <b>nodes</b>. Ce sont les deux secrets les plus importants de Godot !",
     objectifs: ['Comprendre x et y (et pourquoi y descend !)', 'Comprendre les nodes et les scènes', 'Créer la scène du héros'],
     etapes: [
-      {t: 'La carte au trésor (x et y)', h: `<p>Pour dire où se trouve un objet, on donne deux nombres :</p>${ul(['<b style="color:var(--bad)">x</b> : combien de pixels vers la <b>droite</b>', '<b style="color:#2fa84f">y</b> : combien de pixels vers le <b>bas</b>'])}
+      {t: 'La carte au trésor (x et y)', h: `<p>Pour dire où se trouve un objet, on donne deux nombres :</p>${ul(['<b style="color:var(--bad)">x</b> : combien de pixels vers la <b>droite</b>', '<b style="color:var(--vert)">y</b> : combien de pixels vers le <b>bas</b>'])}
         ${demo('xy')}
         ${warn('Surprise ! En maths au collège, y monte vers le haut. Mais dans Godot (et presque tous les jeux vidéo), <b>y descend</b>. Pourquoi ? Parce que les écrans se dessinent ligne par ligne, de haut en bas, comme quand tu lis un livre.')}`},
       {t: 'Et les nombres négatifs ?', h: `<p>Le point (0, 0) n'est pas forcément le bord de l'écran. On peut aller à gauche de 0 ou au-dessus de 0 : on utilise alors des nombres <b>négatifs</b>.</p>

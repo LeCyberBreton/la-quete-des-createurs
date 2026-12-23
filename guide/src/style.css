@@ -2,7 +2,7 @@
 @font-face{font-family:'Press';src:url(data:font/woff2;base64,__PRESS__) format('woff2');font-display:swap}
 :root{
   --bg:#e9e4f7;--bg2:#ffffff;--ink:#1d1530;--ink2:#4a4466;--line:#1d1530;
-  --acc:#3d7bff;--acc2:#ffd84a;--ok:#2fa84f;--bad:#e0344b;--card:#ffffff;--soft:#efeafb;
+  --acc:#2456c8;--acc2:#ffd84a;--ok:#2fa84f;--bad:#c9283f;--vert:#1f7d3a;--card:#ffffff;--soft:#efeafb;
   --w1:#5cc85a;--w1b:#8fd4ff;--w2:#f0a83c;--w2b:#ffe0a0;--w3:#1f9e6e;--w3b:#a6e6c0;
   --w4:#b05cff;--w4b:#62e6ff;--w5:#5aa8e6;--w5b:#e6f6ff;--w6:#8a5cd0;--w6b:#e2d0ff;--w7:#c0283c;--w7b:#ffcf5a;--w8:#ff7a3c;--w8b:#ffe3b0;
   --wc:var(--w1);--wcb:var(--w1b);
@@ -12,7 +12,7 @@
   --shadow:var(--frame),inset 0 3px 0 var(--hi);
   --code-bg:#1e2230;--code-ink:#e8ecf6;
 }
-[data-theme=nuit]{--bg:#15102e;--bg2:#1c1640;--ink:#f3efff;--ink2:#bdb2e6;--line:#0b0720;--card:#231b4d;--soft:#2f2563;--acc:#8fb4ff;--bad:#ff7088;--hi:#4a3c8c}
+[data-theme=nuit]{--bg:#15102e;--bg2:#1c1640;--ink:#f3efff;--ink2:#bdb2e6;--line:#0b0720;--card:#231b4d;--soft:#2f2563;--acc:#8fb4ff;--bad:#ff7088;--vert:#5fd98a;--hi:#4a3c8c}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.6}
@@ -283,7 +283,7 @@ table.t th{background:var(--wcb);color:#1d1530}
   main{padding:0;max-width:none}
   .card{box-shadow:none;margin:12px 0;border:2px solid #000;break-inside:avoid}
   /* Sur papier, le mode nuit reprend les couleurs du jour. */
-  [data-theme=nuit]{--bg:#fff;--bg2:#fff;--ink:#000;--ink2:#4a4466;--line:#1d1530;--card:#fff;--soft:#efeafb;--acc:#2456c8;--bad:#c0203a;--hi:#fff}
+  [data-theme=nuit]{--bg:#fff;--bg2:#fff;--ink:#000;--ink2:#4a4466;--line:#1d1530;--card:#fff;--soft:#efeafb;--acc:#2456c8;--bad:#c0203a;--vert:#1f7d3a;--hi:#fff}
   [data-theme=nuit] body{background-image:none}
   [data-theme=nuit] .card h2,[data-theme=nuit] .card h3{color:inherit}
   [data-theme=nuit] .warn{background:#ffe8ea}
