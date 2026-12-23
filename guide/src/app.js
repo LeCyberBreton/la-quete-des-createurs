@@ -208,10 +208,12 @@ const PAGES = {};
 PAGES.accueil = () => {
   setWorldColor(null);
   const next = allSessions().find(s => !S.done[s.id] && worldUnlocked(s.w));
+  // Séances finies, mais le boss qui ouvre la suite reste à battre.
+  const boss = !next && WORLDS.find(w => w.quiz && worldUnlocked(w) && !S.quiz[w.id]);
   const L = level();
   return `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${spriteSVG('heros', 64)}<div style="flex:1;min-width:200px"><h2 style="margin:0">Salut ${nm(S.pseudo)} !</h2><div class="muted">${L.ico} ${L.name} · ${S.xp} XP · ${Object.keys(S.done).length} séances terminées · ${Object.keys(S.badges).length} runes</div></div>
-    ${next ? `<a class="btn blue" href="#seance/${next.id}">▶ Continuer : ${next.w.court} ${next.num}</a>` : ''}</div>
-    ${fee(next ? `Notre prochaine étape : <b>${next.titre}</b>. On y va ? Chaque séance dure environ 30 minutes. Si tu as encore de l'énergie, tu peux en enchaîner une autre !` : `Tu as tout terminé... Tu es une véritable légende !`)}
+    ${next ? `<a class="btn blue" href="#seance/${next.id}">▶ Continuer : ${next.w.court} ${next.num}</a>` : boss ? `<a class="btn red" href="#quiz/${boss.id}">⚔️ Affronter le boss</a>` : ''}</div>
+    ${fee(next ? `Notre prochaine étape : <b>${next.titre}</b>. On y va ? Chaque séance dure environ 30 minutes. Si tu as encore de l'énergie, tu peux en enchaîner une autre !` : boss ? `Bravo, toutes les séances ouvertes sont terminées ! Il te reste à affronter <b>${boss.boss}</b>. Relis tes séances si tu veux réviser, puis lance le combat !` : `Tu as tout terminé... Tu es une véritable légende !`)}
     <div id="map">${mapSVG()}</div>
     <p class="center muted">Touche un monde sur la carte pour y entrer. Bats le boss d'un monde pour débloquer le suivant.</p>
     <div class="grid">${WORLDS.map(w => { const p = worldProgress(w); const un = worldUnlocked(w); return `<a class="card wcard ${un ? '' : 'locked'}" href="#monde/${w.id}" style="text-decoration:none;color:inherit;display:flex;gap:10px;align-items:center;margin:0"><div class="ic" style="background:var(--w${w.id}b)">${spriteSVG(un ? w.ico : 'cadenas', 44)}</div><div style="flex:1"><b>${w.bonus ? 'Bonus' : 'Monde ' + w.id} · ${w.nom}</b><div class="muted" style="font-size:14px">${p.d}/${p.n} séances</div><div class="prog"><i style="width:${p.pct}%"></i></div></div></a>`; }).join('')}</div>`;

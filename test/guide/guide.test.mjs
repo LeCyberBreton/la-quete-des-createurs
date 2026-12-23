@@ -135,6 +135,26 @@ test('every quiz question has one valid answer and an explanation', () => {
   }
 });
 
+test('the home page announces the end only once every boss is beaten', () => {
+  const home = (saved) => {
+    const g = loadGuide({ pseudo: 'Martin', ...saved });
+    return g.tok(g.PAGES.accueil());
+  };
+  const finished = (list) => Object.fromEntries(list.map((s) => [s.id, 1]));
+  const bosses = guide.WORLDS.filter((w) => w.quiz);
+  const beaten = (list) => Object.fromEntries(list.map((w) => [w.id, 1]));
+
+  for (const [i, w] of bosses.entries()) {
+    const done = finished(sessions.filter((s) => !s.w.bonus && s.w.id <= w.id));
+    const html = home({ done, quiz: beaten(bosses.slice(0, i)) });
+    assert.doesNotMatch(html, /Tu as tout terminé/, w.nom);
+    assert.ok(html.includes(`href="#quiz/${w.id}"`), w.nom);
+    assert.ok(html.includes(w.boss), w.nom);
+  }
+  assert.match(home({ done: finished(sessions), quiz: beaten(bosses) }), /Tu as tout terminé/);
+  assert.doesNotMatch(home({}), /href="#quiz\//);
+});
+
 test('levels follow the experience points', () => {
   assert.equal(guide.level(0).i, 0);
   assert.equal(guide.level(149).i, 0);
