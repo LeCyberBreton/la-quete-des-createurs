@@ -400,43 +400,78 @@ const PAL = {
   g:'#4fd65a', G:'#24903a', c:'#7fe8ff', C:'#2fb3e0', p:'#ff86c8', P:'#c44c94',
   o:'#ff9a3c', O:'#c25e14', n:'#a07a52', N:'#6e4e30', l:'#c9c9d8', L:'#8a8aa0',
   d:'#4a4a62', v:'#b07aff', V:'#7240d0', e:'#1d1530', t:'#f2e2b0', T:'#cbb070',
-  m:'#9ff5c0', x:'#ff2f6e', z:'#2b2b3d'
+  m:'#9ff5c0', x:'#ff2f6e', z:'#2b2b3d',
+  a:'#474d82', A:'#2c305a', i:'#a9add0', D:'#125a38'
 };
 const SPRITES = {
   fee: [
-    "................",
-    "................",
-    ".cc..........cc.",
-    "cwwc..kkkk..cwwc",
-    "cwwcckyyyykccwwc",
-    ".cwwkywwwyykwwc.",
-    "..ckywwwwwyyYc..",
-    "...kywkwwkwyYk..",
-    "...kywkwwkwyYk..",
-    "...kyywwwwyyYk..",
-    "...kyywppwyyYk..",
-    "....kyyyyyyYk...",
-    ".....kYYYYYk....",
-    "......kkkkk.....",
-    "........y.......",
-    "......y...y....."],
+    ".......kkk......",
+    ".kk..kkoookk..kk",
+    "kcckkooooooOkkck",
+    "kccckowooooOkcck",
+    "kcCckoOooOoOkcCk",
+    ".kcCkOssOssOkCk.",
+    ".kccksksskskckk.",
+    "..kckskssksSkck.",
+    "..kkcksssSSkck..",
+    "...kckkvvkkck...",
+    "..kcCkvvvVkCck..",
+    "..kCkkvyyVkkCk..",
+    "...k.kvvvVk.k...",
+    ".....kvkkVk.....",
+    "......k..k......",
+    "................"],
   heros: [
-    "......kkkk......",
-    "....kkhhhhkk....",
-    "...khhhhhhhhk...",
-    "...khHhhhhHhk...",
-    "..khsssssssshk..",
-    "..khskssssksh k.",
-    "..kssksSSkssk...",
-    "...ksssssssk....",
-    "...krrrrrrrrk...",
-    "..kbbrbbbbrbbk..",
-    "..ksbbbbbbbbsk..",
-    "..ksbbyyyybbsk..",
-    "...kbbbbbbbbk...",
-    "...kBBk..kBBk...",
-    "...khhk..khhk...",
-    "....kk....kk...."],
+    "...k..kk..k.....",
+    "..kwkkwwkkwk....",
+    "..kwwwwwwwwwkk..",
+    ".kwwwwwwwwwwik..",
+    ".kwwwiwwiwwiikk.",
+    "kkwiwsiwsiwiiik.",
+    ".kiikkiikkSiik..",
+    "..kikwsswkSik...",
+    "...kssssSSkk....",
+    "..krrrrrrrRkkkk.",
+    ".kakrrrrRRkrrrRk",
+    ".kaAkiaakkAkRRk.",
+    ".kskaaiaAASkkk..",
+    "..kkaakkaAkk....",
+    "...kAk..kAk.....",
+    "...kkk..kkk....."],
+  heros_dos: [
+    "...k..kk..k.....",
+    "..kwkkwwkkwk....",
+    "..kwwwwwwwwwkk..",
+    ".kwwwwwwwwwwik..",
+    ".kwwwwwwwwwwikk.",
+    "kkwiwwwwwwwiiik.",
+    ".kwwwiwwwiwiik..",
+    "..kwiiwiwiiik...",
+    "...kikiikikk....",
+    "..krrrrrrrRk....",
+    ".kakrrrRRRkAk...",
+    ".kaAkrRkaAkAk...",
+    ".kskakrRkAkSk...",
+    "..kkakrRkAkk....",
+    "...kAkkkkAk.....",
+    "...kkk..kkk....."],
+  heros_profil: [
+    ".....kk..kk.....",
+    "...kkwwkkwk.....",
+    "..kwwwwwwwwk....",
+    ".kwwwwwwwwwwk...",
+    "kkwiwwwwwwwwik..",
+    ".kiwwwwiwwiwik..",
+    "..kiwwisiwskkk..",
+    "...kiiissswsk...",
+    "....kkiSssssk...",
+    ".kkkkrrrrrrk....",
+    "kRrrrkrrrRk.....",
+    ".kRRkaaakAk.....",
+    "..kkkaaskAk.....",
+    "....kaakAk......",
+    "...kAkkAAk......",
+    "...kkkkkkk......"],
   rubis: [
     "................",
     "......kkkk......",
@@ -457,20 +492,20 @@ const SPRITES = {
   slime: [
     "................",
     "................",
-    "................",
-    "................",
-    "......kkkk......",
-    "....kkggggkk....",
-    "...kggwwggggk...",
-    "..kggwgggggggk..",
-    "..kgggkggkgggk..",
-    ".kggggkggkggggk.",
-    ".kgggggggggggGk.",
-    ".kggggggggggGGk.",
-    ".kGgggggggggGGk.",
-    "..kGGGGGGGGGGk..",
-    "...kkkkkkkkkk...",
-    "................"],
+    ".......kk.......",
+    ".....kkmmkk.....",
+    "....kmmggggk....",
+    "...kmwggggggk...",
+    "..kmwggggggGgk..",
+    "..kmkkggggkkGk..",
+    ".kmgykkggkkyGGk.",
+    ".kggyykggkyyGGk.",
+    ".kgggggggggGGGk.",
+    "kggkkkkkkkkkGGDk",
+    "kggkwkwkkwkwGGDk",
+    "kGGGkkkkkkkGGDDk",
+    ".kDDGGGGGGDDDDk.",
+    "..kkkkkkkkkkkk.."],
   coffre: [
     "................",
     "................",
@@ -710,6 +745,16 @@ const SPRITES = {
     "................",
     "................"]
 };
+// Les 6 images de la marche (marche1 à marche6) : face, dos, profil. À chaque
+// image, un pied se lève d'un pixel, comme dans la séance 1-4.
+function leverPied(rows, x0) {
+  const lift = (haut, bas) => haut.slice(0, x0) + bas.slice(x0, x0 + 8) + haut.slice(x0 + 8);
+  return [...rows.slice(0, 14), lift(rows[14], rows[15]), lift(rows[15], '.'.repeat(16))];
+}
+['heros', 'heros_dos', 'heros_profil'].forEach((nom, i) => {
+  SPRITES[`marche${i * 2 + 1}`] = leverPied(SPRITES[nom], 0);
+  SPRITES[`marche${i * 2 + 2}`] = leverPied(SPRITES[nom], 8);
+});
 function spriteSVG(name, size = 48, cls = '') {
   const rows = SPRITES[name];
   if (!rows) return '';
@@ -1775,14 +1820,15 @@ const W1 = {
     fee: "C'est le grand moment : on dessine <b>TON</b> héros ! Il peut porter une cape, un chapeau de mage, une armure... C'est toi le créateur. Je te montre une méthode en 4 étapes qu'utilisent les pros.",
     objectifs: ['Choisir une petite palette de couleurs', 'Dessiner un personnage vu de face, étape par étape', 'Exporter ton héros en .png'],
     etapes: [
-      {t: 'Choisir sa palette (5 à 7 couleurs)', h: `<p>Les jeux rétro utilisent peu de couleurs : ça rend le dessin plus lisible. Prévois :</p>${ul(['1 couleur très foncée pour le <b>contour</b> (pas forcément noir : un violet très sombre est plus joli)', '2 couleurs pour la <b>peau</b> (claire + ombre)', '2 couleurs pour les <b>vêtements</b> (claire + ombre)', '1 couleur pour les <b>cheveux</b>', '1 couleur « bonus » (écharpe, ceinture, gemme...)'])}
+      {t: 'Choisir sa palette (9 couleurs au plus)', h: `<p>Les jeux rétro utilisent peu de couleurs : ça rend le dessin plus lisible. La recette : <b>un contour, puis 4 zones avec 2 couleurs chacune</b> (une claire et une pour l'ombre).</p>${ul(['1 couleur très foncée pour le <b>contour</b> (pas forcément noir : un violet très sombre est plus joli)', '2 couleurs pour la <b>peau</b> (claire + ombre)', '2 couleurs pour les <b>cheveux</b> (claire + ombre)', '2 couleurs pour les <b>vêtements</b> (claire + ombre)', '2 couleurs vives pour <b>l\'accessoire</b> qui rend ton héros unique : une écharpe, une cape, une ceinture...'])}
         <p>Voici le héros d'exemple de ce guide (tu as le droit de t'en inspirer, mais invente le tien !) :</p><div class="center">${spriteSVG('heros', 128)}</div>
+        <p>Ses 9 couleurs : ${['k', 's', 'S', 'w', 'i', 'a', 'A', 'r', 'R'].map(c => `<span style="white-space:nowrap"><i style="display:inline-block;width:14px;height:14px;border:1px solid #1d1530;background:${PAL[c]}"></i> <code>${PAL[c]}</code></span>`).join(' ')}</p>
         ${tip('Pour choisir une couleur précise, clique sur le grand carré de couleur dans le ' + E('Color Picker', 'Sélecteur de couleur') + ' : tu peux taper un code comme <code>#3d7bff</code>.')}`},
-      {t: 'Étape A : la silhouette', h: `<p>Crée une nouvelle toile 16 × 16 (${K('Ctrl', 'N')}). Avec le crayon et ta couleur de contour, dessine la <b>forme générale</b> : une grosse tête (environ 8 pixels de large), un petit corps, deux jambes.</p>
+      {t: 'Étape A : la silhouette', h: `<p>Crée une nouvelle toile 16 × 16 (${K('Ctrl', 'N')}). Avec le crayon et ta couleur de contour, dessine la <b>forme générale</b> : une grosse tête (environ 8 pixels de large), un petit corps, deux jambes. Ajoute ensuite ce qui dépasse : des mèches en pointe, une écharpe qui flotte sur le côté... C'est ce qui rend une silhouette reconnaissable !</p>
         ${fig(`<svg viewBox="0 0 16 16" width="160" shape-rendering="crispEdges" style="background:#fff;border:2px solid #1d1530">${(() => { let r = ''; SPRITES.heros.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'k') r += `<rect x="${x}" y="${y}" width="1" height="1" fill="#1d1530"/>`; })); return r; })()}</svg>`, 'Seulement le contour : on dit la « silhouette »')}
         ${info('Dans les jeux vus de dessus, les personnages ont souvent une <b>grosse tête</b> : on les appelle des personnages « chibi ». Ça permet de voir leurs expressions même en tout petit.')}`},
-      {t: 'Étape B : les aplats de couleur', h: `<p>Remplis chaque zone avec sa couleur claire : peau, cheveux, vêtements. Le ${E('Bucket', 'Seau')} ${K('B')} va très vite si tes contours sont bien fermés.</p>${tip('Active ' + E('Pixel Perfect', 'Pixel parfait') + ' dans les ' + E('Global Tool Options', 'Options globales des outils') + ' : quand tu traces une ligne, Pixelorama enlève les pixels « en escalier » en trop. Tes traits seront plus propres !')}`},
-      {t: 'Étape C : les ombres et les yeux', h: `<p>Imagine que le soleil est <b>en haut à gauche</b>. Ajoute ta couleur d'ombre sur le <b>bas</b> et la <b>droite</b> de chaque zone (sous les cheveux, sous les bras, en bas de la tunique).</p><p>Pour les yeux : <b>2 pixels</b> foncés suffisent, séparés par 2 pixels de peau. Un pixel blanc à côté donne un regard vivant !</p>
+      {t: 'Étape B : les aplats de couleur', h: `<p>Remplis chaque zone avec sa couleur claire : peau, cheveux, vêtements, écharpe. Le ${E('Bucket', 'Seau')} ${K('B')} va très vite si tes contours sont bien fermés. Entre deux zones sans contour foncé, comme les cheveux et le visage, trace d'abord la limite au crayon avec la couleur de l'une des deux.</p>${tip('Active ' + E('Pixel Perfect', 'Pixel parfait') + ' dans les ' + E('Global Tool Options', 'Options globales des outils') + ' : quand tu traces une ligne, Pixelorama enlève les pixels « en escalier » en trop. Tes traits seront plus propres !')}`},
+      {t: 'Étape C : les ombres et les yeux', h: `<p>Imagine que le soleil est <b>en haut à gauche</b>. Ajoute ta couleur d'ombre sur le <b>bas</b> et la <b>droite</b> de chaque zone (les mèches de droite, le bas du visage, un côté du manteau et de l'écharpe).</p><p>Pour les yeux : <b>1 pixel</b> foncé et <b>1 pixel</b> blanc par œil suffisent, avec 2 pixels de peau entre les deux yeux. Pour un air décidé, ajoute un <b>sourcil</b> foncé de 2 pixels juste au-dessus, et laisse des mèches tomber sur le front.</p>
         ${fig(`<svg viewBox="0 0 120 70" width="240" style="font-family:Pixelify,sans-serif"><rect width="120" height="70" fill="#fffdf4"/><circle cx="20" cy="14" r="8" fill="#ffd84a"/><text x="32" y="18" font-size="9">la lumière vient d'ici</text><rect x="50" y="30" width="30" height="30" fill="#3d7bff"/><rect x="70" y="30" width="10" height="30" fill="#2552c4"/><rect x="50" y="50" width="30" height="10" fill="#2552c4"/><text x="84" y="58" font-size="9">ombre</text></svg>`, "L'ombre se place du côté opposé à la lumière")}`},
       {t: 'Étape D : sauvegarder et exporter en PNG', h: `${ol(['Sauvegarde ton travail : ' + K('Ctrl', 'S') + ' → <code>MesJeux\\Dessins\\heros.pxo</code>.', 'Menu ' + E('File', 'Fichier') + ' → ' + E('Export...', 'Exporter...') + ' (' + K('Ctrl', 'E') + ').', 'Onglet ' + E('Image', 'Image') + '. Laisse ' + E('Resize', 'Redimensionner') + ' à <b>100 %</b>.', 'Clique sur ' + E('Browse', 'Parcourir') + ', choisis le dossier <code>Dessins</code>, nomme le fichier <code>heros.png</code>, puis clique sur ' + E('Export', 'Exporter') + '.'])}
         ${M.dialog({app: 'pxo', title: 'Export...', rows: [['#tabs', ['Image', 'Spritesheet'], 0], ['Frames:', 'All frames'], ['Layers:', 'Visible layers'], ['Resize:', '100 %', true], ['Path:', 'Documents/MesJeux/Dessins'], ['File name:', 'heros.png', true]], buttons: ['Cancel', 'Export'], hlBtn: 1})}
@@ -1798,19 +1844,19 @@ const W1 = {
     objectifs: ['Comprendre les images (' + E('frames', 'images') + ') et la pelure d\'oignon', 'Créer 2 images de marche pour le bas, le haut et le côté', 'Exporter une ' + E('spritesheet', 'planche de sprites') + ' pour Godot'],
     etapes: [
       {t: 'Les images clés de la marche', h: `<p>Pour une marche simple, il suffit de <b>2 images par direction</b> : jambe gauche en avant, puis jambe droite en avant.</p>
-        ${fig(`<svg viewBox="0 0 300 110" width="300" style="font-family:Pixelify,sans-serif"><rect width="300" height="110" fill="#fffdf4"/>${[0, 1, 2, 3, 4, 5].map(i => `<g transform="translate(${8 + i * 48},10)"><rect width="40" height="40" fill="#fff" stroke="#1d1530"/>${spriteSVG('heros', 40).replace('<svg', '<svg x="0" y="0"')}<text x="20" y="56" text-anchor="middle" font-size="11">${i + 1}</text></g>`).join('')}<text x="56" y="92" text-anchor="middle" font-size="12">bas</text><text x="152" y="92" text-anchor="middle" font-size="12">haut</text><text x="248" y="92" text-anchor="middle" font-size="12">côté</text><line x1="104" y1="70" x2="104" y2="100" stroke="#999"/><line x1="200" y1="70" x2="200" y2="100" stroke="#999"/></svg>`, "6 images : 2 vers le bas, 2 vers le haut, 2 sur le côté (vers la droite)")}
+        ${fig(`<svg viewBox="0 0 300 110" width="300" style="font-family:Pixelify,sans-serif"><rect width="300" height="110" fill="#fffdf4"/>${[0, 1, 2, 3, 4, 5].map(i => `<g transform="translate(${8 + i * 48},10)"><rect width="40" height="40" fill="#fff" stroke="#1d1530"/>${spriteSVG(`marche${i + 1}`, 40).replace('<svg', '<svg x="0" y="0"')}<text x="20" y="56" text-anchor="middle" font-size="11">${i + 1}</text></g>`).join('')}<text x="56" y="92" text-anchor="middle" font-size="12">bas</text><text x="152" y="92" text-anchor="middle" font-size="12">haut</text><text x="248" y="92" text-anchor="middle" font-size="12">côté</text><line x1="104" y1="70" x2="104" y2="100" stroke="#999"/><line x1="200" y1="70" x2="200" y2="100" stroke="#999"/></svg>`, "6 images : 2 vers le bas, 2 vers le haut, 2 sur le côté (vers la droite)")}
         ${info('Pas besoin d\'animer la marche vers la gauche : Godot sait retourner l\'image en miroir ! C\'est une astuce utilisée dans de nombreux jeux.')}`},
       {t: 'Ajouter des images dans la Timeline', h: `${ol(['Ouvre <code>heros.pxo</code>.', 'Dans la ' + E('Timeline', 'Ligne de temps') + ', clique sur le bouton ' + E('Add a new frame', 'Ajouter une nouvelle image') + ' (le <b>+</b>). Une image 2 vide apparaît.', 'Plus pratique : clic droit sur l\'image 1 → ' + E('Clone Frame', 'Cloner l\'image') + '. L\'image 2 est une copie de la 1 : tu n\'as qu\'à modifier les jambes !', 'Répète jusqu\'à avoir <b>6 images</b>.'])}
-        ${M.pixelorama({art: 'heros', frames: 6, cur: 1, hl: ['timeline'], notes: ['Chaque case numérotée est une image (' + E('frame', 'image') + '). Celle entourée en jaune est l\'image affichée sur la toile.']})}`},
+        ${M.pixelorama({art: 'marche2', frames: 6, cur: 1, hl: ['timeline'], notes: ['Chaque case numérotée est une image (' + E('frame', 'image') + '). Celle entourée en jaune est l\'image affichée sur la toile.']})}`},
       {t: 'La pelure d\'oignon', h: `<p>Active le bouton ${E('Onion Skinning', 'Pelure d\'oignon')} (🧅) dans la Timeline. Tu vois alors l'image précédente en transparence, comme sur du papier calque. Parfait pour que ton héros ne « saute » pas d'une image à l'autre !</p>
-        ${ol(['Image 1 : face, jambe gauche un pixel plus bas.', 'Image 2 : face, jambe droite un pixel plus bas.', 'Images 3 et 4 : de dos, même principe.', 'Images 5 et 6 : de profil vers la <b>droite</b>, une jambe devant puis l\'autre.'])}
+        ${ol(['Image 1 : face, lève d\'un pixel le pied qui est à gauche de l\'image.', 'Image 2 : face, lève d\'un pixel l\'autre pied.', 'Images 3 et 4 : de dos, même principe.', 'Images 5 et 6 : de profil vers la <b>droite</b>, lève le pied arrière, puis le pied avant.'])}
         <p>Clique sur ▶ (${E('Play', 'Lecture')}) pour voir l'animation. Règle ${E('FPS', 'images par seconde')} sur <b>6</b> environ.</p>
-        ${tip('Pour une marche plus vivante, fais aussi monter la tête d\'un pixel sur une image sur deux : on dirait que le héros rebondit !')}`},
+        ${tip('Pour une marche plus vivante, fais aussi monter la tête d\'un pixel sur une image sur deux : on dirait que le héros rebondit ! Et si ton héros porte une écharpe ou une cape, monte sa pointe d\'un pixel une image sur deux : elle flotte au vent.')}`},
       {t: 'Exporter la planche de sprites', h: `<p>Une ${G('spritesheet', 'spritesheet')} (planche de sprites) range toutes les images dans un seul fichier PNG, en grille. Godot adore ça !</p>
         ${ol(['Sauvegarde (' + K('Ctrl', 'S') + ').', 'Menu ' + E('File', 'Fichier') + ' → ' + E('Export...', 'Exporter...') + '.', 'Choisis l\'onglet ' + E('Spritesheet', 'Planche de sprites') + '.', E('Orientation', 'Orientation') + ' : choisis <b>Rows</b> (' + E('Rows', 'Rangées') + '). Une case ' + E('Columns:', 'Colonnes :') + ' apparaît juste en dessous : mets <b>2</b>.', 'Nomme le fichier <code>heros_marche.png</code> et clique sur ' + E('Export', 'Exporter') + '.'])}
         ${M.dialog({app: 'pxo', title: 'Export...', rows: [['#tabs', ['Image', 'Spritesheet'], 1], ['Frames:', 'All frames'], ['Orientation:', 'Rows', true], ['Columns:', '2', true], ['Resize:', '100 %'], ['File name:', 'heros_marche.png', true]], buttons: ['Cancel', 'Export'], hlBtn: 1})}
         ${warn('Piège ! L\'option <b>Columns</b> proposée au départ range les images <b>de haut en bas</b>, colonne par colonne : dans Godot, elles seraient dans le désordre. Avec <b>Rows</b>, les images sont rangées comme les mots d\'un livre : de gauche à droite, puis à la ligne. C\'est exactement l\'ordre que Godot lit. Règle à retenir pour toutes tes planches : <b>Orientation = Rows</b>, et <b>Columns</b> = le nombre d\'images par ligne.')}
-        ${fig(`<svg viewBox="0 0 120 150" width="120" style="font-family:Pixelify,sans-serif"><rect width="120" height="150" fill="#fffdf4"/>${[0, 1, 2, 3, 4, 5].map(i => `<g transform="translate(${20 + (i % 2) * 40},${10 + Math.floor(i / 2) * 44})"><rect width="38" height="38" fill="#fff" stroke="#1d1530"/>${spriteSVG('heros', 38).replace('<svg', '<svg x="0" y="0"')}<text x="2" y="10" font-size="9">${i + 1}</text></g>`).join('')}</svg>`, 'Le résultat : 2 colonnes × 3 lignes, soit 32 × 48 pixels')}`}
+        ${fig(`<svg viewBox="0 0 120 150" width="120" style="font-family:Pixelify,sans-serif"><rect width="120" height="150" fill="#fffdf4"/>${[0, 1, 2, 3, 4, 5].map(i => `<g transform="translate(${20 + (i % 2) * 40},${10 + Math.floor(i / 2) * 44})"><rect width="38" height="38" fill="#fff" stroke="#1d1530"/>${spriteSVG(`marche${i + 1}`, 38).replace('<svg', '<svg x="0" y="0"')}<text x="2" y="10" font-size="9">${i + 1}</text></g>`).join('')}</svg>`, 'Le résultat : 2 colonnes × 3 lignes, soit 32 × 48 pixels')}`}
     ],
     defi: {t: 'Le héros qui respire', h: '<p>Crée un nouveau fichier <code>heros_repos.pxo</code> avec une animation « au repos » de 2 images : le héros de face, et le même avec les épaules et la tête un pixel plus bas. Lis-la à 2 FPS : il respire !</p>', indice: 'Clone l\'image 1, sélectionne le haut du corps avec ' + K('R') + ', et descends-le d\'un pixel avec la flèche ' + K('↓') + ' du clavier pendant que l\'outil ' + E('Move', 'Déplacer') + ' est actif.', solution: 'Image 1 = pose normale. Image 2 = clone, sélection rectangulaire de la tête + torse, déplacement de 1 px vers le bas (outil Move + flèche bas), retouche des pixels laissés vides. FPS de la Timeline à 2. Exporter en spritesheet Columns = 2.'},
     coffre: {t: "L'animation en 2 images", h: 'Dans beaucoup de jeux des années 80, les héros n\'avaient que 2 images de marche par direction. Ce n\'est pas la quantité d\'images qui compte, c\'est le choix des bonnes poses !'},
@@ -1877,7 +1923,7 @@ const W1 = {
     objectifs: ['Découper la spritesheet en animations', 'Créer les actions haut, bas, gauche, droite (ZQSD + flèches)', 'Écrire le script de déplacement'],
     etapes: [
       {t: 'Créer les animations', h: `${ol(['Ouvre <code>heros.tscn</code> et sélectionne <code>AnimatedSprite2D</code>.', 'Dans l\'' + E('Inspector', 'Inspecteur') + ', clique sur ' + E('Sprite Frames', 'Images du sprite') + ' → <b>New SpriteFrames</b>, puis clique à nouveau dessus : le panneau ' + E('SpriteFrames', 'Images du sprite') + ' s\'ouvre en bas.', 'Renomme l\'animation <code>default</code> en <code>marche_bas</code> (double-clic sur son nom).', 'Clique sur le bouton ' + E('Add frames from a Sprite Sheet', 'Ajouter des images depuis une planche') + ' (icône en forme de grille ▦) et choisis <code>art/heros_marche.png</code>.', 'Règle ' + E('Horizontal', 'Horizontal') + ' = <b>2</b> et ' + E('Vertical', 'Vertical') + ' = <b>3</b>. Clique sur les images <b>1 et 2</b>, puis sur ' + E('Add 2 Frame(s)', 'Ajouter 2 image(s)') + '.', 'Clique sur ' + E('Add Animation', 'Ajouter une animation') + ' (📄+), nomme-la <code>marche_haut</code> et ajoute les images 3 et 4. Fais pareil pour <code>marche_cote</code> avec les images 5 et 6.', 'Pour chaque animation, règle la vitesse à <b>6 FPS</b>.', 'Ton héros apparaît enfin dans la vue 2D ! Vérifie que le rectangle bleu de collision est bien sous ses pieds. Sinon, corrige la ' + E('Position', 'Position') + ' de l\'AnimatedSprite2D.'])}
-        ${M.godot({tree: [['CharacterBody2D', 'Heros'], ['AnimatedSprite2D', 'AnimatedSprite2D', 1, 'sel'], ['CollisionShape2D', 'CollisionShape2D', 1]], sceneTab: 'heros', bottomTabs: ['Output', 'Debugger', 'Audio', 'Animation', 'SpriteFrames'], bottom: {tab: 'SpriteFrames', html: `<div style="display:grid;grid-template-columns:150px 1fr;gap:8px"><div><div style="color:#8e95a3">Animations: 📄+ 📋 🗑</div><div style="background:#3b5d8f;padding:1px 4px">marche_bas</div><div style="padding:1px 4px">marche_haut</div><div style="padding:1px 4px">marche_cote</div><div style="color:#8e95a3;margin-top:4px">Speed: 6 FPS · Loop 🔁</div></div><div><div style="color:#8e95a3">Animation Frames: ▶ ■ <span style="outline:2px solid #ff3d71;padding:0 3px">▦</span> ...</div><div style="display:flex;gap:4px;margin-top:4px"><span style="background:#1c1f26;padding:2px">${spriteSVG('heros', 32)}</span><span style="background:#1c1f26;padding:2px">${spriteSVG('heros', 32)}</span></div></div></div>`}, hl: ['bottom'], notes: ['Le panneau ' + E('SpriteFrames', 'Images du sprite') + ' : la liste des animations à gauche, leurs images à droite. Le bouton entouré ▦ découpe une planche de sprites.']})}`},
+        ${M.godot({tree: [['CharacterBody2D', 'Heros'], ['AnimatedSprite2D', 'AnimatedSprite2D', 1, 'sel'], ['CollisionShape2D', 'CollisionShape2D', 1]], sceneTab: 'heros', bottomTabs: ['Output', 'Debugger', 'Audio', 'Animation', 'SpriteFrames'], bottom: {tab: 'SpriteFrames', html: `<div style="display:grid;grid-template-columns:150px 1fr;gap:8px"><div><div style="color:#8e95a3">Animations: 📄+ 📋 🗑</div><div style="background:#3b5d8f;padding:1px 4px">marche_bas</div><div style="padding:1px 4px">marche_haut</div><div style="padding:1px 4px">marche_cote</div><div style="color:#8e95a3;margin-top:4px">Speed: 6 FPS · Loop 🔁</div></div><div><div style="color:#8e95a3">Animation Frames: ▶ ■ <span style="outline:2px solid #ff3d71;padding:0 3px">▦</span> ...</div><div style="display:flex;gap:4px;margin-top:4px"><span style="background:#1c1f26;padding:2px">${spriteSVG('marche1', 32)}</span><span style="background:#1c1f26;padding:2px">${spriteSVG('marche2', 32)}</span></div></div></div>`}, hl: ['bottom'], notes: ['Le panneau ' + E('SpriteFrames', 'Images du sprite') + ' : la liste des animations à gauche, leurs images à droite. Le bouton entouré ▦ découpe une planche de sprites.']})}`},
       {t: 'Créer les actions du clavier', h: `<p>Au lieu de dire « la touche Z », on crée des <b>actions</b> : « haut », « bas »... Comme ça, on peut associer plusieurs touches (et plus tard une manette) à la même action !</p>
         ${ol(['Menu ' + E('Project', 'Projet') + ' → ' + E('Project Settings...', 'Paramètres du projet...') + ' → onglet ' + E('Input Map', 'Contrôles') + '.', 'Dans le champ ' + E('Add New Action', 'Ajouter une nouvelle action') + ', tape <code>haut</code> puis clique sur <b>+ ' + E('Add', 'Ajouter') + '</b>. Crée aussi <code>bas</code>, <code>gauche</code> et <code>droite</code>.', 'Sur la ligne <code>haut</code>, clique sur le <b>+</b> à droite. La fenêtre ' + E('Event Configuration', 'Configuration de l\'événement') + ' écoute ton clavier : appuie sur <b>Z</b>, puis <b>OK</b>.', 'Clique encore sur le <b>+</b> de <code>haut</code> et appuie sur la <b>flèche du haut</b>, puis OK.', 'Fais pareil : <code>bas</code> = S et ↓, <code>gauche</code> = Q et ←, <code>droite</code> = D et →.'])}
         ${M.dialog({title: 'Project Settings (project.godot)', rows: [['#tabs', ['General', 'Input Map', 'Localization', 'Globals', 'Plugins'], 1], ['#html', '<div style="display:flex;gap:4px;margin-bottom:4px"><span style="flex:1;background:#1c1f26;padding:2px 6px;border-radius:3px">Add New Action</span><span style="background:#3c4352;padding:2px 8px;border-radius:3px">+ Add</span></div>'], ['#list', ['▾ haut <span style="float:right">＋ 🗑</span>', '    ⌨ W (Physical)', '    ⌨ Up (Physical)', '▾ bas', '    ⌨ S (Physical)', '    ⌨ Down (Physical)', '▸ gauche', '▸ droite'], 0]], buttons: ['Close']})}
