@@ -1,0 +1,41 @@
+# Lint and tests of the guide, required before any merge (documentation/specs/11_controles.md).
+name: code
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Cancel superseded runs of a pull request, never a run on main.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: code / check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install the linter
+        run: npm ci
+      - name: Lint JavaScript and CSS
+        run: npm run -s lint
+      - name: Test the guide
+        run: npm run -s test:guide
+      - name: Check that the built page matches its sources
+        run: npm run -s test:python
+      # The version of ruff lives in .github/tools: Dependabot updates it.
+      - name: Lint Python
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --requirement .github/tools/requirements.txt
+          "$RUNNER_TEMP/venv/bin/ruff" check

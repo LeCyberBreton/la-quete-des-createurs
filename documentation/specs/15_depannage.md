@@ -97,6 +97,26 @@ l'exigence concernée.
   mais pas encore ajouté (`git add`) n'existe pas pour lui.
 - **Correction** : `git add` le fichier, puis relancer `npm run docs:check`.
 
+### `biome` est introuvable
+
+- **Cause** : les outils de vérification ne sont pas installés dans ce clone.
+- **Correction** : `npm ci`
+  ([les commandes](11_controles.md#commandes-utiles)).
+
+### `the page differs from guide/src`
+
+- **Cause** : une source du guide a changé sans reconstruction, ou le fichier
+  HTML a été modifié à la main
+  ([GUI-002](20_guide.md#contenu-et-construction)).
+- **Correction** : `python3 guide/build.py`, puis committer le fichier obtenu
+  avec les sources.
+
+### `lint/correctness/noUndeclaredVariables` dans `guide/src`
+
+- **Cause** : un nom est mal écrit, ou il est déclaré dans un autre fichier.
+- **Correction** : corriger le nom, ou l'ajouter à la liste de
+  [CTL-012](11_controles.md#exigences).
+
 ## Pull requests et CI
 
 ### Un contrôle reste « Expected — Waiting for status to be reported »

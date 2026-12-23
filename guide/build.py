@@ -1,14 +1,23 @@
-import base64, pathlib, sys
+import base64
+import pathlib
+import sys
+
 src = pathlib.Path(__file__).parent / 'src'
-b64 = lambda f: base64.b64encode((src/f).read_bytes()).decode()
+
+def b64(f):
+    return base64.b64encode((src/f).read_bytes()).decode()
+
 css = (src/'style.css').read_text(encoding='utf-8').replace('__PIXELIFY__', b64('pixelify.woff2')).replace('__PRESS__', b64('press.woff2'))
 order = ['sprites.js','helpers.js','mockups.js','demos.js','checkpoints.js'] + [f for f in ['w1.js','w2.js','w3.js','w4.js','w5.js','w6.js','w7.js','bonus.js','gloss.js','cheats.js','parent.js'] if (src/f).exists()]
 js = '\n'.join((src/f).read_text(encoding='utf-8') for f in order)
 worlds = [w for w in ['W1','W2','W3','W4','W5','W6','W7','WB'] if f"const {w} =" in js]
 js += f"\nconst WORLDS = [{','.join(worlds)}];\n"
-if 'const GLOSS' not in js: js += "const GLOSS = [];\n"
-if 'const CHEATS' not in js: js += "const CHEATS = [];\n"
-if 'const PARENT_HTML' not in js: js += "const PARENT_HTML = '';\n"
+if 'const GLOSS' not in js:
+    js += "const GLOSS = [];\n"
+if 'const CHEATS' not in js:
+    js += "const CHEATS = [];\n"
+if 'const PARENT_HTML' not in js:
+    js += "const PARENT_HTML = '';\n"
 js += (src/'app.js').read_text(encoding='utf-8')
 # The page is shared on its own: it must carry its licenses, fonts included (GUI-043).
 ofl = (src.parent.parent/'LICENSES'/'OFL-1.1-pixelify-sans.txt').read_text(encoding='utf-8')
@@ -46,5 +55,6 @@ html = f'''<!DOCTYPE html>
 document.getElementById('logoimg').outerHTML = spriteSVG('fee', 30);
 </script></body></html>'''
 out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).parent / 'la-quete-des-createurs.html'
-out.parent.mkdir(parents=True, exist_ok=True); out.write_text(html, encoding='utf-8', newline='\n')
+out.parent.mkdir(parents=True, exist_ok=True)
+out.write_text(html, encoding='utf-8', newline='\n')
 print(out, len(html)//1024, 'Ko')

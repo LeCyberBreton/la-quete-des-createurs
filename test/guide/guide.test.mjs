@@ -1,0 +1,190 @@
+// Tests of the guide, run on the built page: the script loads, every link,
+// picture and quiz answer exists, and nothing is loaded from the network.
+// The freshness of the built page is checked by test_build.py.
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { createContext, runInContext } from 'node:vm';
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+const page = read('guide/la-quete-des-createurs.html');
+
+// Splits the page around a mark that must appear exactly once.
+function split(text, mark) {
+  const parts = text.split(mark);
+  assert.equal(parts.length, 2, `expected exactly one ${mark} in the page`);
+  return parts;
+}
+const [beforeNoticeEnd, body] = split(page, '-->');
+const [, notice] = split(beforeNoticeEnd, '<!--');
+const [script] = split(split(body, '<script>')[1], '</script>');
+const NAMES = ['WORLDS', 'GLOSS', 'CHEATS', 'SPRITES', 'DEMOS', 'PAGES', 'TAGS', 'BADGES', 'LEVELS',
+  'S', 'allSessions', 'esc', 'tok', 'hash', 'level', 'code', 'spriteSVG', 'DEF_STATE'];
+
+// A browser reduced to what the script needs to load and to render its pages.
+// Each call returns a new guide, so that no test depends on another.
+function loadGuide(saved = {}) {
+  const storage = (values = {}) => ({
+    getItem: (key) => values[key] ?? null,
+    setItem: (key, value) => { values[key] = value; },
+  });
+  const element = () => ({ style: { setProperty() {} }, dataset: {} });
+  const context = createContext({
+    localStorage: storage({ 'quete-createurs-v1': JSON.stringify(saved) }),
+    sessionStorage: storage(),
+    document: { addEventListener() {}, getElementById: element, documentElement: element() },
+    window: { addEventListener() {} },
+    setTimeout() {},
+    clearTimeout() {},
+  });
+  return runInContext(`${script}\n;({${NAMES.join(', ')}})`, context);
+}
+
+const guide = loadGuide();
+const sessions = guide.allSessions();
+const sessionIds = new Set(sessions.map((s) => s.id));
+const glossIds = new Set(guide.GLOSS.map((g) => g.id));
+// Copied first: an array made by the guide script is never strictly equal to one made here.
+const duplicates = (list) => [...list].filter((x, i) => list.indexOf(x) !== i);
+
+// Every page, rendered with all the worlds open and every chest and hint shown.
+function renderAll() {
+  const all = Object.fromEntries(sessions.map((s) => [s.id, 1]));
+  const g = loadGuide({ pseudo: 'Martin', jeu: 'Test', settings: { unlockAll: true }, chests: all, hints: all, done: all });
+  const pages = new Map();
+  const add = (name, arg) => pages.set(arg ? `${name}/${arg}` : name, g.tok(g.PAGES[name](arg)));
+  for (const name of ['accueil', 'index', 'bestiaire', 'pense-betes', 'profil']) add(name);
+  for (const w of g.WORLDS) {
+    add('monde', String(w.id));
+    if (w.quiz) add('quiz', String(w.id));
+    for (const s of w.seances) add('seance', s.id);
+  }
+  // Parts shown only after a click.
+  for (const s of sessions) if (s.defi) pages.set(`solution/${s.id}`, g.tok(s.defi.solution));
+  return pages;
+}
+const pages = renderAll();
+
+test('the number of worlds and sessions matches the README', () => {
+  const [, worlds, count] = read('README.md').match(/(\d+) mondes et un chapitre bonus, soit (\d+) séances/);
+  assert.equal(guide.WORLDS.filter((w) => !w.bonus).length, Number(worlds));
+  assert.equal(sessions.length, Number(count));
+});
+
+test('identifiers are unique', () => {
+  assert.deepEqual(duplicates(sessions.map((s) => s.id)), []);
+  assert.deepEqual(duplicates(guide.GLOSS.map((g) => g.id)), []);
+  assert.deepEqual(duplicates(guide.BADGES.map((b) => b[0])), []);
+});
+
+test('sessions are numbered in order', () => {
+  for (const w of guide.WORLDS) {
+    assert.deepEqual([...w.seances].map((s) => s.num), [...w.seances].map((_, i) => i + 1), w.nom);
+  }
+});
+
+test('every page renders without a missing value', () => {
+  for (const [name, html] of pages) {
+    assert.doesNotMatch(html, /\bundefined\b|\bNaN\b|\[object Object\]/, name);
+    assert.doesNotMatch(html, /\{(PSEUDO|FEE|JEU)\}/, name);
+  }
+});
+
+test('every internal link leads somewhere', () => {
+  for (const [name, html] of pages) {
+    for (const [, kind, id] of html.matchAll(/href="#([a-z-]+)(?:\/([^"/]+))?/g)) {
+      const where = `${name}: #${kind}/${id ?? ''}`;
+      assert.ok(Object.hasOwn(guide.PAGES, kind), where);
+      if (kind === 'seance') assert.ok(sessionIds.has(id), where);
+      if (kind === 'monde' || kind === 'quiz') assert.ok(guide.WORLDS.some((w) => String(w.id) === id), where);
+      if (kind === 'bestiaire' && id && !id.startsWith('cat-')) assert.ok(glossIds.has(id), where);
+    }
+  }
+});
+
+test('every picture, theme and demo exists', () => {
+  const pictures = [
+    ...guide.WORLDS.flatMap((w) => [w.ico, w.bossIco]),
+    ...sessions.map((s) => s.ico),
+    ...guide.GLOSS.map((g) => g.ico),
+  ].filter(Boolean);
+  for (const ico of pictures) assert.ok(Object.hasOwn(guide.SPRITES, ico), `unknown sprite: ${ico}`);
+  for (const s of sessions) {
+    for (const tag of s.tags ?? []) assert.ok(Object.hasOwn(guide.TAGS, tag), `${s.id}: unknown tag ${tag}`);
+  }
+  for (const [name, html] of pages) {
+    for (const [, demo] of html.matchAll(/data-demo="([^"]*)"/g)) {
+      assert.ok(Object.hasOwn(guide.DEMOS, demo), `${name}: unknown demo ${demo}`);
+    }
+  }
+});
+
+test('every row of a sprite has the same width', () => {
+  for (const [name, rows] of Object.entries(guide.SPRITES)) {
+    assert.deepEqual([...new Set([...rows].map((row) => row.length))], [rows[0].length], name);
+  }
+});
+
+test('every quiz question has one valid answer and an explanation', () => {
+  for (const w of guide.WORLDS.filter((x) => x.quiz)) {
+    for (const q of w.quiz) {
+      assert.ok(Number.isInteger(q.ok) && q.ok >= 0 && q.ok < q.c.length, `${w.nom}: ${q.q}`);
+      assert.deepEqual(duplicates(q.c), [], `${w.nom}: ${q.q}`);
+      assert.ok(q.e, `${w.nom}: ${q.q}`);
+    }
+  }
+});
+
+test('levels follow the experience points', () => {
+  assert.equal(guide.level(0).i, 0);
+  assert.equal(guide.level(149).i, 0);
+  assert.equal(guide.level(150).i, 1);
+  assert.equal(guide.level(1e9).i, guide.LEVELS.length - 1);
+  assert.equal(guide.level(1e9).pct, 100);
+});
+
+test('text typed by the reader is escaped', () => {
+  const g = loadGuide({ pseudo: '<img src=x onerror=alert(1)>', fee: '<b>', jeu: '<i>' });
+  assert.equal(g.tok('{PSEUDO}'), '&lt;img src=x onerror=alert(1)&gt;');
+  assert.equal(g.tok('{FEE} {JEU}'), '&lt;b&gt; &lt;i&gt;');
+  assert.doesNotMatch(g.tok(g.PAGES.profil()), /<img src=x/);
+});
+
+test('a damaged save does not prevent the guide from loading', () => {
+  assert.deepEqual({ ...loadGuide({ settings: null, stats: null }).S.settings }, { ...guide.DEF_STATE().settings });
+});
+
+test('code samples are indented with tabs, as GDScript requires', () => {
+  assert.match(guide.code('func a():\n    if b:\n        pass'), /\n\t<span[^\n]*\n\t\t<span/);
+});
+
+test('nothing is loaded from or sent to the network (GUI-001, GUI-010)', () => {
+  const forbidden = [
+    /\b(?:src|srcset|action|poster)\s*=\s*["']?(?:https?:)?\/\//i,
+    /<link\b[^>]*href\s*=\s*["']?(?:https?:)?\/\//i,
+    /url\(\s*["']?(?:https?:)?\/\//i,
+    /@import\b/,
+    /\b(?:fetch|importScripts)\s*\(/,
+    /\b(?:XMLHttpRequest|WebSocket|EventSource|sendBeacon|RTCPeerConnection)\b/,
+  ];
+  for (const re of forbidden) assert.doesNotMatch(body, re);
+});
+
+test('the page carries its licenses and the address of its sources (GUI-043)', () => {
+  for (const text of ['Copyright (C)', 'AGPL-3.0-only', 'CC BY-SA 4.0', 'CC0 1.0', 'SIL OPEN FONT LICENSE Version 1.1',
+    'https://github.com/LeCyberBreton/la-quete-des-createurs']) {
+    assert.ok(notice.includes(text), text);
+  }
+});
+
+test('names shared between files in biome.jsonc are still declared', () => {
+  const list = read('biome.jsonc').match(/"globals": \[([\s\S]*?)\]/)[1];
+  const names = [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(names.length > 0);
+  const sources = readdirSync(new URL('../../guide/src/', import.meta.url))
+    .filter((file) => file.endsWith('.js'))
+    .map((file) => read(`guide/src/${file}`)).join('\n');
+  const declared = new Set([...sources.matchAll(/^(?:const|let|function)\s+([\w$]+)/gm)].map((m) => m[1]));
+  declared.add('WORLDS'); // written by guide/build.py
+  assert.deepEqual(names.filter((name) => !declared.has(name)), []);
+});

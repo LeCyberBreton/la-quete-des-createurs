@@ -13,8 +13,14 @@ updates:
       interval: weekly
     commit-message:
       prefix: build
-  # Versions of the tools that lint the workflows (CTL-008).
+  # Versions of the tools that run in CI only (CTL-008).
   - package-ecosystem: gomod
+    directory: /.github/tools
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+  - package-ecosystem: pip
     directory: /.github/tools
     schedule:
       interval: weekly

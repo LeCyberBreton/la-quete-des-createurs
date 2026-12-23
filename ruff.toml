@@ -1,0 +1,9 @@
+# Python lint rules, run in CI (documentation/specs/11_controles.md).
+# The oldest Python supported by guide/build.py (GUI-002).
+target-version = "py310"
+
+[lint]
+# Syntax and names (E, F), warnings (W), probable bugs (B), sorted imports (I),
+# outdated syntax (UP). Line length is left free: the page template has long lines.
+select = ["E", "F", "W", "B", "I", "UP"]
+ignore = ["E501"]

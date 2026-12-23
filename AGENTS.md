@@ -35,7 +35,8 @@ Ce fichier reste court : les règles détaillées sont dans les specs.
 
 ```sh
 npm run hooks:install  # once per clone
-npm run check          # all checks: must pass before a task is done
+npm ci                 # once per clone: installs the linter
+npm run check          # all checks, lint and tests included: must pass before a task is done
 python3 guide/build.py # rebuild the guide after any change in guide/src
 ```
 
