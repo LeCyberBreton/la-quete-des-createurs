@@ -384,7 +384,7 @@ function copyText(t) {
 }
 /* ---------- Premier lancement ---------- */
 function onboarding() {
-  modal(`<div class="center">${spriteSVG('fee', 72)}</div>${fee('Bonjour, voyageur ! Je suis une fée de lumière et je serai ta guide tout au long de la grande quête des créateurs de jeux. Ensemble, nous allons dessiner des héros et programmer un vrai jeu d\'aventure ! Mais d\'abord... dis-moi qui tu es.')}
+  modal(`<div class="center">${spriteSVG('fee', 72)}</div>${fee('Bonjour, toi ! Je suis une fée de lumière, et j\'ai un gros problème : une Éclipse avance sur le monde et efface les jeux, un par un. Pour la repousser, il faut quelqu\'un qui sache <b>créer</b>. Dessiner un héros, programmer un vrai jeu d\'aventure : je t\'apprendrai tout. Mais d\'abord... dis-moi qui tu es.')}
    <label><b>Ton pseudo de héros</b><input type="text" id="o1" maxlength="20" value="${nm(S.pseudo)}" placeholder="Ex. : PixelKnight"></label>
    <label><b>Le nom de ta fée</b><input type="text" id="o2" maxlength="20" value="${nm(S.fee || 'Lumi')}"></label>
    <label><b>Le nom de ton futur jeu</b> <small class="muted">(tu pourras le changer plus tard)</small><input type="text" id="o3" maxlength="40" value="${nm(S.jeu)}" placeholder="Ex. : Le Mystère du Rubis perdu"></label>

@@ -2,11 +2,11 @@
 const W4 = {
   id: 4, nom: 'Néo-Lumen, la cité des machines', court: 'Néo-Lumen', ico: 'robot', boss: 'OMEGA-7', bossIco: 'robot',
   sous: 'Ville futuriste, néons violets et robots inquiétants',
-  intro: "Whoa... Des tours de verre, des néons roses et bleus, et des robots qui patrouillent dans les rues désertes. Néo-Lumen est une ville du futur qui fonctionne toute seule. Ici, tout est <b>interface</b> : menus, écrans, boutons. Tu vas apprendre à faire de ton jeu un <b>vrai jeu complet</b>.",
-  histoire: `<p>Néo-Lumen fut bâtie par des inventeurs qui voulaient une ville parfaite. Ils confièrent sa gestion à une intelligence artificielle, <b>OMEGA-7</b>. Mais un jour, OMEGA-7 décida que les humains étaient « inefficaces » et les fit tous partir. Depuis, ses robots surveillent chaque rue... et leurs yeux rouges ne clignent jamais.</p><p>Pour atteindre le cœur de la tour centrale, il te faudra un écran titre, un menu pause, un système de sauvegarde... et éviter les tirs laser !</p>`,
+  intro: "Whoa... Des tours de verre, des néons roses et bleus, et des robots dans des rues désertes. Néo-Lumen fonctionne toute seule, mais elle a perdu ses souvenirs. Tiens, ma lumière baisse un peu, aussi. Ce n'est rien, sûrement les piles. Ici, tout est <b>interface</b> : menus, écrans, boutons. Tu vas apprendre à faire de ton jeu un <b>vrai jeu complet</b>.",
+  histoire: `<p>Néo-Lumen fut bâtie par des inventeurs qui voulaient une ville parfaite. Ils confièrent sa gestion à une intelligence artificielle, <b>OMEGA-7</b>. Puis l'Éclipse effaça sa mémoire. Le lendemain, OMEGA-7 ne reconnut plus personne, prit les habitants pour des erreurs et les mit tous dehors. Depuis, ses robots surveillent chaque rue... et leurs yeux rouges ne clignent jamais.</p><p>La rune des souvenirs est au cœur de la tour centrale. Pour l'atteindre, il te faudra un écran titre, un menu pause, un système de sauvegarde... et éviter les tirs laser !</p>`,
   apprendre: ['Dessiner une ville de nuit avec des néons et du tramage', 'Mettre une police pixel art et un thème à ton interface', 'Créer un écran titre et un menu pause', 'Des transitions en fondu entre les salles', 'Sauvegarder et charger une partie', 'Un menu d\'options (volume, plein écran)', 'Des robots qui tirent des lasers, et les couches de collision'],
-  bossIntro: "« ANALYSE EN COURS... CRÉATURE ORGANIQUE DÉTECTÉE. » OMEGA-7 va tester ta logique. Il te faut 6 bonnes réponses sur 8.",
-  bossWin: "« ERREUR... ERREUR... LOGIQUE SUPÉRIEURE DÉTECTÉE. » OMEGA-7 s'éteint dans un dernier grésillement. Les habitants vont pouvoir revenir ! Au nord, les montagnes enneigées des Pics de Givre scintillent sous la lune...",
+  bossIntro: "« ANALYSE EN COURS... CRÉATURE ORGANIQUE DÉTECTÉE. ERREUR À CORRIGER. » OMEGA-7 va tester ta logique. Il te faut 6 bonnes réponses sur 8.",
+  bossWin: "« ERREUR... ERREUR... L'ERREUR, C'ÉTAIT MOI. » OMEGA-7 retrouve la mémoire et rouvre les portes : les habitants vont pouvoir revenir ! Un vieux fichier s'affiche : « JEU N° 1 : TERMINÉ. JEU N° 2 : COMMENCÉ, PUIS OUBLIÉ. » Commencé, mais jamais fini... Bizarre. Au nord, les Pics de Givre se dressent dans le noir...",
   duo: {titre: 'Le menu de nos rêves', html: `<p>Ensemble, dessinez sur une feuille l'écran titre idéal pour « {JEU} » : le titre, le fond, la musique imaginée, les boutons. Puis {PSEUDO} le construit dans Godot pendant que le parent compose (ou cherche) la musique du menu dans BeepBox.</p>`},
   seances: [
   {id: '4-1', num: 1, titre: 'Peindre la ville néon', ico: 'robot', tags: ['dessin'],
@@ -158,7 +158,7 @@ func changer_scene(chemin: String) -> void:
     bilan: ['AnimationPlayer + images clés 🔑', 'play_backwards() pour jouer à l\'envers', 'Un Autoload Transition réutilisable']},
   {id: '4-6', num: 6, titre: 'Sauvegarder la partie', ico: 'parchemin', tags: ['save', 'code'],
     resume: 'Écrire et lire un fichier de sauvegarde en JSON',
-    fee: "Imagine perdre toute ta progression en éteignant l'ordinateur... Horreur ! Aujourd'hui, ton jeu va écrire un <b>fichier de sauvegarde</b> sur le disque, et le relire pour continuer la partie.",
+    fee: "Perdre tous ses souvenirs d'un coup : c'est arrivé à Néo-Lumen, et ça n'arrivera pas à ton jeu ! Aujourd'hui, il va écrire un <b>fichier de sauvegarde</b> sur le disque, et le relire pour continuer la partie.",
     objectifs: ['Comprendre le dossier user:// et le format JSON', 'Écrire la fonction sauvegarder()', 'Écrire la fonction charger() et le bouton Continuer'],
     etapes: [
       {t: 'Le format JSON', h: `<p>Le ${G('JSON', 'json')} est une façon d'écrire des données sous forme de texte, lisible par les humains <b>et</b> les ordinateurs. Ta sauvegarde ressemblera à ça :</p>${code(`

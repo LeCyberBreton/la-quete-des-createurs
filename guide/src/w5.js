@@ -2,11 +2,11 @@
 const W5 = {
   id: 5, nom: 'Les Pics de Givre', court: 'Givre', ico: 'flocon', boss: 'le Golem de Givre', bossIco: 'flocon',
   sous: 'Montagnes enneigées, grottes de cristal et énigmes gelées',
-  intro: "Brrr... Ici, le vent glacé souffle sur des montagnes de cristal. Les anciens ont caché leurs secrets derrière des <b>énigmes</b> : des blocs à pousser, des interrupteurs, de la glace qui glisse. Tu vas aussi rendre ton jeu <b>magnifique</b> avec des particules et des lumières.",
-  histoire: `<p>Les Pics de Givre abritaient autrefois une école de sages qui adoraient les casse-têtes. Pour protéger leur bibliothèque, ils ont construit un donjon où chaque porte ne s'ouvre qu'à ceux qui savent réfléchir. Au sommet, le <b>Golem de Givre</b>, fait de glace millénaire, garde l'entrée de la Tour des Arcanes.</p>`,
+  intro: "Brrr... Dans les Pics de Givre, l'Éclipse a soufflé presque tous les cristaux, comme des bougies. Je t'éclaire comme je peux, mais je faiblis un peu. Les anciens ont caché leurs secrets derrière des <b>énigmes</b> : des blocs à pousser, des interrupteurs, de la glace qui glisse. Tu vas aussi rendre ton jeu <b>magnifique</b> avec des particules et des lumières. Ça tombe bien, on en manque !",
+  histoire: `<p>Les Pics de Givre abritaient autrefois une école de sages qui adoraient les casse-têtes. Même le garde-manger avait son énigme : ils mangeaient souvent froid. Pour protéger leur bibliothèque, ils ont construit un donjon où chaque porte ne s'ouvre qu'à ceux qui savent réfléchir.</p><p>Au sommet, le <b>Golem de Givre</b>, fait de glace millénaire, garde la rune de la lumière. L'Éclipse l'a réveillé en sursaut, et il prend tout le monde pour un cambrioleur. Derrière lui, il y a aussi un vieux livre. Bizarrement, ta fée n'a pas très envie d'en parler.</p>`,
   apprendre: ['Dessiner la neige, la glace et des cristaux lumineux', 'Des blocs à pousser sur une grille', 'Des plaques de pression et des portes à énigme', 'Des données personnalisées sur les tuiles (la glace qui glisse)', 'Des particules : neige, éclats, étincelles', 'Des lumières 2D dans une grotte sombre', 'Le « juice » : tremblements d\'écran et effets qui font plaisir'],
-  bossIntro: "Un craquement immense... Le Golem de Givre s'éveille. « Seul un esprit agile peut me briser. » Il te faut 5 bonnes réponses sur 7.",
-  bossWin: "Le Golem se brise en mille cristaux étincelants ! Derrière lui, un escalier de glace monte vers une tour violette qui flotte dans les nuages : la Tour des Arcanes...",
+  bossIntro: "Un craquement immense... Le Golem de Givre se dresse, et il n'est pas du matin. « AU VOLEUR ! Seul un esprit agile peut me briser. » Il te faut 5 bonnes réponses sur 7.",
+  bossWin: "Le Golem se brise en mille cristaux, et toute la montagne s'illumine ! Bon... il faut que je te dise. Ce vieux livre parle de moi : je suis née du <b>tout premier jeu jamais créé</b>. Quand un jeu s'efface, ma lumière baisse. S'il n'en reste aucun, je m'éteins. Mais tant que tu crées le tien, je tiens bon. Allez, viens ! Un escalier de glace monte vers la Tour des Arcanes...",
   duo: {titre: 'Le casse-tête croisé', html: `<p>Chacun construit en secret <b>une salle d'énigme</b> avec 2 blocs et 2 plaques de pression. Puis on échange : le parent résout celle de {PSEUDO}, et inversement. Bonus : chronométrez-vous !</p>`},
   seances: [
   {id: '5-1', num: 1, titre: 'Peindre le givre', ico: 'flocon', tags: ['dessin'],
@@ -217,7 +217,7 @@ $Poussiere.emitting = velocity.length() > 10`) + '<p>CPUParticles2D « Poussiere
     bilan: ['CPUParticles2D : Amount, Lifetime, Direction, Gravity', 'One Shot + Explosiveness pour une explosion', 'Color Ramp pour que les particules s\'effacent']},
   {id: '5-6', num: 6, titre: 'La grotte de cristal : lumières 2D', ico: 'etoile', tags: ['effets'],
     resume: 'Assombrir une salle et éclairer avec des cristaux et une torche',
-    fee: "Au cœur de la montagne, il fait tout noir... sauf autour des cristaux magiques qui brillent ! Godot sait calculer de vraies lumières en 2D. L'ambiance va être incroyable.",
+    fee: "Au cœur de la montagne, il fait tout noir, et je n'éclaire plus assez pour nous deux. Heureusement, quelques cristaux magiques brillent encore ! Godot sait calculer de vraies lumières en 2D. L'ambiance va être incroyable.",
     objectifs: ['Assombrir une salle avec CanvasModulate', 'Ajouter des PointLight2D', 'Donner une torche au héros'],
     etapes: [
       {t: 'Éteindre la lumière', h: `<p>Dans ta salle de grotte, ajoute un node <b>CanvasModulate</b>. Règle sa ${E('Color', 'Couleur')} sur un bleu très sombre, par exemple <code>#1a2040</code>. Toute la salle devient sombre !</p>${warn('Le HUD est dans un CanvasLayer : il n\'est pas assombri. Ouf, on voit toujours ses cœurs !')}`},
