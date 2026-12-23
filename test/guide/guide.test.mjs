@@ -19,7 +19,7 @@ const [beforeNoticeEnd, body] = split(page, '-->');
 const [, notice] = split(beforeNoticeEnd, '<!--');
 const [script] = split(split(body, '<script>')[1], '</script>');
 const NAMES = ['WORLDS', 'GLOSS', 'CHEATS', 'SPRITES', 'DEMOS', 'PAGES', 'TAGS', 'BADGES', 'LEVELS',
-  'S', 'allSessions', 'esc', 'tok', 'hash', 'level', 'code', 'spriteSVG', 'DEF_STATE'];
+  'S', 'allSessions', 'esc', 'tok', 'hash', 'level', 'code', 'spriteSVG', 'DEF_STATE', 'paysage'];
 
 // A browser reduced to what the script needs to load and to render its pages.
 // Each call returns a new guide, so that no test depends on another.
@@ -32,10 +32,11 @@ function loadGuide(saved = {}, session = {}) {
   const context = createContext({
     localStorage: storage({ 'quete-createurs-v1': JSON.stringify(saved) }),
     sessionStorage: storage(session),
-    document: { addEventListener() {}, getElementById: element, documentElement: element() },
+    document: { addEventListener() {}, getElementById: element, querySelectorAll: () => [], documentElement: element() },
     window: { addEventListener() {} },
     setTimeout() {},
     clearTimeout() {},
+    btoa,
   });
   return runInContext(`${script}\n;({${NAMES.join(', ')}})`, context);
 }
@@ -117,6 +118,33 @@ test('every picture, theme and demo exists', () => {
       assert.ok(Object.hasOwn(guide.DEMOS, demo), `${name}: unknown demo ${demo}`);
     }
   }
+});
+
+test('the menu only uses known sprites', () => {
+  const icons = [...body.matchAll(/data-ico="([^"]*)"/g)].map((m) => m[1]);
+  assert.equal(icons.length, 5);
+  for (const ico of icons) assert.ok(Object.hasOwn(guide.SPRITES, ico), `unknown sprite: ${ico}`);
+});
+
+test('every world has a complete landscape of 256 colors at most', () => {
+  for (const { id } of guide.WORLDS) {
+    const picture = guide.paysage(id);
+    const colors = new Set();
+    for (let y = 0; y < picture.h; y++) for (let x = 0; x < picture.w; x++) colors.add(picture.lire(x, y));
+    assert.ok(colors.size <= 256, `world ${id}: ${colors.size} colors`);
+    assert.ok(!colors.has('#000000'), `world ${id}: a pixel is not drawn`);
+    const file = Buffer.from(picture.url().split(',')[1], 'base64');
+    assert.equal(file.toString('latin1', 0, 2), 'BM');
+    assert.equal(file.readUInt32LE(2), file.length);
+  }
+});
+
+test('the map only loses the colors of the locked worlds', () => {
+  const map = (state) => loadGuide(state).PAGES.accueil().match(/<image href="([^"]+)"/)[1];
+  const all = { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1 };
+  const [start, one, end] = [map({}), map({ quiz: { 1: 1 } }), map({ quiz: all })];
+  assert.equal(new Set([start, one, end]).size, 3);
+  assert.equal(map({ settings: { unlockAll: true } }), end);
 });
 
 test('every row of a sprite has the same width', () => {

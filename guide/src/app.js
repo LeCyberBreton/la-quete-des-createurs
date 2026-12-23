@@ -1,7 +1,7 @@
 /* ===== Moteur du guide : progression, navigation, sons, recherche ===== */
 const KEY = 'quete-createurs-v1';
 const DEF_STATE = () => ({pseudo: '', fee: 'Lumi', jeu: '', xp: 0, steps: {}, done: {}, hints: {}, chests: {}, quiz: {}, badges: {}, idees: [], notes: '',
-  settings: {sound: true, vol: 0.5, theme: 'jour', pause: true, unlockAll: false, pauseMin: 60}, parentHash: hash('1234'), stats: {tr: 0, gl: 0, days: {}, start: Date.now()}});
+  settings: {sound: true, vol: 0.5, theme: 'nuit', pause: true, unlockAll: false, pauseMin: 60}, parentHash: hash('1234'), stats: {tr: 0, gl: 0, days: {}, start: Date.now()}});
 function hash(s) { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return 'h' + h.toString(36); }
 // Relit une progression enregistrée ou importée : chaque valeur reprend le type
 // attendu, car un fichier ou un code reçu peut contenir n'importe quoi.
@@ -16,7 +16,7 @@ function cleanState(raw) {
     steps: marks(src.steps), done: marks(src.done), hints: marks(src.hints), chests: marks(src.chests), quiz: marks(src.quiz), badges: marks(src.badges),
     idees: (Array.isArray(src.idees) ? src.idees : []).filter(x => x && typeof x.t === 'string').map(x => ({c: text(x.c, '✨ Autre'), t: x.t, d: num(x.d, 0)})),
     notes: text(src.notes, def.notes),
-    settings: {sound: flag(set.sound, def.settings.sound), vol: Math.min(1, Math.max(0, num(set.vol, def.settings.vol))), theme: set.theme === 'nuit' ? 'nuit' : 'jour',
+    settings: {sound: flag(set.sound, def.settings.sound), vol: Math.min(1, Math.max(0, num(set.vol, def.settings.vol))), theme: ['jour', 'nuit'].includes(set.theme) ? set.theme : def.settings.theme,
       pause: flag(set.pause, def.settings.pause), unlockAll: flag(set.unlockAll, def.settings.unlockAll), pauseMin: Math.max(10, num(set.pauseMin, def.settings.pauseMin))},
     parentHash: text(src.parentHash, def.parentHash),
     stats: {tr: num(st.tr, 0), gl: num(st.gl, 0), days: marks(st.days), start: num(st.start, def.stats.start)}
@@ -117,82 +117,19 @@ function updTop() {
   $('#btheme').textContent = S.settings.theme === 'nuit' ? '🌙' : '☀️';
   document.documentElement.dataset.theme = S.settings.theme;
 }
-/* ---------- Décors des mondes (SVG pixel) ---------- */
-function decor(id, W = 800, H = 200) {
-  const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
-  let s = '';
-  const sky = {1: ['#6cc6ff', '#bfe9ff'], 2: ['#ffb45a', '#ffe3a0'], 3: ['#2f8a6a', '#9fe0b8'], 4: ['#2a1050', '#7a3cc8'], 5: ['#8fc8f0', '#eef8ff'], 6: ['#1a1440', '#5a3aa0'], 7: ['#2a0610', '#a3202e'], 8: ['#ff8a4a', '#ffe0a0']}[id];
-  s += `<defs><linearGradient id="sk${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>${r(0, 0, W, H, `url(#sk${id})`)}`;
-  const ground = H * .72;
-  if (id === 1) {
-    s += r(80, 30, 60, 14, '#fff') + r(92, 20, 36, 12, '#fff') + r(520, 40, 80, 14, '#fff') + r(540, 28, 40, 14, '#fff');
-    s += `<polygon points="0,${ground} 160,${ground - 40} 330,${ground - 10} 520,${ground - 50} 800,${ground - 20} 800,${H} 0,${H}" fill="#7bd36b"/>` + r(0, ground + 10, W, H, '#4fb84a');
-    for (let i = 0; i < 4; i++) s += r(560 + i * 34, ground - 46 - (i % 2) * 18, 16, 60 + (i % 2) * 18, '#c9c2b0') + r(556 + i * 34, ground - 52 - (i % 2) * 18, 24, 8, '#a8a090');
-    s += r(552, ground - 70, 112, 10, '#b4ad9c');
-    for (let i = 0; i < 9; i++) s += r(20 + i * 52, ground + 22 + (i % 3) * 8, 6, 10, '#2f8a3a') + r(14 + i * 52, ground + 16 + (i % 3) * 8, 18, 8, '#3aa548');
-    s += r(300, ground - 30, 28, 22, '#e4c79a') + `<polygon points="296,${ground - 30} 314,${ground - 46} 332,${ground - 30}" fill="#c0503c"/>` + r(310, ground - 20, 8, 12, '#6e4e30');
-  } else if (id === 2) {
-    s += `<circle cx="660" cy="50" r="26" fill="#fff4c0"/>`;
-    s += `<polygon points="0,${ground} 200,${ground - 30} 420,${ground} 640,${ground - 26} 800,${ground} 800,${H} 0,${H}" fill="#f0c070"/>` + r(0, ground + 14, W, H, '#e0a850');
-    s += `<polygon points="420,${ground + 6} 520,${ground - 90} 620,${ground + 6}" fill="#e8b560"/><polygon points="520,${ground - 90} 620,${ground + 6} 560,${ground + 6}" fill="#c88c3c"/>`;
-    s += `<polygon points="640,${ground + 6} 700,${ground - 50} 760,${ground + 6}" fill="#e8b560"/><polygon points="700,${ground - 50} 760,${ground + 6} 726,${ground + 6}" fill="#c88c3c"/>`;
-    s += r(140, ground - 34, 70, 30, '#d8a050') + r(196, ground - 54, 26, 30, '#d8a050') + r(204, ground - 48, 4, 4, '#1d1530') + r(140, ground - 40, 20, 8, '#c08840');
-  } else if (id === 3) {
-    s += r(0, ground, W, H, '#1c6b4a');
-    for (let i = 0; i < 12; i++) { const x = i * 70 + (i % 2) * 20; s += r(x + 22, ground - 70, 12, 80, '#5a3a20') + r(x, ground - 100 + (i % 3) * 10, 56, 40, i % 2 ? '#1f8a50' : '#26a05e'); }
-    s += r(330, ground - 80, 140, 90, '#7d8a6a') + r(350, ground - 104, 100, 26, '#6a7658') + r(372, ground - 124, 56, 22, '#5d684c') + r(386, ground - 40, 28, 50, '#1d1530');
-    s += r(300, ground - 60, 12, 70, '#3d9b5a') + r(470, ground - 70, 10, 80, '#3d9b5a');
-  } else if (id === 4) {
-    for (let i = 0; i < 40; i++) s += r((i * 97) % W, (i * 37) % 90, 2, 2, '#fff');
-    const b = [[20, 90], [80, 130], [150, 70], [210, 150], [290, 100], [360, 160], [440, 120], [520, 170], [600, 90], [660, 140], [730, 110]];
-    b.forEach(([x, hh], i) => { s += r(x, H - hh, 56, hh, i % 2 ? '#3b1d6e' : '#2c1554'); for (let k = 0; k < hh / 18; k++) s += r(x + 8 + (k % 3) * 14, H - hh + 10 + k * 16, 6, 4, k % 2 ? '#62e6ff' : '#ff5ec8'); });
-    s += r(0, H - 10, W, 10, '#ff5ec8');
-  } else if (id === 5) {
-    s += `<polygon points="0,${H} 140,40 280,${H}" fill="#dfeffa"/><polygon points="140,40 170,70 150,74 128,64" fill="#fff"/><polygon points="200,${H} 380,20 560,${H}" fill="#c8e0f4"/><polygon points="380,20 420,66 390,60 350,62" fill="#fff"/><polygon points="480,${H} 640,60 800,${H}" fill="#dfeffa"/>`;
-    s += r(0, ground + 20, W, H, '#f4fbff');
-    for (let i = 0; i < 30; i++) s += r((i * 131) % W, (i * 53) % H, 3, 3, '#fff');
-  } else if (id === 6) {
-    for (let i = 0; i < 30; i++) s += r((i * 89) % W, (i * 41) % 120, 2, 2, i % 3 ? '#fff' : '#ffd84a');
-    s += r(0, ground + 10, W, H, '#2a1f5a') + r(350, ground - 150, 100, 170, '#4a3a8a') + r(340, ground - 160, 120, 14, '#6a50b0') + `<polygon points="340,${ground - 160} 400,${ground - 200} 460,${ground - 160}" fill="#8a5cd0"/>`;
-    for (let k = 0; k < 4; k++) s += r(376 + (k % 2) * 34, ground - 130 + Math.floor(k / 2) * 50, 14, 20, '#ffd84a');
-    [[120, '#4fd65a'], [200, '#ff4d5e'], [600, '#7fe8ff'], [680, '#b07aff']].forEach(([x, c]) => { s += r(x, ground - 20, 24, 26, c) + r(x + 8, ground - 32, 8, 12, c) + r(x + 6, ground - 36, 12, 4, '#c9c9d8'); });
-  } else if (id === 7) {
-    s += `<circle cx="400" cy="60" r="34" fill="#1d1530"/><circle cx="400" cy="60" r="38" fill="none" stroke="#ffcf5a" stroke-width="4"/>`;
-    s += r(0, ground + 10, W, H, '#1d0a12');
-    s += r(300, ground - 90, 200, 110, '#2b1420') + r(280, ground - 130, 40, 150, '#2b1420') + r(480, ground - 130, 40, 150, '#2b1420') + r(372, ground - 160, 56, 70, '#2b1420');
-    for (let i = 0; i < 6; i++) s += r(280 + i * 8, ground - 138, 4, 8, '#2b1420') + r(480 + i * 8, ground - 138, 4, 8, '#2b1420');
-    s += r(392, ground - 140, 16, 20, '#ff3d4e') + r(330, ground - 60, 10, 14, '#ffcf5a') + r(460, ground - 60, 10, 14, '#ffcf5a') + r(380, ground - 20, 40, 40, '#120610');
-  } else {
-    s += r(0, ground + 10, W, H, '#3aa3e6') + `<ellipse cx="400" cy="${ground + 10}" rx="160" ry="28" fill="#f0d090"/>` + r(380, ground - 50, 10, 60, '#7a4a2a') + r(350, ground - 64, 70, 20, '#2fa84f');
-  }
-  return `<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">${s}</svg>`;
-}
+/* ---------- Bannière d'un monde ---------- */
 function banner(w, kicker, title, sub = '') {
-  return `<div class="banner">${decor(w.id)}<div class="txt"><div class="kicker">${kicker}</div><h1>${title}</h1>${sub ? `<div>${sub}</div>` : ''}</div></div>`;
+  return `<div class="banner${worldUnlocked(w) ? '' : ' eclipse'}"><img class="scene" src="${decor(w.id)}" alt=""><div class="txt"><div class="kicker">${kicker}</div><h1>${title}</h1>${sub ? `<div>${sub}</div>` : ''}</div></div>`;
 }
 /* ---------- Carte du monde ---------- */
 function mapSVG() {
   const P = {1: [100, 660], 2: [300, 575], 3: [100, 490], 4: [300, 405], 5: [100, 320], 6: [300, 225], 7: [190, 100], 8: [350, 700]};
-  const fills = {1: '#7bd36b', 2: '#f0c070', 3: '#2a8a5a', 4: '#5a2aa0', 5: '#e6f4ff', 6: '#6a50b0', 7: '#3a1220', 8: '#f0d090'};
-  let s = `<rect width="400" height="740" fill="#3aa3e6"/>`;
-  for (let i = 0; i < 40; i++) s += `<rect x="${(i * 73) % 400}" y="${(i * 151) % 740}" width="10" height="2" fill="#7cc8f4"/>`;
-  s += `<path d="M30,730 L30,590 L60,540 L50,430 L80,370 L50,260 L70,150 L120,40 L330,40 L380,150 L350,260 L380,350 L350,440 L380,530 L370,640 L300,730 Z" fill="#e8d8a0" stroke="#1d1530" stroke-width="4"/>`;
-  Object.entries(P).forEach(([id, [x, y]]) => { if (id != 8) s += `<ellipse cx="${x}" cy="${y}" rx="${id == 7 ? 120 : 95}" ry="58" fill="${fills[id]}" opacity=".95"/>`; });
-  s += `<ellipse cx="350" cy="707" rx="42" ry="22" fill="#f0d090" stroke="#1d1530" stroke-width="3"/>`;
-  let d = ''; [1, 2, 3, 4, 5, 6, 7].forEach((id, i) => { const [x, y] = P[id]; d += (i ? ' L' : 'M') + x + ',' + y; });
-  s += `<path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 8"/>`;
-  // petits décors
-  s += `<rect x="150" y="630" width="10" height="26" fill="#c9c2b0"/><rect x="166" y="622" width="10" height="34" fill="#c9c2b0"/><rect x="146" y="618" width="34" height="6" fill="#b4ad9c"/>`;
-  s += `<polygon points="350,580 380,540 410,580" fill="#c88c3c"/><polygon points="215,595 235,567 255,595" fill="#d8a050"/>`;
-  for (let i = 0; i < 5; i++) s += `<rect x="${20 + i * 18}" y="${445 + (i % 2) * 8}" width="14" height="14" fill="#1a6a3a"/>`;
-  for (let i = 0; i < 5; i++) s += `<rect x="${320 + i * 9}" y="${365 - i * 6}" width="7" height="${20 + i * 6}" fill="#2c1554"/><rect x="${322 + i * 9}" y="${371 - i * 6}" width="3" height="3" fill="#62e6ff"/>`;
-  s += `<polygon points="140,295 165,255 190,295" fill="#fff"/><polygon points="40,320 60,285 80,320" fill="#fff"/>`;
-  s += `<rect x="225" y="185" width="16" height="36" fill="#4a3a8a"/><polygon points="221,185 233,168 245,185" fill="#8a5cd0"/><rect x="380" y="200" width="10" height="12" fill="#4fd65a"/><rect x="200" y="235" width="10" height="12" fill="#ff4d5e"/>`;
-  s += `<rect x="270" y="70" width="30" height="40" fill="#2b1420"/><rect x="260" y="60" width="10" height="50" fill="#2b1420"/><rect x="300" y="60" width="10" height="50" fill="#2b1420"/><rect x="280" y="85" width="10" height="25" fill="#ff3d4e"/>`;
+  const fermes = WORLDS.filter(w => !worldUnlocked(w)).map(w => w.id);
+  let s = `<image href="${carte(P, fermes)}" width="400" height="740"/>`;
   WORLDS.forEach(w => {
     const [x, y] = P[w.id]; const un = worldUnlocked(w); const pr = worldProgress(w); const beat = w.bonus ? pr.d === pr.n : S.quiz[w.id];
     s += `<g class="wnode" tabindex="0" data-go="#monde/${w.id}" role="link" aria-label="${esc(w.nom)}">
-      <circle class="ring" cx="${x}" cy="${y}" r="${w.bonus ? 22 : 30}" fill="${un ? '#fff' : '#9a94b4'}" stroke="#1d1530" stroke-width="4"/>
+      <circle class="ring" cx="${x}" cy="${y}" r="${w.bonus ? 22 : 30}" fill="${un ? '#2a2352' : '#5a5570'}" stroke="${un ? '#ffc94a' : '#1d1530'}" stroke-width="3"/>
       <g transform="translate(${x - (w.bonus ? 14 : 20)},${y - (w.bonus ? 14 : 20)})">${spriteSVG(un ? w.ico : 'cadenas', w.bonus ? 28 : 40)}</g>
       <rect x="${x - 78}" y="${y + 34}" width="156" height="22" rx="4" fill="#1d1530"/>
       <text x="${x}" y="${y + 50}" text-anchor="middle" fill="${un ? '#fff' : '#bbb'}" font-family="Pixelify" font-size="14">${esc(w.court)}</text>
@@ -200,7 +137,7 @@ function mapSVG() {
       ${un && !w.bonus ? `<rect x="${x - 30}" y="${y + 58}" width="60" height="6" fill="#1d1530"/><rect x="${x - 29}" y="${y + 59}" width="${58 * pr.pct / 100}" height="4" fill="#4fd65a"/>` : ''}
     </g>`;
   });
-  s += `<text x="200" y="26" text-anchor="middle" font-family="Pixelify" font-size="20" fill="#1d1530">⬆ Vers la Citadelle de l'Éclipse ⬆</text>`;
+  s += `<text x="200" y="26" text-anchor="middle" font-family="Pixelify" font-size="20" fill="#fff3c8">⬆ Vers la Citadelle de l'Éclipse ⬆</text>`;
   return `<svg viewBox="0 0 400 740" shape-rendering="crispEdges">${s}</svg>`;
 }
 /* ---------- Pages ---------- */
