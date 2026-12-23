@@ -7,3 +7,7 @@
 *.gif binary
 *.ico binary
 *.pdf binary
+*.woff2 binary
+
+# Built by guide/build.py: collapsed in diffs
+guide/la-quete-des-createurs.html linguist-generated

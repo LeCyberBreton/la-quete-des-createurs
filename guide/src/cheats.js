@@ -1,0 +1,108 @@
+/* ===== PENSE-BÊTES ===== */
+const CHEATS = [
+  {app: 'Pixelorama', titre: '🎨 Pixelorama : les outils', rows: [
+    [K('P'), 'Crayon (' + E('Pencil', 'Crayon') + ')'],
+    [K('E'), 'Gomme (' + E('Eraser', 'Gomme') + ')'],
+    [K('B'), 'Pot de peinture (' + E('Bucket', 'Seau') + ')'],
+    [K('U'), 'Ombrage (' + E('Shading', 'Ombrage') + ')'],
+    [K('O'), 'Pipette (' + E('Color Picker', 'Pipette') + ') : prend une couleur du dessin'],
+    [K('L'), 'Ligne (' + E('Line', 'Ligne') + ')'],
+    [K('S') + ' / ' + K('C'), 'Rectangle / Ellipse'],
+    [K('R'), 'Sélection rectangulaire'],
+    [K('M'), 'Déplacer (' + E('Move', 'Déplacer') + ')'],
+    [K('Z') + ' / ' + K('A'), 'Loupe (' + E('Zoom', 'Zoom') + ') / Main (' + E('Pan', 'Déplacer la vue') + ')'],
+    ['Touche seule', 'met l\'outil sur le <b>clic gauche</b>'],
+    [K('Alt') + ' + touche', 'met l\'outil sur le <b>clic droit</b> (ex. ' + K('Alt', 'E') + ' = gomme au clic droit)'],
+    [K('X'), 'échange la couleur gauche et la couleur droite'],
+    [K('Maj', 'X'), 'échange les outils gauche et droit']
+  ]},
+  {app: 'Pixelorama', titre: '🎨 Pixelorama : fichiers et vue', rows: [
+    [K('Ctrl', 'N'), 'Nouveau dessin (' + E('New...', 'Nouveau...') + ')'],
+    [K('Ctrl', 'O'), 'Ouvrir un fichier'],
+    [K('Ctrl', 'S'), 'Enregistrer le projet .pxo'],
+    [K('Ctrl', 'E'), 'Exporter de nouveau (mêmes réglages que la dernière fois)'],
+    [K('Ctrl', 'Maj', 'E'), 'Exporter sous... (choisir PNG, spritesheet, dossier)'],
+    [K('Ctrl', 'Z') + ' / ' + K('Ctrl', 'Y'), 'Annuler / Rétablir'],
+    ['Molette', 'Zoomer et dézoomer'],
+    ['Clic molette ou ' + K('Espace') + ' maintenu', 'Déplacer la vue'],
+    [K('Ctrl', 'G') + ' / ' + K('Ctrl', 'H'), 'Afficher la grille / la grille des pixels'],
+    [K('Maj', 'M'), 'Voir le dessin en miroir (pour repérer les défauts !)'],
+    [K('Ctrl', '←') + ' / ' + K('Ctrl', '→'), 'Image précédente / suivante de l\'animation'],
+    [K('F5'), 'Lire l\'animation'],
+    [K('F10'), 'Mode zen (' + E('Zen Mode', 'Mode zen') + ') : cache tout sauf le dessin'],
+    [K('Ctrl', 'A') + ' / ' + K('Ctrl', 'D'), 'Tout sélectionner / Désélectionner']
+  ]},
+  {app: 'Godot', titre: '🛠️ Godot : l\'éditeur', rows: [
+    [K('F5'), 'Lancer le jeu (la scène principale)'],
+    [K('F6'), 'Lancer seulement la scène ouverte'],
+    [K('F7') + ' / ' + K('F8'), 'Mettre en pause / Arrêter le jeu'],
+    [K('Ctrl', 'S'), 'Enregistrer la scène'],
+    [K('Ctrl', 'A'), 'Ajouter un node enfant (' + E('Add Child Node', 'Ajouter un nœud enfant') + ')'],
+    [K('Ctrl', 'Maj', 'A'), 'Ajouter une scène dans la scène (' + E('Instantiate Child Scene', 'Instancier une scène enfant') + ')'],
+    [K('Ctrl', 'D'), 'Dupliquer le node sélectionné'],
+    [K('F2'), 'Renommer le node'],
+    [K('Suppr'), 'Supprimer le node'],
+    [K('Ctrl', 'Z'), 'Annuler'],
+    [K('F1'), 'Chercher dans l\'aide (' + E('Search Help', 'Chercher dans l\'aide') + ')']
+  ]},
+  {app: 'Godot', titre: '🛠️ Godot : la vue 2D', rows: [
+    [K('Q'), 'Sélectionner (' + E('Select Mode', 'Mode sélection') + ')'],
+    [K('W'), 'Déplacer (' + E('Move Mode', 'Mode déplacement') + ')'],
+    [K('E'), 'Tourner (' + E('Rotate Mode', 'Mode rotation') + ')'],
+    [K('S'), 'Agrandir (' + E('Scale Mode', 'Mode échelle') + ')'],
+    [K('F'), 'Centrer la vue sur le node sélectionné'],
+    ['Molette', 'Zoomer'],
+    ['Clic molette maintenu', 'Déplacer la vue'],
+    [K('Maj') + ' en déplaçant', 'Bloquer sur un axe (tout droit)']
+  ]},
+  {app: 'Godot', titre: '📜 Godot : l\'éditeur de script', rows: [
+    [K('Ctrl', 'Espace'), 'Proposer la suite du mot (autocomplétion)'],
+    [K('Ctrl', 'K'), 'Mettre en commentaire ou enlever le #'],
+    [K('Tab') + ' / ' + K('Maj', 'Tab'), 'Décaler à droite / à gauche'],
+    [K('Ctrl', 'F'), 'Chercher dans le script'],
+    [K('Ctrl', 'R'), 'Remplacer'],
+    [K('Ctrl') + ' + clic sur un mot', 'Aller à sa définition ou à sa page d\'aide'],
+    [K('Alt', '↑') + ' / ' + K('Alt', '↓'), 'Monter / descendre la ligne'],
+    ['Glisser un node dans le script', 'Écrit son chemin $... tout seul (avec ' + K('Ctrl') + ' : écrit une ligne @onready)']
+  ]},
+  {app: 'GDScript', titre: '🧪 GDScript : le mémo du sorcier', rows: [
+    ['<code>var vies := 3</code>', 'Créer une variable'],
+    ['<code>const VITESSE := 80</code>', 'Une constante (qui ne change jamais)'],
+    ['<code>@export var degats := 1</code>', 'Variable réglable dans l\'Inspector'],
+    ['<code>@onready var anim := $AnimatedSprite2D</code>', 'Récupérer un node enfant'],
+    ['<code>func soigner(n: int) -> void:</code>', 'Créer une fonction'],
+    ['<code>if vies <= 0:</code> / <code>elif</code> / <code>else:</code>', 'Conditions'],
+    ['<code>for i in 5:</code>', 'Répéter 5 fois (i = 0, 1, 2, 3, 4)'],
+    ['<code>for e in get_tree().get_nodes_in_group("ennemis"):</code>', 'Pour chaque ennemi'],
+    ['<code>signal mort</code> puis <code>mort.emit()</code>', 'Créer et envoyer un signal'],
+    ['<code>porte.ouverte.connect(_on_porte_ouverte)</code>', 'Écouter un signal par le code'],
+    ['<code>await get_tree().create_timer(1.0).timeout</code>', 'Attendre 1 seconde'],
+    ['<code>var t := create_tween()</code>', 'Animer une valeur en douceur'],
+    ['<code>queue_free()</code>', 'Faire disparaître un node'],
+    ['<code>preload("res://...tscn").instantiate()</code>', 'Créer une copie d\'une scène'],
+    ['<code>print("vies = ", vies)</code>', 'Afficher une valeur dans le dock Output'],
+    ['<code># un commentaire</code>', 'Une note pour toi, ignorée par Godot']
+  ]},
+  {app: 'GDScript', titre: '🧭 Les nombres du monde 2D', rows: [
+    ['x qui augmente', 'vers la <b>droite</b> ➡️'],
+    ['y qui augmente', 'vers le <b>bas</b> ⬇️ (attention, c\'est l\'inverse des maths du collège !)'],
+    ['<code>Vector2(0, -1)</code>', 'vers le haut'],
+    ['<code>velocity = direction * vitesse</code>', 'la vitesse = une flèche × un nombre'],
+    ['<code>a.distance_to(b)</code>', 'la distance entre deux points'],
+    ['<code>a.direction_to(b)</code>', 'la flèche qui va de a vers b'],
+    ['<code>randi_range(1, 6)</code>', 'un nombre entier au hasard (un dé !)'],
+    ['<code>TAU</code> ≈ 6,28', 'un tour complet en radians (PI = un demi-tour)']
+  ]},
+  {app: 'Dépannage', titre: '🚑 Ça ne marche pas ? Les 8 réflexes', rows: [
+    ['Texte rouge dans l\'éditeur de script', 'Regarde la ligne indiquée en bas : souvent un <b>:</b> oublié, une parenthèse, ou un décalage mélangé (espaces et Tab)'],
+    ['Le dessin est flou', 'Project Settings → Default Texture Filter = <b>Nearest</b>'],
+    ['« Invalid access... on a null instance »', 'Le chemin <code>$...</code> est faux : vérifie le nom exact du node (majuscules comprises)'],
+    ['Le héros traverse les murs', 'Le TileSet a-t-il un ' + E('Physics Layer', 'Calque physique') + ' et les tuiles une forme de collision ?'],
+    ['Le signal ne fait rien', 'Est-il bien connecté ? (icône 📶 vert à côté du node, dock ' + E('Signals', 'Signaux') + ')'],
+    ['Une touche ne répond pas', 'Le nom de l\'action est-il identique dans l\'Input Map et dans le code ?'],
+    ['Les rubis ou les portes ne marchent plus (après le monde 4)', 'Coche la case <b>2</b> dans le ' + E('Collision Mask', 'Masque') + ' de leur Area2D : le héros est sur la couche 2'],
+    ['Erreur « already exists »', 'Tu as écrit deux fois la même fonction (par exemple deux <code>_ready()</code>) : regroupe-les en une seule'],
+    ['Erreur en changeant de salle', 'Utilise <code>call_deferred</code> pour changer de scène ou ajouter un node pendant une collision'],
+    ['Vraiment bloqué ?', 'Prends une capture, note ce que tu as essayé, et demande de l\'aide : c\'est ce que font tous les pros !']
+  ]}
+];
