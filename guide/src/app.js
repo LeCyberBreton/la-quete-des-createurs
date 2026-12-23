@@ -340,7 +340,7 @@ function bindQuiz() {
         if (win) {
           const first = !S.quiz[w.id]; S.quiz[w.id] = Date.now(); if (first) addXP(XP.boss, 'boss vaincu'); else save(); sfx('win');
           const nx = WORLDS.find(x => x.id === w.id + 1);
-          $('#qres').innerHTML = tok(`<div class="card center" style="background:#fff8d8;color:#1d1530"><div style="font-size:64px">🏆</div><h2 class="pix">VICTOIRE ! ${good}/${n}</h2>${fee(w.bossWin || 'Le boss est vaincu ! La route vers le monde suivant est ouverte.')}${nx ? `<a class="btn blue" href="#monde/${nx.id}">Entrer dans : ${nx.nom} ▶</a>` : ''}</div>`);
+          $('#qres').innerHTML = tok(`<div class="card center win" style="background:#fff8d8;color:#1d1530"><div style="font-size:64px">🏆</div><h2 class="pix">VICTOIRE ! ${good}/${n}</h2>${fee(w.bossWin || 'Le boss est vaincu ! La route vers le monde suivant est ouverte.')}${nx ? `<a class="btn blue" href="#monde/${nx.id}">Entrer dans : ${nx.nom} ▶</a>` : ''}</div>`);
         } else {
           $('#qres').innerHTML = tok(`<div class="card center"><div style="font-size:54px">💫</div><h2 class="pix">Le boss résiste... ${good}/${n}</h2>${fee('Pas grave ! Même les plus grands héros perdent parfois. Relis les explications ci-dessus, puis retente ta chance.')}<button class="btn" onclick="route()">🔁 Recommencer le combat</button></div>`);
         }
