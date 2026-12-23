@@ -450,7 +450,7 @@ func subir_magie(s: Sort, depuis: Vector2) -> void:
     var d := s.degats
     if s.element == faiblesse:
         d *= 2
-        Global.texte_flottant("Super efficace !", global_position)
+        Global.texte_flottant("Point faible touché !", global_position)
     elif s.element == resistance:
         d = 0
         Global.texte_flottant("Aucun effet...", global_position)

@@ -1821,8 +1821,8 @@ const W1 = {
     fee: "Godot est un peu comme un immense atelier avec plein d'établis. Ne t'inquiète pas si ça a l'air compliqué au début : on va visiter chaque zone ensemble, et tu n'en utiliseras que quelques-unes.",
     objectifs: ['Créer le projet de ton jeu « {JEU} »', 'Connaître les zones de l\'éditeur', 'Régler Godot pour un pixel art bien net'],
     etapes: [
-      {t: 'Créer le projet', h: `${ol(['Lance Godot. Dans le ' + E('Project Manager', 'Gestionnaire de projets') + ', clique sur <b>+ ' + E('Create', 'Créer') + '</b>.', E('Project Name', 'Nom du projet') + ' : écris le nom de ton jeu sans accents ni espaces, par exemple <code>LegendeDuRubis</code>.', E('Project Path', 'Chemin du projet') + ' : clique sur ' + E('Browse', 'Parcourir') + ' et choisis <code>Documents\\MesJeux\\Projets</code>. Laisse ' + E('Create Folder', 'Créer un dossier') + ' coché.', E('Renderer', 'Moteur de rendu') + ' : choisis <b>Compatibility</b>.', 'Clique sur ' + E('Create & Edit', 'Créer et modifier') + '.'])}
-        ${M.dialog({title: 'Create New Project', rows: [['Project Name:', 'LegendeDuRubis', true], ['Project Path:', 'C:/.../Documents/MesJeux/Projets/LegendeDuRubis'], ['Create Folder:', '☑ On'], ['Renderer:', '○ Forward+  ○ Mobile  ● Compatibility', true], ['Version Control Metadata:', 'Git']], buttons: ['Cancel', 'Create & Edit'], hlBtn: 1})}
+      {t: 'Créer le projet', h: `${ol(['Lance Godot. Dans le ' + E('Project Manager', 'Gestionnaire de projets') + ', clique sur <b>+ ' + E('Create', 'Créer') + '</b>.', E('Project Name', 'Nom du projet') + ' : écris le nom de ton jeu sans accents ni espaces, par exemple <code>MystereDuRubis</code>.', E('Project Path', 'Chemin du projet') + ' : clique sur ' + E('Browse', 'Parcourir') + ' et choisis <code>Documents\\MesJeux\\Projets</code>. Laisse ' + E('Create Folder', 'Créer un dossier') + ' coché.', E('Renderer', 'Moteur de rendu') + ' : choisis <b>Compatibility</b>.', 'Clique sur ' + E('Create & Edit', 'Créer et modifier') + '.'])}
+        ${M.dialog({title: 'Create New Project', rows: [['Project Name:', 'MystereDuRubis', true], ['Project Path:', 'C:/.../Documents/MesJeux/Projets/MystereDuRubis'], ['Create Folder:', '☑ On'], ['Renderer:', '○ Forward+  ○ Mobile  ● Compatibility', true], ['Version Control Metadata:', 'Git']], buttons: ['Cancel', 'Create & Edit'], hlBtn: 1})}
         ${info('<b>Compatibility</b> est le rendu le plus léger : parfait pour la 2D et pour les PC pas très puissants. Il permet aussi, plus tard, de publier ton jeu sur une page web.')}`},
       {t: "Visite guidée de l'éditeur", h: `${M.godot({tree: 'empty', fs: ['📁 res://', '  🖼️ icon.svg'], hl: ['menu', 'main', 'play', 'scene', 'fs', 'viewport', 'inspector', 'bottom'], notes: [
           'Les menus : ' + E('Scene', 'Scène') + ', ' + E('Project', 'Projet') + ', ' + E('Debug', 'Débogage') + ', ' + E('Editor', 'Éditeur') + ', ' + E('Help', 'Aide') + '.',
@@ -2001,7 +2001,7 @@ func ramasser_rubis() -> void:
         ${info('<code>str(rubis)</code> transforme le nombre 3 en texte "3", pour pouvoir le coller au mot "Rubis : ". On ne peut pas additionner directement un nombre et un texte !')}
         ${tip('Le texte est trop gros ou flou ? Dans l\'' + E('Inspector', 'Inspecteur') + ' du Label, ouvre ' + E('Theme Overrides', 'Surcharges du thème') + ' → ' + E('Font Sizes', 'Tailles de police') + ' et essaie 8 ou 16. Au monde 4, on mettra une vraie police pixel art.')}`}
     ],
-    defi: {t: 'Le grand rubis', h: '<p>Crée un <b>rubis bleu</b> qui vaut <b>5 rubis</b> d\'un coup. Astuce : il peut utiliser la même scène, avec une variable <code>@export var valeur: int = 1</code>.</p>', indice: 'Change <code>ramasser_rubis()</code> pour qu\'elle reçoive un nombre : <code>func ramasser_rubis(nombre: int)</code>. Le rubis l\'appelle avec <code>body.ramasser_rubis(valeur)</code>. Pour le bleu, change <code>valeur</code> dans l\'Inspector et la couleur avec ' + E('Modulate', 'Teinte') + '.', solution: code(`
+    defi: {t: 'Le rubis doré', h: '<p>Crée un <b>rubis doré</b> qui vaut <b>10 rubis</b> d\'un coup. Astuce : il peut utiliser le même script, avec une variable <code>@export var valeur: int = 1</code>.</p>', indice: 'Change <code>ramasser_rubis()</code> pour qu\'elle reçoive un nombre : <code>func ramasser_rubis(nombre: int)</code>. Le rubis l\'appelle avec <code>body.ramasser_rubis(valeur)</code>. Pour le doré, duplique la scène du rubis, puis change <code>valeur</code> dans l\'Inspector et les images de l\'animation.', solution: code(`
 # rubis.gd
 extends Area2D
 @export var valeur: int = 1
@@ -2015,7 +2015,7 @@ func _on_body_entered(body: Node2D) -> void:
 func ramasser_rubis(nombre: int) -> void:
     rubis += nombre
     if label_rubis:
-        label_rubis.text = "Rubis : " + str(rubis)`) + '<p>Dans la salle, sélectionner une instance de rubis : Valeur = 5, et ' + E('Visibility', 'Visibilité') + ' → ' + E('Modulate', 'Teinte') + ' = bleu.</p>'},
+        label_rubis.text = "Rubis : " + str(rubis)`) + '<p>Dans Pixelorama, recolorier une copie du rubis en jaune et l\'exporter sous le nom <code>rubis_dore.png</code>. Dans Godot, clic droit sur <code>rubis.tscn</code> → ' + E('Duplicate...', 'Dupliquer...') + ', nommer la copie <code>rubis_dore.tscn</code> et l\'ouvrir : Valeur = 10 sur le node <code>Rubis</code>, puis remplacer les 4 images de l\'<b>AnimatedSprite2D</b> par celles de <code>rubis_dore.png</code>. Glisser enfin <code>rubis_dore.tscn</code> dans la salle.</p>'},
     coffre: {t: 'Les signaux, une idée géniale', h: 'Sans les signaux, chaque rubis devrait vérifier 60 fois par seconde « est-ce que le héros me touche ? ». Avec les signaux, le rubis attend tranquillement que le moteur physique le prévienne. C\'est plus rapide et plus simple !'},
     bilan: ['Area2D = zone qui détecte sans bloquer', 'Un signal appelle une fonction quand un événement arrive', 'CanvasLayer + Label pour afficher un score']},
   /* ---------------------------------------------------------------- 1-10 */
@@ -2346,7 +2346,7 @@ func _on_body_entered(body: Node2D) -> void:
 `, 'GDScript', 'scripts/potion.gd')}
         ${info('Grâce au setter de Global, le HUD se met à jour tout seul ! Et grâce à <code>clampi</code>, impossible de dépasser 3 vies.')}`}
     ],
-    defi: {t: 'Le réceptacle de cœur', h: '<p>Crée un objet rare qui augmente le <b>maximum</b> de vies de 1 (et remplit toutes les vies). Le HUD doit alors afficher 4 cœurs !</p>', indice: 'Augmente <code>Global.vies_max</code>. Dans le HUD, au lieu d\'avoir 3 TextureRect fixes, tu peux en créer avec <code>TextureRect.new()</code> dans la boucle, ou en avoir préparé 8 cachés. Pense à envoyer un signal quand vies_max change.', solution: code(`
+    defi: {t: 'Le cœur bonus', h: '<p>Crée un objet rare qui augmente le <b>maximum</b> de vies de 1 (et remplit toutes les vies). Le HUD doit alors afficher 4 cœurs !</p>', indice: 'Augmente <code>Global.vies_max</code>. Dans le HUD, au lieu d\'avoir 3 TextureRect fixes, tu peux en créer avec <code>TextureRect.new()</code> dans la boucle, ou en avoir préparé 8 cachés. Pense à envoyer un signal quand vies_max change.', solution: code(`
 # global.gd : un setter aussi sur vies_max
 var vies_max: int = 3:
     set(valeur):
@@ -4185,7 +4185,7 @@ func subir_magie(s: Sort, depuis: Vector2) -> void:
     var d := s.degats
     if s.element == faiblesse:
         d *= 2
-        Global.texte_flottant("Super efficace !", global_position)
+        Global.texte_flottant("Point faible touché !", global_position)
     elif s.element == resistance:
         d = 0
         Global.texte_flottant("Aucun effet...", global_position)
@@ -5414,11 +5414,11 @@ function onboarding() {
   modal(`<div class="center">${spriteSVG('fee', 72)}</div>${fee('Bonjour, voyageur ! Je suis une fée de lumière et je serai ta guide tout au long de la grande quête des créateurs de jeux. Ensemble, nous allons dessiner des héros et programmer un vrai jeu d\'aventure ! Mais d\'abord... dis-moi qui tu es.')}
    <label><b>Ton pseudo de héros</b><input type="text" id="o1" maxlength="20" value="${nm(S.pseudo)}" placeholder="Ex. : PixelKnight"></label>
    <label><b>Le nom de ta fée</b><input type="text" id="o2" maxlength="20" value="${nm(S.fee || 'Lumi')}"></label>
-   <label><b>Le nom de ton futur jeu</b> <small class="muted">(tu pourras le changer plus tard)</small><input type="text" id="o3" maxlength="40" value="${nm(S.jeu)}" placeholder="Ex. : La Légende du Rubis perdu"></label>
+   <label><b>Le nom de ton futur jeu</b> <small class="muted">(tu pourras le changer plus tard)</small><input type="text" id="o3" maxlength="40" value="${nm(S.jeu)}" placeholder="Ex. : Le Mystère du Rubis perdu"></label>
    <p class="center" style="margin-top:14px"><button class="btn green big" id="ogo">⚔️ Commencer l'aventure</button></p>`);
   $('#ogo').onclick = () => {
     const p = $('#o1').value.trim(); if (!p) { $('#o1').focus(); sfx('bad'); return; }
-    S.pseudo = p; S.fee = $('#o2').value.trim() || 'Lumi'; S.jeu = $('#o3').value.trim() || 'La Légende de ' + p; save(); closeModal(); sfx('win'); route(); updTop();
+    S.pseudo = p; S.fee = $('#o2').value.trim() || 'Lumi'; S.jeu = $('#o3').value.trim() || 'L\'Aventure de ' + p; save(); closeModal(); sfx('win'); route(); updTop();
   };
 }
 /* ---------- Rappel de pause ---------- */

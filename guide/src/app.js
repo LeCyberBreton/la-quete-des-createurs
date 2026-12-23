@@ -429,11 +429,11 @@ function onboarding() {
   modal(`<div class="center">${spriteSVG('fee', 72)}</div>${fee('Bonjour, voyageur ! Je suis une fée de lumière et je serai ta guide tout au long de la grande quête des créateurs de jeux. Ensemble, nous allons dessiner des héros et programmer un vrai jeu d\'aventure ! Mais d\'abord... dis-moi qui tu es.')}
    <label><b>Ton pseudo de héros</b><input type="text" id="o1" maxlength="20" value="${nm(S.pseudo)}" placeholder="Ex. : PixelKnight"></label>
    <label><b>Le nom de ta fée</b><input type="text" id="o2" maxlength="20" value="${nm(S.fee || 'Lumi')}"></label>
-   <label><b>Le nom de ton futur jeu</b> <small class="muted">(tu pourras le changer plus tard)</small><input type="text" id="o3" maxlength="40" value="${nm(S.jeu)}" placeholder="Ex. : La Légende du Rubis perdu"></label>
+   <label><b>Le nom de ton futur jeu</b> <small class="muted">(tu pourras le changer plus tard)</small><input type="text" id="o3" maxlength="40" value="${nm(S.jeu)}" placeholder="Ex. : Le Mystère du Rubis perdu"></label>
    <p class="center" style="margin-top:14px"><button class="btn green big" id="ogo">⚔️ Commencer l'aventure</button></p>`);
   $('#ogo').onclick = () => {
     const p = $('#o1').value.trim(); if (!p) { $('#o1').focus(); sfx('bad'); return; }
-    S.pseudo = p; S.fee = $('#o2').value.trim() || 'Lumi'; S.jeu = $('#o3').value.trim() || 'La Légende de ' + p; save(); closeModal(); sfx('win'); route(); updTop();
+    S.pseudo = p; S.fee = $('#o2').value.trim() || 'Lumi'; S.jeu = $('#o3').value.trim() || 'L\'Aventure de ' + p; save(); closeModal(); sfx('win'); route(); updTop();
   };
 }
 /* ---------- Rappel de pause ---------- */
