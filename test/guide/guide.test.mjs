@@ -8,7 +8,16 @@ import { createContext, runInContext } from 'node:vm';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const page = read('guide/la-quete-des-createurs.html');
-const script = page.match(/<script>([\s\S]*)<\/script>/)[1];
+
+// Splits the page around a mark that must appear exactly once.
+function split(text, mark) {
+  const parts = text.split(mark);
+  assert.equal(parts.length, 2, `expected exactly one ${mark} in the page`);
+  return parts;
+}
+const [beforeNoticeEnd, body] = split(page, '-->');
+const [, notice] = split(beforeNoticeEnd, '<!--');
+const [script] = split(split(body, '<script>')[1], '</script>');
 const NAMES = ['WORLDS', 'GLOSS', 'CHEATS', 'SPRITES', 'DEMOS', 'PAGES', 'TAGS', 'BADGES', 'LEVELS',
   'S', 'allSessions', 'esc', 'tok', 'hash', 'level', 'code', 'spriteSVG', 'DEF_STATE'];
 
@@ -150,7 +159,6 @@ test('code samples are indented with tabs, as GDScript requires', () => {
 });
 
 test('nothing is loaded from or sent to the network (GUI-001, GUI-010)', () => {
-  const html = page.replace(/<!--[\s\S]*?-->/, '');
   const forbidden = [
     /\b(?:src|srcset|action|poster)\s*=\s*["']?(?:https?:)?\/\//i,
     /<link\b[^>]*href\s*=\s*["']?(?:https?:)?\/\//i,
@@ -159,11 +167,10 @@ test('nothing is loaded from or sent to the network (GUI-001, GUI-010)', () => {
     /\b(?:fetch|importScripts)\s*\(/,
     /\b(?:XMLHttpRequest|WebSocket|EventSource|sendBeacon|RTCPeerConnection)\b/,
   ];
-  for (const re of forbidden) assert.doesNotMatch(html, re);
+  for (const re of forbidden) assert.doesNotMatch(body, re);
 });
 
 test('the page carries its licenses and the address of its sources (GUI-043)', () => {
-  const notice = page.match(/<!--([\s\S]*?)-->/)[1];
   for (const text of ['Copyright (C)', 'AGPL-3.0-only', 'CC BY-SA 4.0', 'CC0 1.0', 'SIL OPEN FONT LICENSE Version 1.1',
     'https://github.com/LeCyberBreton/la-quete-des-createurs']) {
     assert.ok(notice.includes(text), text);
