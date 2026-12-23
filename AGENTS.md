@@ -20,6 +20,11 @@ Ce fichier reste court : les règles détaillées sont dans les specs.
 - Aucune mention d'autres dépôts ou projets du mainteneur.
 - Pas de fichier d'instructions propre à un outil : ce fichier est le seul.
 
+## Le guide
+
+- Modifier `guide/src`, jamais `guide/la-quete-des-createurs.html`, qui est
+  construit. Règles propres au guide : [20_guide.md](documentation/specs/20_guide.md).
+
 ## Méthode de travail
 
 - Une branche par sujet, puis une pull request vers `main`.
@@ -31,6 +36,7 @@ Ce fichier reste court : les règles détaillées sont dans les specs.
 ```sh
 npm run hooks:install  # once per clone
 npm run check          # all checks: must pass before a task is done
+python3 guide/build.py # rebuild the guide after any change in guide/src
 ```
 
 Une tâche est terminée quand ces contrôles passent
