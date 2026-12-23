@@ -62,4 +62,10 @@ ni vérification d'âge à recueillir.
 - **GUI-042** Les polices intégrées restent sous licence OFL 1.1, avec leur
   mention de droit d'auteur :
   [Pixelify Sans](../../LICENSES/OFL-1.1-pixelify-sans.txt) et
-  [Press Start 2P](../../LICENSES/OFL-1.1-press-start-2p.txt).
+  [Press Start 2P](../../LICENSES/OFL-1.1-press-start-2p.txt). Les fichiers
+  `woff2` sont repris tels que publiés : les modifier obligerait à renommer
+  Press Start 2P, dont le nom est réservé.
+- **GUI-043** Le fichier HTML circule seul : il DOIT contenir en tête les
+  mentions de droit d'auteur, les licences et l'adresse des sources.
+- **GUI-044** Le guide NE DOIT contenir ni logo ni capture d'écran d'un
+  logiciel tiers. Les marques sont citées seulement pour désigner leur produit.

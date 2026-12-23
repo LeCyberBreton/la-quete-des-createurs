@@ -53,6 +53,8 @@ actif : [Node.js](documentation/profils/node.md), pour les contrôles.
 
 ## Licences
 
+Copyright (C) 2026 LeCyberBreton.
+
 - Code : [GNU Affero General Public License v3.0](LICENSE).
 - Textes, illustrations et exemples de code du guide :
   [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt).

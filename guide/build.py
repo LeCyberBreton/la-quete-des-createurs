@@ -10,7 +10,25 @@ if 'const GLOSS' not in js: js += "const GLOSS = [];\n"
 if 'const CHEATS' not in js: js += "const CHEATS = [];\n"
 if 'const PARENT_HTML' not in js: js += "const PARENT_HTML = '';\n"
 js += (src/'app.js').read_text(encoding='utf-8')
+# The page is shared on its own: it must carry its licenses, fonts included (GUI-043).
+ofl = (src.parent.parent/'LICENSES'/'OFL-1.1-pixelify-sans.txt').read_text(encoding='utf-8')
+ofl = ofl[ofl.index('SIL OPEN FONT LICENSE Version 1.1'):].strip()
+notice = f'''<!--
+La Quête des Créateurs. Copyright (C) 2026 LeCyberBreton
+Sources et licences : https://github.com/LeCyberBreton/la-quete-des-createurs
+Code : AGPL-3.0-only, sans aucune garantie. https://www.gnu.org/licenses/agpl-3.0.html
+Textes et illustrations : CC BY-SA 4.0. https://creativecommons.org/licenses/by-sa/4.0/
+Projet indépendant, sans lien officiel avec Godot ni Pixelorama.
+
+Polices intégrées, sous licence SIL Open Font License 1.1 (texte ci-dessous) :
+- Pixelify Sans : Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
+- Press Start 2P : Copyright 2012 The Press Start 2P Project Authors, with Reserved Font Name "Press Start 2P"
+  (mention complète, avec l'adresse des auteurs, dans les métadonnées de la police)
+
+{ofl}
+-->'''
 html = f'''<!DOCTYPE html>
+{notice}
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>La Quête des Créateurs · Godot & Pixelorama</title><meta name="theme-color" content="#1d1530">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23ffd84a'/%3E%3C/svg%3E">
