@@ -32,7 +32,7 @@
       "javascript": {
         "globals": [
           "$", "$$", "CHEATS", "CK_GLOBAL_4", "CK_GLOBAL_6", "CK_HEROS_1", "CK_HEROS_2",
-          "CK_HEROS_3", "CK_HEROS_6", "E", "G", "GLOSS", "K", "M", "PARENT_HTML", "SPRITES",
+          "CK_HEROS_3", "CK_HEROS_6", "E", "G", "GLOSS", "K", "M", "PARENT_HTML", "PAL", "SPRITES",
           "WORLDS", "code", "controle", "demo", "esc", "fee", "fig", "hlGD", "info", "math",
           "ol", "runDemos", "sfx", "spriteSVG", "tbl", "tip", "ul", "warn"
         ]
