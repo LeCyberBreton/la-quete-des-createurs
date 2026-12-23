@@ -55,10 +55,10 @@ ni vérification d'âge à recueillir.
 ## Licences
 
 - **GUI-040** Le code est sous AGPL-3.0-only, dans [LICENSE](../../LICENSE).
-- **GUI-041** Les textes, les illustrations et les exemples de code montrés
-  aux lecteurs sont sous
-  [CC BY-SA 4.0](../../LICENSES/CC-BY-SA-4.0.txt), même quand ils se trouvent
-  dans un fichier de code.
+- **GUI-041** Les textes et les illustrations sont, au choix de la personne
+  qui les réutilise, sous
+  [CC BY-SA 4.0](../../LICENSES/CC-BY-SA-4.0.txt) ou sous AGPL-3.0-only, même
+  quand ils se trouvent dans un fichier de code.
 - **GUI-042** Les polices intégrées restent sous licence OFL 1.1, avec leur
   mention de droit d'auteur :
   [Pixelify Sans](../../LICENSES/OFL-1.1-pixelify-sans.txt) et
@@ -69,3 +69,6 @@ ni vérification d'âge à recueillir.
   mentions de droit d'auteur, les licences et l'adresse des sources.
 - **GUI-044** Le guide NE DOIT contenir ni logo ni capture d'écran d'un
   logiciel tiers. Les marques sont citées seulement pour désigner leur produit.
+- **GUI-045** Les exemples de code montrés aux lecteurs, solutions et points de
+  contrôle compris, sont sous [CC0 1.0](../../LICENSES/CC0-1.0.txt) : chacun
+  peut les reprendre dans son jeu, sans condition ni mention.

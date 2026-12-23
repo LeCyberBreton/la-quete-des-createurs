@@ -17,7 +17,10 @@ notice = f'''<!--
 La Quête des Créateurs. Copyright (C) 2026 LeCyberBreton
 Sources et licences : https://github.com/LeCyberBreton/la-quete-des-createurs
 Code : AGPL-3.0-only, sans aucune garantie. https://www.gnu.org/licenses/agpl-3.0.html
-Textes et illustrations : CC BY-SA 4.0. https://creativecommons.org/licenses/by-sa/4.0/
+Textes et illustrations, au choix : AGPL-3.0-only (ci-dessus) ou CC BY-SA 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+Exemples de code montrés dans les séances : CC0 1.0, réutilisables sans condition.
+https://creativecommons.org/publicdomain/zero/1.0/
 Projet indépendant, sans lien officiel avec Godot ni Pixelorama.
 
 Polices intégrées, sous licence SIL Open Font License 1.1 (texte ci-dessous) :

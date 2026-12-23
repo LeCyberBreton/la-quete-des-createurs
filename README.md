@@ -56,8 +56,11 @@ actif : [Node.js](documentation/profils/node.md), pour les contrôles.
 Copyright (C) 2026 LeCyberBreton.
 
 - Code : [GNU Affero General Public License v3.0](LICENSE).
-- Textes, illustrations et exemples de code du guide :
-  [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt).
+- Textes et illustrations du guide, au choix :
+  [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt) ou [AGPL-3.0](LICENSE).
+- Exemples de code montrés dans les séances :
+  [CC0 1.0](LICENSES/CC0-1.0.txt). Chacun peut les reprendre dans son jeu,
+  sans condition ni mention.
 - Polices Pixelify Sans et Press Start 2P : SIL Open Font License 1.1
   ([textes et auteurs](LICENSES/)).
 
