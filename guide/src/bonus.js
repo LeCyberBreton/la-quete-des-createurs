@@ -2,8 +2,8 @@
 const WB = {
   id: 8, bonus: true, nom: "L'Île de la Manette", court: 'Bonus', ico: 'manette',
   sous: 'Jouer à ton jeu avec une manette, comme sur console',
-  intro: "Bravo, {PSEUDO} ! Après la victoire, une petite île secrète est apparue sur la carte. Ici, on apprend à jouer à « {JEU} » avec une <b>manette</b>, exactement comme sur une console. Ton jeu va passer un vrai cap !",
-  histoire: `<p>Sur l'Île de la Manette vivent les Artisans du Toucher : ils fabriquent des contrôleurs capables de faire vibrer les mains des héros. Ils ont entendu parler de ta victoire et veulent t'apprendre leur secret.</p><p>Il te faut une manette USB ou Bluetooth (Xbox, PlayStation, Switch Pro ou compatible) branchée sur le PC.</p>`,
+  intro: "Bravo, {PSEUDO} ! Après la victoire, une petite île secrète est apparue sur la carte. Mon petit frère y est déjà : il veut jouer à « {JEU} » avec une <b>manette</b>, exactement comme sur une console. Ton jeu va passer un vrai cap !",
+  histoire: `<p>Sur l'Île de la Manette vivent les Artisans du Toucher : ils fabriquent des contrôleurs capables de faire vibrer les mains des héros. Ils ont entendu parler de ta victoire et veulent t'apprendre leur secret. En échange, ils aimeraient que l'ancien Seigneur de l'Éclipse arrête d'appuyer sur tous les boutons.</p><p>Il te faut une manette USB ou Bluetooth (Xbox, PlayStation, Switch Pro ou compatible) branchée sur le PC.</p>`,
   apprendre: ['Brancher une manette et vérifier que Godot la voit', 'Ajouter les boutons et le stick dans l\'Input Map', 'Naviguer dans les menus avec la manette', 'Afficher les bons boutons à l\'écran (clavier ou manette)', 'Faire vibrer la manette', 'Mettre le jeu en pause si la manette se débranche'],
   duo: {titre: 'Le duel des manettes', html: `<p>Un joue au clavier, l'autre à la manette : qui finit le premier donjon le plus vite ? Puis on échange ! À la fin, chacun dit ce qu'il a préféré. Bonus : {PSEUDO} peut ajouter un réglage pour choisir la force des vibrations.</p>`},
   seances: [
