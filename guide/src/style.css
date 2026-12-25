@@ -80,6 +80,10 @@ main{max-width:980px;margin:0 auto;padding:14px 12px 96px}
 .pro-code .lang{background:#2f6f9f;color:#fff;font-weight:700;padding:4px 10px}
 #pro-vars{padding:6px}#pro-bas{margin-top:14px}
 #pro-secrets h3{margin:12px 4px 4px}#pro-secrets ul{list-style:none;margin:0 4px;padding:0;font-size:15px}#pro-secrets .vu{color:var(--vert);font-weight:700}
+#pro-toile.batir{cursor:crosshair;touch-action:pan-y}
+#ate{display:block;width:min(320px,100%,44vh);aspect-ratio:1;margin:8px auto;border:3px solid var(--line);cursor:crosshair;touch-action:none}
+.couleurs{display:grid;grid-template-columns:repeat(8,36px);gap:5px;justify-content:center;margin:8px 0}.couleurs button{height:36px;padding:0;border:3px solid var(--line);background:var(--soft)}.couleurs .on{outline:3px solid var(--gold)}
+.suite{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}.suite>div{display:flex;gap:10px;align-items:flex-start;background:var(--soft);padding:10px}.suite p{margin:0;font-size:15px}.suite .px{flex:0 0 auto}
 .ligne{white-space:nowrap;padding:4px 6px;border:2px solid transparent}
 .ligne input,.ligne button{font:inherit;font-weight:700;background:#0f1220;border:2px solid #6c7598;border-radius:4px;padding:2px 6px;max-width:100%}
 .ligne input.faux{border-color:#ff7085}
