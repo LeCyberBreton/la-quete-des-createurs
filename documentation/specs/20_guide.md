@@ -24,7 +24,7 @@ ne reçoit donc aucune donnée. Le tableau demandé par
 
 | Donnée | Finalité | Base légale | Durée | Lieu |
 | --- | --- | --- | --- | --- |
-| Pseudo, nom de la fée et du jeu, notes et idées | Personnaliser le guide | Sans objet : aucun traitement par le projet | Jusqu'à « Tout effacer » | Navigateur |
+| Pseudo, nom de la fée et du jeu, dessin du héros, notes et idées | Personnaliser le guide | Sans objet : aucun traitement par le projet | Jusqu'à « Tout effacer » | Navigateur |
 | Progression, dates des séances, réglages | Reprendre où l'on s'est arrêté | Sans objet : aucun traitement par le projet | Jusqu'à « Tout effacer » | Navigateur |
 
 - **GUI-010** Le guide NE DOIT envoyer aucune donnée : ni compte, ni mesure

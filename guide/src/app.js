@@ -1,6 +1,6 @@
 /* ===== Moteur du guide : progression, navigation, sons, recherche ===== */
 const KEY = 'quete-createurs-v1';
-const DEF_STATE = () => ({pseudo: '', fee: 'Lumi', jeu: '', xp: 0, steps: {}, done: {}, hints: {}, chests: {}, quiz: {}, badges: {}, idees: [], notes: '',
+const DEF_STATE = () => ({pseudo: '', fee: 'Lumi', jeu: '', xp: 0, steps: {}, done: {}, hints: {}, chests: {}, quiz: {}, badges: {}, idees: [], notes: '', dessin: '',
   settings: {sound: true, vol: 0.5, theme: 'nuit', pause: true, unlockAll: false, pauseMin: 60}, parentHash: hash('1234'), stats: {tr: 0, gl: 0, days: {}, start: Date.now()}});
 function hash(s) { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return 'h' + h.toString(36); }
 // Relit une progression enregistrée ou importée : chaque valeur reprend le type
@@ -15,7 +15,7 @@ function cleanState(raw) {
     pseudo: text(src.pseudo, def.pseudo), fee: text(src.fee, def.fee), jeu: text(src.jeu, def.jeu), xp: Math.max(0, num(src.xp, def.xp)),
     steps: marks(src.steps), done: marks(src.done), hints: marks(src.hints), chests: marks(src.chests), quiz: marks(src.quiz), badges: marks(src.badges),
     idees: (Array.isArray(src.idees) ? src.idees : []).filter(x => x && typeof x.t === 'string').map(x => ({c: text(x.c, '✨ Autre'), t: x.t, d: num(x.d, 0)})),
-    notes: text(src.notes, def.notes),
+    notes: text(src.notes, def.notes), dessin: dessinValide(src.dessin) ? src.dessin : def.dessin,
     settings: {sound: flag(set.sound, def.settings.sound), vol: Math.min(1, Math.max(0, num(set.vol, def.settings.vol))), theme: ['jour', 'nuit'].includes(set.theme) ? set.theme : def.settings.theme,
       pause: flag(set.pause, def.settings.pause), unlockAll: flag(set.unlockAll, def.settings.unlockAll), pauseMin: Math.max(10, num(set.pauseMin, def.settings.pauseMin))},
     parentHash: text(src.parentHash, def.parentHash),
@@ -24,6 +24,8 @@ function cleanState(raw) {
 }
 let S;
 try { S = cleanState(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEF_STATE(); }
+// Le héros redessiné dans la séance 0 remplace celui du guide sur l'accueil et le profil.
+const monHeros = () => { if (!S.dessin) return 'heros'; SPRITES.perso = rangsDessin(S.dessin); return 'perso'; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 let parentMode = sessionStorage.getItem('parent-ok') === '1';
 const $ = (q, el = document) => el.querySelector(q);
@@ -148,7 +150,7 @@ PAGES.accueil = () => {
   // Séances finies, mais le boss qui ouvre la suite reste à battre.
   const boss = !next && WORLDS.find(w => w.quiz && worldUnlocked(w) && !S.quiz[w.id]);
   const L = level();
-  return `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${spriteSVG('heros', 64)}<div style="flex:1;min-width:200px"><h2 style="margin:0">Salut ${nm(S.pseudo)} !</h2><div class="muted">${L.ico} ${L.name} · ${S.xp} XP · ${Object.keys(S.done).length} séances terminées · ${Object.keys(S.badges).length} runes</div></div>
+  return `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${spriteSVG(monHeros(), 64)}<div style="flex:1;min-width:200px"><h2 style="margin:0">Salut ${nm(S.pseudo)} !</h2><div class="muted">${L.ico} ${L.name} · ${S.xp} XP · ${Object.keys(S.done).length} séances terminées · ${Object.keys(S.badges).length} runes</div></div>
     ${next ? `<a class="btn blue" href="#seance/${next.id}">▶ Continuer : ${next.w.court} ${next.num}</a>` : boss ? `<a class="btn red" href="#quiz/${boss.id}">⚔️ Affronter le boss</a>` : ''}</div>
     ${fee(next ? `Notre prochaine étape : <b>${next.titre}</b>. On y va ? Chaque séance dure environ 30 minutes. Si tu as encore de l'énergie, tu peux en enchaîner une autre !` : boss ? `Bravo, toutes les séances ouvertes sont terminées ! Il te reste à affronter <b>${boss.boss}</b>. Relis tes séances si tu veux réviser, puis lance le combat !` : `Tu as tout terminé... Tu es une véritable légende !`)}
     <div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${spriteSVG('slime', 48)}<div style="flex:1;min-width:200px"><h2 style="margin:0">${S.steps.prologue ? 'Ton bac à sable' : 'Séance 0 : le jeu à trafiquer'}</h2><div class="muted">${S.steps.prologue ? (nbSecrets(S.steps) < SECRETS.length ? `Secrets trouvés : ${nbSecrets(S.steps)}/${SECRETS.length}. Il en reste à dénicher...` : 'Tous les secrets sont trouvés. Reviens tout casser quand tu veux.') : 'Un petit jeu, son code juste à côté, et le droit de tricher. Rien à installer.'}</div></div><a class="btn green" href="#prologue">🎮 Jouer</a></div>
@@ -258,7 +260,7 @@ PAGES.profil = () => {
   setWorldColor(null);
   const L = level();
   return `<h1>🎒 Mon profil</h1>
-  <div class="card"><div class="row">${spriteSVG('heros', 64)}<div style="flex:1"><h2 style="margin:0">${nm(S.pseudo)}</h2><div>${L.ico} <b>${L.name}</b> · ${S.xp} XP ${L.next ? `· encore ${L.next - S.xp} XP pour le niveau suivant` : ''}</div><div class="prog"><i style="width:${L.pct}%"></i></div></div></div>
+  <div class="card"><div class="row">${spriteSVG(monHeros(), 64)}<div style="flex:1"><h2 style="margin:0">${nm(S.pseudo)}</h2><div>${L.ico} <b>${L.name}</b> · ${S.xp} XP ${L.next ? `· encore ${L.next - S.xp} XP pour le niveau suivant` : ''}</div><div class="prog"><i style="width:${L.pct}%"></i></div></div></div>
     <p>🧚 Ta fée : <b>${nm(S.fee)}</b> · 🎮 Ton jeu : <b>${nm(S.jeu)}</b></p><button class="btn small ghost" id="rename">✏️ Changer les noms</button></div>
   <div class="card"><h2>🔮 Mes runes (${Object.keys(S.badges).length}/${BADGES.length})</h2><div class="badges">${BADGES.map(([id, ico, name, desc]) => `<div class="badge ${S.badges[id] ? '' : 'off'}"><div style="font-size:32px">${ico}</div><b>${name}</b>${desc}</div>`).join('')}</div></div>
   <div class="card"><h2>💡 Mon carnet d'idées</h2><p class="muted">Note ici tes idées de monstres, de niveaux, d'objets ou d'histoire. Elles sont sauvegardées avec ta progression.</p>
@@ -307,7 +309,8 @@ function route() {
   if (!S.pseudo && page !== 'prologue') onboarding();
 }
 function bindPage(page) {
-  if (page === 'prologue') lancerPrologue({libre: !!S.steps.prologue, auBac: () => { if (!S.steps.prologue) { S.steps.prologue = Date.now(); save(); } }, marques: S.steps, noter: cle => { S.steps[cle] = Date.now(); save(); }});
+  if (page === 'prologue') lancerPrologue({libre: !!S.steps.prologue, auBac: () => { if (!S.steps.prologue) { S.steps.prologue = Date.now(); save(); } }, marques: S.steps, noter: cle => { S.steps[cle] = Date.now(); save(); },
+    dessin: S.dessin, garder: d => { S.dessin = d; save(); }});
   if (page === 'profil') {
     $('#rename').onclick = onboarding;
     $('#iadd').onclick = () => { const t = $('#itxt').value.trim(); if (!t) return; S.idees.push({c: $('#icat').value, t, d: Date.now()}); addXP(5, 'idée notée'); route(); };

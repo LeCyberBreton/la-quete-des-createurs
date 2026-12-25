@@ -20,7 +20,7 @@ const [, notice] = split(beforeNoticeEnd, '<!--');
 const [script] = split(split(body, '<script>')[1], '</script>');
 const NAMES = ['WORLDS', 'GLOSS', 'CHEATS', 'SPRITES', 'DEMOS', 'PAGES', 'TAGS', 'BADGES', 'LEVELS',
   'S', 'allSessions', 'esc', 'tok', 'hash', 'level', 'code', 'spriteSVG', 'DEF_STATE', 'paysage',
-  'NIVEAUX', 'TRAFIC', 'lireTrafic', 'reactionTrafic', 'SECRETS', 'nbSecrets'];
+  'NIVEAUX', 'TRAFIC', 'lireTrafic', 'reactionTrafic', 'SECRETS', 'nbSecrets', 'dessinValide'];
 
 // A browser reduced to what the script needs to load and to render its pages.
 // Each call returns a new guide, so that no test depends on another.
@@ -202,7 +202,14 @@ test('session 0: secrets are unique and counted from the saved progress', () => 
   assert.equal(guide.nbSecrets({ prologue: 1, '1-1:0': 1 }), 0);
   const saved = loadGuide({ steps: { prologue: 1, 'secret-geant': 5 } });
   assert.equal(saved.nbSecrets(saved.S.steps), 1);
-  assert.match(saved.PAGES.accueil(), /1\/7/);
+  assert.match(saved.PAGES.accueil(), new RegExp(`1/${guide.SECRETS.length}`));
+});
+
+test('session 0: only a drawing of 256 known colors is read back', () => {
+  const drawing = '.k'.repeat(128);
+  assert.equal(loadGuide({ dessin: drawing }).S.dessin, drawing);
+  for (const bad of ['', 'k', '?'.repeat(256), '<'.repeat(256), 5, null]) assert.equal(loadGuide({ dessin: bad }).S.dessin, '', String(bad));
+  assert.notEqual(loadGuide({ dessin: drawing }).PAGES.accueil(), loadGuide().PAGES.accueil());
 });
 
 test('session 0: typed values are read, limited or refused', () => {

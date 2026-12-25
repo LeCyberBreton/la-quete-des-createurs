@@ -38,7 +38,7 @@ const NIVEAUX = [
     plan: ['####################', '#..................#', '#.H................#', '#..........#####...#', '#....R.....#...#...#', '#..........#.R.#...#', '#..........#...#...#', '#....S.....#####...#', '#..................#', '#...............R..#', '####################']},
   {titre: 'Le bac à sable', libre: true, vars: Object.keys(TRAFIC),
     dit: 'Plus de règles ! Change tout, casse tout. Au pire, tu remets à zéro.',
-    aide: 'Quelques idées idiotes : 100 slimes, un héros géant, ou une vitesse de -80.',
+    aide: 'Touche l\'herbe pour construire des murs. Et le héros, tu peux le redessiner !',
     plan: ['####################', '#..................#', '#..H...........##..#', '#..##..........##..#', '#..##..............#', '#.........##.......#', '#.........##.......#', '#..............##..#', '#...###........##..#', '#..................#', '####################']}
 ];
 // Les secrets du bac à sable : [identifiant, nom, piste]. Le dernier vient quand on a tous les autres.
@@ -49,9 +49,22 @@ const SECRETS = [
   ['mur', 'Le trésor du mur', 'Quelque chose brille à l\'intérieur d\'un mur.'],
   ['formule', 'La vieille formule', 'Et si le slime criait le mot préféré des magiciens ?'],
   ['silence', 'Le grand silence', 'Un seul rubis. Et personne pour le garder.'],
+  ['visage', 'Un nouveau visage', 'Et si ce héros te ressemblait un peu plus ?'],
+  ['maison', 'Le bâtisseur', 'Ce décor ne te plaît pas ? Touche l\'herbe.'],
   ['eclipse', 'Celui qui regarde', '???']
 ];
 const nbSecrets = marques => SECRETS.filter(([id]) => marques[`secret-${id}`]).length;
+// Le héros redessiné : 16 rangs de 16 lettres de PAL, mis bout à bout.
+const rangsDessin = d => Array.from({length: 16}, (_, i) => d.slice(i * 16, i * 16 + 16));
+const dessinValide = d => typeof d === 'string' && d.length === 256 && [...d].every(c => c === '.' || Object.hasOwn(PAL, c));
+const COULEURS = ['k', 'w', 'L', 's', 'S', 'h', 'r', 'o', 'y', 'g', 'G', 'c', 'b', 'v', 'p'];
+// Ce qui attend le joueur : les séances du monde 1, dans l'ordre.
+const SUITE = [
+  ['coffre', 'Séance 1', 'On installe les deux logiciels. C\'est la corvée, et on ne la fait qu\'une fois.'],
+  ['heros', 'Séances 2 à 4', 'Tu dessines ton héros et tu l\'animes.'],
+  ['parchemin', 'Séances 5 à 7', 'Tu découvres Godot, et ton héros marche pour de vrai.'],
+  ['slime', 'Séances 8 à 10', 'Tu ajoutes une salle, des rubis et un slime. Un vrai petit jeu !']
+];
 // Ce que la fée répond à une nouvelle valeur.
 function reactionTrafic(nom, v) {
   if (nom === 'vitesse') return v < 0 ? 'Gauche devient droite, haut devient bas. Bon courage !' : v === 0 ? 'Vitesse 0. Félicitations, c\'est un rocher.' : v < 40 ? 'Une tortue vient de le doubler.' : v > 500 ? 'Accroche-toi !' : 'Ah, là, ça avance !';
@@ -76,8 +89,9 @@ const prologueHTML = () => `<div class="pro"><div class="pro-tete"><h1 id="pro-t
     <div class="pro-code"><div class="lang">📜 Le code du jeu</div><div id="pro-vars"></div></div></div>
   <div id="pro-fin"></div></div>`;
 // Lance le mini-jeu. libre : commencer au bac à sable ; auBac : appelée quand il s'ouvre ;
-// marques : la progression, où un secret trouvé est noté ; noter : l'enregistre.
-function lancerPrologue({libre, auBac, marques, noter}) {
+// marques : la progression, où un secret trouvé est noté ; noter : l'enregistre ;
+// dessin : le héros redessiné, ou '' ; garder : l'enregistre.
+function lancerPrologue({libre, auBac, marques, noter, dessin, garder}) {
   const toile = $('#pro-toile'), g = toile.getContext('2d'), C = 16, L = 20, H = 11;
   const DIRS = {ArrowUp: 'haut', KeyW: 'haut', ArrowDown: 'bas', KeyS: 'bas', ArrowLeft: 'gauche', KeyA: 'gauche', ArrowRight: 'droite', KeyD: 'droite'};
   const val = Object.fromEntries(Object.entries(TRAFIC).map(([k, d]) => [k, d.v]));
@@ -85,13 +99,14 @@ function lancerPrologue({libre, auBac, marques, noter}) {
   let niv, N, heros, depart, rubis = [], slimes = [], total = 0, temps = 0, aide = false, change = false, fin = 0, touche = -9, bulle = null, avant = 0, fond, annonce = null, reveil = 0;
   const dit = t => { $('#pro-dit').textContent = t; };
   const mur = (x, y) => N.plan[Math.floor(y / C)]?.[Math.floor(x / C)] !== '.';
+  const habiller = () => { ['', 1, 2].forEach(i => { delete images[`perso${i}`]; }); if (dessin) { const r = rangsDessin(dessin); Object.assign(SPRITES, {perso: r, perso1: leverPied(r, 0), perso2: leverPied(r, 8)}); } };
   const image = nom => {
     if (images[nom]) return images[nom];
     const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = C;
     SPRITES[nom].forEach((rang, j) => [...rang].forEach((p, i) => { if (PAL[p]) { x.fillStyle = PAL[p]; x.fillRect(i, j, 1, 1); } }));
     return images[nom] = c;
   };
-  const caseLibre = () => { let x, y; do { x = 1 + Math.floor(Math.random() * (L - 2)); y = 1 + Math.floor(Math.random() * (H - 2)); } while (mur(x * C, y * C) || Math.hypot(x * C + 8 - depart.x, y * C + 8 - depart.y) < 40); return {x: x * C + 8, y: y * C + 8}; };
+  const caseLibre = () => { let x, y, essais = 0; do { x = 1 + Math.floor(Math.random() * (L - 2)); y = 1 + Math.floor(Math.random() * (H - 2)); } while (essais++ < 300 && (mur(x * C, y * C) || Math.hypot(x * C + 8 - depart.x, y * C + 8 - depart.y) < 40)); return {x: x * C + 8, y: y * C + 8}; };
   const semerRubis = () => { rubis = Array.from({length: val.nombre_de_rubis}, caseLibre); total = rubis.length; };
   const semerSlimes = () => { slimes = Array.from({length: val.nombre_de_slimes}, () => { const a = Math.random() * 6.28; return {...caseLibre(), dx: Math.cos(a), dy: Math.sin(a)}; }); };
   const listeSecrets = () => { $('#pro-secrets').innerHTML = N.libre ? `<h3>🗝️ Secrets <span class="press" style="font-size:12px">${nbSecrets(marques)}/${SECRETS.length}</span></h3><ul>${SECRETS.map(([id, nom, piste]) => marques[`secret-${id}`] ? `<li class="vu">✔ ${nom}</li>` : `<li>❔ ${piste}</li>`).join('')}</ul>` : ''; };
@@ -128,10 +143,10 @@ function lancerPrologue({libre, auBac, marques, noter}) {
     total = rubis.length;
     if (N.libre) { if (val.taille_du_slime > 3) val.taille_du_slime = 1; if (val.vitesse === TRAFIC.vitesse.v) val.vitesse = 80; semerRubis(); semerSlimes(); auBac(); }
     if (N.bulle) bulle = {t: N.bulle, fin: 1e9, s: slimes[0]};
-    peindreFond(); dit(N.dit);
+    toile.classList.toggle('batir', !!N.libre); peindreFond(); dit(N.dit);
     $('#pro-titre').textContent = N.titre; $('#pro-niv').textContent = N.libre ? '∞' : `${n + 1}/${NIVEAUX.length - 1}`;
     $('#pro-vars').innerHTML = N.vars.map(v => champTrafic(v, val[v])).join('');
-    $('#pro-bas').innerHTML = N.libre ? '<button type="button" class="btn ghost" data-pro="zero">↺ Remettre à zéro</button><button type="button" class="btn ghost" data-pro="debut">⏮ Rejouer les niveaux</button><button type="button" class="btn green" data-pro="fin">⚔️ Je veux fabriquer mon jeu</button>'
+    $('#pro-bas').innerHTML = N.libre ? '<button type="button" class="btn blue" data-pro="atelier">🎨 Redessiner le héros</button><button type="button" class="btn ghost" data-pro="zero">↺ Remettre à zéro</button><button type="button" class="btn ghost" data-pro="debut">⏮ Rejouer les niveaux</button><button type="button" class="btn green" data-pro="fin">⚔️ Et après ?</button>'
       : '<button type="button" class="btn ghost" data-pro="passer">Passer ce niveau ⏭</button>';
     $('#pro-fin').innerHTML = ''; listeSecrets();
     if (N.libre && nbSecrets(marques) === SECRETS.length - 1 && !marques['secret-eclipse']) reveil = 4;
@@ -214,7 +229,8 @@ function lancerPrologue({libre, auBac, marques, noter}) {
       const t = val.taille_du_heros; ombre(heros.x, heros.y, 5 * t);
       if (temps - touche < 1.5 && Math.floor(temps * 12) % 2) return;
       const base = {bas: 1, haut: 3, gauche: 5, droite: 5}[heros.dir]; g.globalAlpha = val.traverser_les_murs ? .7 : 1;
-      poser(heros.pas ? `marche${base + Math.floor(heros.pas) % 2}` : ['heros', 'heros_dos', 'heros_profil'][(base - 1) / 2], heros.x, heros.y, t, heros.dir === 'gauche'); g.globalAlpha = 1;
+      if (dessin) poser(heros.pas ? `perso${1 + Math.floor(heros.pas) % 2}` : 'perso', heros.x, heros.y, t, heros.dir === 'gauche');
+      else poser(heros.pas ? `marche${base + Math.floor(heros.pas) % 2}` : ['heros', 'heros_dos', 'heros_profil'][(base - 1) / 2], heros.x, heros.y, t, heros.dir === 'gauche'); g.globalAlpha = 1;
     }]);
     acteurs.sort((a, b) => a[0] - b[0]).forEach(a => a[1]());
     g.textBaseline = 'middle';
@@ -264,15 +280,58 @@ function lancerPrologue({libre, auBac, marques, noter}) {
   $('#pro-bas').onclick = e => {
     const quoi = e.target.dataset.pro; if (!quoi) return; sfx('click');
     if (quoi === 'passer') charger(niv + 1);
+    if (quoi === 'atelier') atelier();
     if (quoi === 'zero') { Object.keys(TRAFIC).forEach(k => { val[k] = TRAFIC[k].v; }); val.vitesse = 80; charger(NIVEAUX.length - 1); }
     if (quoi === 'debut') { Object.keys(TRAFIC).forEach(k => { val[k] = TRAFIC[k].v; }); charger(0); }
     if (quoi === 'fin') {
-      $('#pro-fin').innerHTML = `<div class="card"><h2>Et maintenant, le tien ?</h2><p>Ici, tu as trafiqué le jeu de quelqu'un d'autre. Avec Godot, tout sera à toi : le héros, les monstres et les règles.</p>
-        <p>Avant ça, il faut installer deux logiciels. C'est la partie la moins drôle, alors fais-la avec un adulte. Et pendant que ça télécharge, reviens ici lâcher 100 slimes.</p>
-        <a class="btn green big" href="#seance/1-1">On installe !</a> <a class="btn ghost" href="#accueil">🗺️ Voir la carte</a></div>`;
+      $('#pro-fin').innerHTML = tok(`<div class="card"><h2>Et maintenant, le tien ?</h2><p>Ici, tu as trafiqué le jeu de quelqu'un d'autre. Avec Godot, tout sera à toi. Voilà la route :</p>
+        <div class="suite">${SUITE.map(([ico, quand, quoi]) => `<div>${spriteSVG(ico === 'heros' && dessin ? 'perso' : ico, 40)}<p><b>${quand}</b><br>${quoi}</p></div>`).join('')}</div>
+        <p>L'installation tient en une séance, d'environ 30 minutes. Fais-la avec un adulte, et reviens ici embêter les slimes pendant que ça télécharge. Juste après, tu dessines.</p>
+        <a class="btn green big" href="#seance/1-1">On installe !</a> <a class="btn ghost" href="#accueil">🗺️ Voir la carte</a></div>`);
       $('#pro-fin').scrollIntoView({behavior: 'smooth', block: 'center'});
     }
   };
+  // L'atelier : on peint sur le héros, et il change aussitôt dans le jeu.
+  function atelier() {
+    const modele = SPRITES.heros.join(''); let couleur = 'r', trait = false;
+    modal(`<h2>🎨 L'atelier du héros</h2><p class="muted">Choisis une couleur et peins par-dessus. Le damier est transparent.</p>
+      <canvas id="ate" width="320" height="320" aria-label="Grille de dessin de 16 pixels sur 16"></canvas>
+      <div class="couleurs">${COULEURS.map(c => `<button type="button" data-encre="${c}" style="background:${PAL[c]}" aria-label="Couleur ${PAL[c]}"></button>`).join('')}<button type="button" data-encre="." aria-label="Gomme">🧽</button></div>
+      <div class="row"><button type="button" class="btn green" data-close>✔ Jouer avec</button><button type="button" class="btn ghost" id="ate-png">⬇️ Emporter l'image</button><button type="button" class="btn ghost" id="ate-zero">↺ Héros d'origine</button></div>`);
+    const c = $('#ate'), x = c.getContext('2d');
+    const voir = () => {
+      const d = dessin || modele;
+      for (let i = 0; i < 256; i++) { x.fillStyle = PAL[d[i]] || ((i + (i >> 4)) % 2 ? '#d8d4e8' : '#f3f0fb'); x.fillRect(i % 16 * 20, (i >> 4) * 20, 20, 20); }
+      $$('[data-encre]').forEach(b => b.classList.toggle('on', b.dataset.encre === couleur));
+    };
+    const peindre = e => {
+      const r = c.getBoundingClientRect(), i = Math.floor((e.clientX - r.left) / r.width * 16), j = Math.floor((e.clientY - r.top) / r.height * 16), d = dessin || modele, n = j * 16 + i;
+      if (i < 0 || j < 0 || i > 15 || j > 15 || d[n] === couleur) return;
+      dessin = d.slice(0, n) + couleur + d.slice(n + 1); habiller(); voir();
+    };
+    const finir = () => { if (!trait) return; trait = false; garder(dessin); if ([...dessin].filter((p, i) => p !== modele[i]).length >= 10) secret('visage'); };
+    c.onpointerdown = e => { e.preventDefault(); c.setPointerCapture(e.pointerId); trait = true; peindre(e); };
+    c.onpointermove = e => { if (trait) peindre(e); };
+    c.onpointerup = c.onpointercancel = finir;
+    $('.couleurs').onclick = e => { if (e.target.dataset.encre) { couleur = e.target.dataset.encre; voir(); } };
+    $('#ate-zero').onclick = () => { dessin = ''; garder(''); habiller(); voir(); };
+    $('#ate-png').onclick = () => { const a = document.createElement('a'); a.href = image(dessin ? 'perso' : 'heros').toDataURL('image/png'); a.download = 'mon_heros.png'; a.click(); };
+    voir();
+  }
+  // Au bac à sable, toucher le décor pose ou enlève un mur ; le bord reste en place.
+  let pose = null, poses = 0;
+  const batir = e => {
+    const r = toile.getBoundingClientRect(), i = Math.floor((e.clientX - r.left) / r.width * L), j = Math.floor((e.clientY - r.top) / r.height * H);
+    if (i < 1 || j < 1 || i > L - 2 || j > H - 2) return;
+    const rang = N.plan[j]; if (pose === null) pose = rang[i] === '.' ? '#' : '.';
+    if (rang[i] === pose || (pose === '#' && Math.abs(i * C + 8 - depart.x) < 12 && Math.abs(j * C + 14 - depart.y) < 12)) return;
+    N.plan[j] = rang.slice(0, i) + pose + rang.slice(i + 1); peindreFond(); sfx('click');
+    if (pose === '#' && ++poses >= 8) secret('maison');
+  };
+  toile.onpointerdown = e => { if (N.libre) { pose = null; batir(e); } };
+  toile.onpointermove = e => { if (N.libre && e.buttons && pose !== null) batir(e); };
+  toile.onpointerup = toile.onpointercancel = () => { pose = null; };
+  habiller();
   if (libre) val.vitesse = 80;
   charger(libre ? NIVEAUX.length - 1 : 0); requestAnimationFrame(image60);
 }
