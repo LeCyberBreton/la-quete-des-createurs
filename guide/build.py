@@ -8,7 +8,7 @@ def b64(f):
     return base64.b64encode((src/f).read_bytes()).decode()
 
 css = (src/'style.css').read_text(encoding='utf-8').replace('__PIXELIFY__', b64('pixelify.woff2')).replace('__PRESS__', b64('press.woff2'))
-order = ['sprites.js','decors.js','helpers.js','mockups.js','demos.js','checkpoints.js'] + [f for f in ['w1.js','w2.js','w3.js','w4.js','w5.js','w6.js','w7.js','bonus.js','gloss.js','cheats.js','parent.js'] if (src/f).exists()]
+order = ['sprites.js','decors.js','helpers.js','mockups.js','demos.js','prologue.js','checkpoints.js'] + [f for f in ['w1.js','w2.js','w3.js','w4.js','w5.js','w6.js','w7.js','bonus.js','gloss.js','cheats.js','parent.js'] if (src/f).exists()]
 js = '\n'.join((src/f).read_text(encoding='utf-8') for f in order)
 worlds = [w for w in ['W1','W2','W3','W4','W5','W6','W7','WB'] if f"const {w} =" in js]
 js += f"\nconst WORLDS = [{','.join(worlds)}];\n"

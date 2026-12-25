@@ -19,7 +19,8 @@ const [beforeNoticeEnd, body] = split(page, '-->');
 const [, notice] = split(beforeNoticeEnd, '<!--');
 const [script] = split(split(body, '<script>')[1], '</script>');
 const NAMES = ['WORLDS', 'GLOSS', 'CHEATS', 'SPRITES', 'DEMOS', 'PAGES', 'TAGS', 'BADGES', 'LEVELS',
-  'S', 'allSessions', 'esc', 'tok', 'hash', 'level', 'code', 'spriteSVG', 'DEF_STATE', 'paysage'];
+  'S', 'allSessions', 'esc', 'tok', 'hash', 'level', 'code', 'spriteSVG', 'DEF_STATE', 'paysage',
+  'NIVEAUX', 'TRAFIC', 'lireTrafic', 'reactionTrafic', 'SECRETS', 'nbSecrets'];
 
 // A browser reduced to what the script needs to load and to render its pages.
 // Each call returns a new guide, so that no test depends on another.
@@ -54,7 +55,7 @@ function renderAll() {
   const g = loadGuide({ pseudo: 'Martin', jeu: 'Test', settings: { unlockAll: true }, chests: all, hints: all, done: all });
   const pages = new Map();
   const add = (name, arg) => pages.set(arg ? `${name}/${arg}` : name, g.tok(g.PAGES[name](arg)));
-  for (const name of ['accueil', 'index', 'bestiaire', 'pense-betes', 'profil']) add(name);
+  for (const name of ['accueil', 'prologue', 'index', 'bestiaire', 'pense-betes', 'profil']) add(name);
   for (const w of g.WORLDS) {
     add('monde', String(w.id));
     if (w.quiz) add('quiz', String(w.id));
@@ -181,6 +182,40 @@ test('the home page announces the end only once every boss is beaten', () => {
   }
   assert.match(home({ done: finished(sessions), quiz: beaten(bosses) }), /Tu as tout terminé/);
   assert.doesNotMatch(home({}), /href="#quiz\//);
+});
+
+test('session 0: every level has a start, rubies and known variables', () => {
+  for (const n of guide.NIVEAUX) {
+    assert.deepEqual([...new Set([...n.plan].map((row) => row.length))], [20], n.titre);
+    assert.equal(n.plan.length, 11, n.titre);
+    const cells = [...n.plan].join('');
+    assert.match(cells, /^[#.HRS]+$/, n.titre);
+    assert.equal(cells.split('H').length, 2, n.titre);
+    if (!n.libre) assert.ok(cells.includes('R'), n.titre);
+    for (const name of n.vars) assert.ok(Object.hasOwn(guide.TRAFIC, name), `${n.titre}: ${name}`);
+    if (n.ici) assert.ok(n.vars.includes(n.ici), n.titre);
+  }
+});
+
+test('session 0: secrets are unique and counted from the saved progress', () => {
+  assert.deepEqual(duplicates([...guide.SECRETS].map((s) => s[0])), []);
+  assert.equal(guide.nbSecrets({ prologue: 1, '1-1:0': 1 }), 0);
+  const saved = loadGuide({ steps: { prologue: 1, 'secret-geant': 5 } });
+  assert.equal(saved.nbSecrets(saved.S.steps), 1);
+  assert.match(saved.PAGES.accueil(), /1\/7/);
+});
+
+test('session 0: typed values are read, limited or refused', () => {
+  const read = (name, text) => ({ ...guide.lireTrafic(name, text) });
+  assert.deepEqual(read('vitesse', ' 80 '), { ok: true, v: 80, trop: false });
+  assert.equal(read('taille_du_slime', '0,5').v, 0.5);
+  assert.equal(read('vitesse', '-80').v, -80);
+  assert.deepEqual(read('nombre_de_slimes', '999999'), { ok: true, v: 150, trop: true });
+  for (const text of ['', '-', 'vite', '1e9', '<b>']) assert.equal(read('vitesse', text).ok, false, text);
+  assert.deepEqual(read('traverser_les_murs', 'true'), { ok: true, v: true });
+  assert.equal(read('traverser_les_murs', 'oui').ok, false);
+  assert.equal(read('cri_du_slime', 'a'.repeat(99)).v.length, 24);
+  for (const name of Object.keys(guide.TRAFIC)) assert.ok(guide.reactionTrafic(name, guide.TRAFIC[name].v), name);
 });
 
 test('levels follow the experience points', () => {
