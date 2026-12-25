@@ -72,6 +72,24 @@ main{max-width:980px;margin:0 auto;padding:14px 12px 96px}
 .dlg .box b{color:var(--acc2)}.dlg .box code{color:#7fe8ff;background:transparent}
 @keyframes flot{50%{transform:translateY(-5px)}}
 @keyframes blink{50%{opacity:0}}
+/* ---------- séance 0 : le jeu et son code ---------- */
+.pro-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px 10px}.pro-tete h1{margin:0;font-size:26px;color:var(--ink)}
+.pro-jeu{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start;margin:4px}
+#pro-toile{display:block;width:100%;aspect-ratio:20/11;box-shadow:var(--frame);background:#2b7350;outline:none}
+.pro-code{background:var(--code-bg);color:var(--code-ink);box-shadow:var(--frame);font:14px/1.5 ui-monospace,Consolas,"Cascadia Mono",monospace}
+.pro-code .lang{background:#2f6f9f;color:#fff;font-weight:700;padding:4px 10px}
+#pro-vars{padding:6px}#pro-bas{margin-top:14px}
+#pro-secrets h3{margin:12px 4px 4px}#pro-secrets ul{list-style:none;margin:0 4px;padding:0;font-size:15px}#pro-secrets .vu{color:var(--vert);font-weight:700}
+.ligne{white-space:nowrap;padding:4px 6px;border:2px solid transparent}
+.ligne input,.ligne button{font:inherit;font-weight:700;background:#0f1220;border:2px solid #6c7598;border-radius:4px;padding:2px 6px;max-width:100%}
+.ligne input.faux{border-color:#ff7085}
+.ligne.ici{border-color:var(--gold);animation:ici 1s steps(2) infinite}
+@keyframes ici{50%{background:#ffc94a40}}
+.pro-croix{display:none;grid-template-areas:". haut ." "gauche bas droite";grid-template-columns:repeat(3,60px);gap:6px;justify-content:center;margin-top:14px}
+.pro-croix .btn{height:52px;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+@media(pointer:coarse){.pro-croix{display:grid}.ligne input,.ligne button{font-size:16px}}
+@media(max-width:760px){.pro-jeu{display:flex;flex-direction:column;align-items:stretch}.pro-gauche{display:contents}#pro-bas{order:1}#pro-secrets{order:2}.pro .dlg .box{min-height:86px}}
+@media(prefers-reduced-motion:reduce){.ligne.ici{animation:none}}
 /* ---------- séance ---------- */
 .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;margin:6px 0}
 .meta span{background:var(--soft);border:2px solid var(--line);border-radius:6px;padding:1px 8px;font-weight:700}

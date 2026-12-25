@@ -19,7 +19,8 @@ logiciels libres et gratuits : [Godot](https://godotengine.org/) et
    sur le bouton **Download raw file**.
 2. Ouvre le fichier téléchargé dans un navigateur. Il fonctionne ensuite sans
    connexion.
-3. Choisis ton pseudo, puis entre dans le premier monde.
+3. Joue à la séance 0 : un petit jeu à trafiquer, sans rien installer. Ensuite,
+   choisis ton pseudo et entre dans le premier monde.
 
 **Équipement de départ :** un PC Windows et un adulte pour t'aider à installer
 Godot 4.8 et Pixelorama. La première séance explique tout. Aucune expérience

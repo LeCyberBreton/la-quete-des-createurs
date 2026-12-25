@@ -151,10 +151,12 @@ PAGES.accueil = () => {
   return `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${spriteSVG('heros', 64)}<div style="flex:1;min-width:200px"><h2 style="margin:0">Salut ${nm(S.pseudo)} !</h2><div class="muted">${L.ico} ${L.name} · ${S.xp} XP · ${Object.keys(S.done).length} séances terminées · ${Object.keys(S.badges).length} runes</div></div>
     ${next ? `<a class="btn blue" href="#seance/${next.id}">▶ Continuer : ${next.w.court} ${next.num}</a>` : boss ? `<a class="btn red" href="#quiz/${boss.id}">⚔️ Affronter le boss</a>` : ''}</div>
     ${fee(next ? `Notre prochaine étape : <b>${next.titre}</b>. On y va ? Chaque séance dure environ 30 minutes. Si tu as encore de l'énergie, tu peux en enchaîner une autre !` : boss ? `Bravo, toutes les séances ouvertes sont terminées ! Il te reste à affronter <b>${boss.boss}</b>. Relis tes séances si tu veux réviser, puis lance le combat !` : `Tu as tout terminé... Tu es une véritable légende !`)}
+    <div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${spriteSVG('slime', 48)}<div style="flex:1;min-width:200px"><h2 style="margin:0">${S.steps.prologue ? 'Ton bac à sable' : 'Séance 0 : le jeu à trafiquer'}</h2><div class="muted">${S.steps.prologue ? (nbSecrets(S.steps) < SECRETS.length ? `Secrets trouvés : ${nbSecrets(S.steps)}/${SECRETS.length}. Il en reste à dénicher...` : 'Tous les secrets sont trouvés. Reviens tout casser quand tu veux.') : 'Un petit jeu, son code juste à côté, et le droit de tricher. Rien à installer.'}</div></div><a class="btn green" href="#prologue">🎮 Jouer</a></div>
     <div id="map">${mapSVG()}</div>
     <p class="center muted">Touche un monde sur la carte pour y entrer. Bats le boss d'un monde pour débloquer le suivant.</p>
     <div class="grid">${WORLDS.map(w => { const p = worldProgress(w); const un = worldUnlocked(w); return `<a class="card wcard ${un ? '' : 'locked'}" href="#monde/${w.id}" style="text-decoration:none;color:inherit;display:flex;gap:10px;align-items:center;margin:0"><div class="ic" style="background:var(--w${w.id}b)">${spriteSVG(un ? w.ico : 'cadenas', 44)}</div><div style="flex:1"><b>${w.bonus ? 'Bonus' : 'Monde ' + w.id} · ${w.nom}</b><div class="muted" style="font-size:14px">${p.d}/${p.n} séances</div><div class="prog"><i style="width:${p.pct}%"></i></div></div></a>`; }).join('')}</div>`;
 };
+PAGES.prologue = () => { setWorldColor(null); return prologueHTML(); };
 PAGES.monde = (id) => {
   const w = WORLDS.find(x => x.id == id); if (!w) return PAGES.accueil();
   setWorldColor(w);
@@ -296,13 +298,16 @@ function route() {
   const [page, arg, sub] = h.split('/');
   const fn = PAGES[page] || PAGES.accueil;
   $('main').innerHTML = tok(fn(arg));
-  $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['seance', 'monde', 'quiz'].includes(page) ? 'accueil' : page)));
+  $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['prologue', 'seance', 'monde', 'quiz'].includes(page) ? 'accueil' : page)));
   const target = page === 'bestiaire' && arg ? (arg.startsWith('cat-') ? document.getElementById(arg) : $('#g-' + arg)) : (sub ? $('#' + sub) : null);
   if (target) setTimeout(() => target.scrollIntoView({behavior: 'smooth', block: 'start'}), 60); else window.scrollTo(0, 0);
   if (page === 'index') { const q = $('#q'); q.oninput = () => doSearch(q.value); if (sessionStorage.getItem('lastq') && !arg) { q.value = sessionStorage.getItem('lastq'); doSearch(q.value); } }
   bindPage(page); runDemos(); fitMocks();
+  // On joue d'abord : la fée ne demande un pseudo qu'à la sortie de la séance 0.
+  if (!S.pseudo && page !== 'prologue') onboarding();
 }
 function bindPage(page) {
+  if (page === 'prologue') lancerPrologue({libre: !!S.steps.prologue, auBac: () => { if (!S.steps.prologue) { S.steps.prologue = Date.now(); save(); } }, marques: S.steps, noter: cle => { S.steps[cle] = Date.now(); save(); }});
   if (page === 'profil') {
     $('#rename').onclick = onboarding;
     $('#iadd').onclick = () => { const t = $('#itxt').value.trim(); if (!t) return; S.idees.push({c: $('#icat').value, t, d: Date.now()}); addXP(5, 'idée notée'); route(); };
@@ -384,7 +389,7 @@ function copyText(t) {
 }
 /* ---------- Premier lancement ---------- */
 function onboarding() {
-  modal(`<div class="center">${spriteSVG('fee', 72)}</div>${fee('Bonjour, toi ! Je suis une fée de lumière, et j\'ai un gros problème : une Éclipse avance sur le monde et efface les jeux, un par un. Pour la repousser, il faut quelqu\'un qui sache <b>créer</b>. Dessiner un héros, programmer un vrai jeu d\'aventure : je t\'apprendrai tout. Mais d\'abord... dis-moi qui tu es.')}
+  modal(`<div class="center">${spriteSVG('fee', 72)}</div>${fee(S.steps.prologue ? 'Tu triches drôlement bien. Ça tombe à pic : une Éclipse avance sur le monde et efface les jeux, un par un. Pour la repousser, il faut quelqu\'un qui sache en <b>créer</b>. Dis-moi qui tu es, et on commence !' : 'Bonjour, toi ! Je suis une fée de lumière, et j\'ai un gros problème : une Éclipse avance sur le monde et efface les jeux, un par un. Pour la repousser, il faut quelqu\'un qui sache <b>créer</b>. Dessiner un héros, programmer un vrai jeu d\'aventure : je t\'apprendrai tout. Mais d\'abord... dis-moi qui tu es.')}
    <label><b>Ton pseudo de héros</b><input type="text" id="o1" maxlength="20" value="${nm(S.pseudo)}" placeholder="Ex. : PixelKnight"></label>
    <label><b>Le nom de ta fée</b><input type="text" id="o2" maxlength="20" value="${nm(S.fee || 'Lumi')}"></label>
    <label><b>Le nom de ton futur jeu</b> <small class="muted">(tu pourras le changer plus tard)</small><input type="text" id="o3" maxlength="40" value="${nm(S.jeu)}" placeholder="Ex. : Le Mystère du Rubis perdu"></label>
@@ -454,7 +459,7 @@ function init() {
   $('#bsound').onclick = () => { S.settings.sound = !S.settings.sound; save(); updTop(); sfx('click'); };
   $('#btheme').onclick = () => { S.settings.theme = S.settings.theme === 'nuit' ? 'jour' : 'nuit'; save(); updTop(); };
   $('#bsearch').onclick = () => { location.hash = '#index'; setTimeout(() => $('#q') && $('#q').focus(), 80); };
-  updTop(); route(); armPause();
-  if (!S.pseudo) onboarding();
+  updTop(); armPause();
+  if (!S.pseudo && !location.hash) location.replace('#prologue'); else route();
 }
 document.addEventListener('DOMContentLoaded', init);
