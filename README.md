@@ -23,7 +23,7 @@ logiciels libres et gratuits : [Godot](https://godotengine.org/) et
    choisis ton pseudo et entre dans le premier monde.
 
 **Équipement de départ :** un PC Windows et un adulte pour t'aider à installer
-Godot 4.8 et Pixelorama. La première séance explique tout. Aucune expérience
+Godot 4.8, puis Pixelorama à la troisième séance. Le guide explique tout. Aucune expérience
 n'est demandée : tu commences au niveau 1, comme tout le monde.
 
 ## 🗺️ La carte des mondes
@@ -33,7 +33,7 @@ de chaque monde, un gardien t'attend.
 
 | Monde | Ce que tu vas créer |
 | --- | --- |
-| ![Décor du monde : Les Plaines de l'Aube](documentation/images/monde-1.svg) | **1. Les Plaines de l'Aube**<br>Ton héros animé, ton premier script, une salle, des rubis à ramasser et un premier monstre.<br>⚔️ Gardien : Sire Gélatine |
+| ![Décor du monde : Les Plaines de l'Aube](documentation/images/monde-1.svg) | **1. Les Plaines de l'Aube**<br>Un jeu déjà jouable, avec une île et trois salles, que tu transformes : ton héros, tes monstres, tes décors, tes salles et ton histoire.<br>⚔️ Gardien : Sire Gélatine |
 | ![Décor du monde : Le Désert d'Ambre](documentation/images/monde-2.svg) | **2. Le Désert d'Ambre**<br>Une caméra qui suit le héros, des portes entre les salles, des cœurs, de la musique et un ennemi qui te poursuit.<br>⚔️ Gardien : le Sphinx des Sables |
 | ![Décor du monde : La Jungle d'Émeraude](documentation/images/monde-3.svg) | **3. La Jungle d'Émeraude**<br>Une attaque à l'épée, des villageois qui parlent, des coffres, des clés et du butin.<br>⚔️ Gardien : le Gardien de Jade |
 | ![Décor du monde : Néo-Lumen, la cité des machines](documentation/images/monde-4.svg) | **4. Néo-Lumen, la cité des machines**<br>Un écran titre, un menu pause, des options, une sauvegarde et des robots à laser.<br>⚔️ Gardien : OMEGA-7 |
@@ -46,14 +46,14 @@ de chaque monde, un gardien t'attend.
 
 | Une séance | Un combat de boss |
 | --- | --- |
-| ![Une séance du guide, avec ses objectifs](documentation/images/capture-seance.png) | ![Le questionnaire contre Sire Gélatine](documentation/images/capture-boss.png) |
+| ![Une séance du guide, avec sa mission](documentation/images/capture-seance.png) | ![Le questionnaire contre Sire Gélatine](documentation/images/capture-boss.png) |
 
 - ✨ **Gagne de l'expérience** à chaque étape et monte de niveau, d'Apprenti à
   Maître du Jeu.
 - 🎁 **Trouve les coffres secrets** cachés dans les séances et collectionne les
   runes.
-- 🏆 **Relève les défis**, seul ou à deux. Une potion d'indice peut t'aider,
-  mais elle coûte de l'expérience.
+- 🏆 **Relève les défis**, seul ou à deux. Bloqué ? Les indices sont
+  gratuits.
 - 👾 **Bats le boss** de chaque monde en répondant à son questionnaire.
 - 📖 **Garde ton équipement à portée de main** : un lexique, des pense-bêtes et
   une recherche.

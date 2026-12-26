@@ -160,7 +160,7 @@ func _on_frappe() -> void:
     objectifs: ['Créer une Custom Data Layer dans le TileSet', 'Lire la tuile sous les pieds du héros', 'Programmer l\'inertie avec lerp'],
     etapes: [
       {t: 'Une donnée « glissant » sur les tuiles', h: `${ol(['Sélectionne le TileMapLayer <code>Sol</code> et ouvre son TileSet dans l\'' + E('Inspector', 'Inspecteur') + '.', E('Custom Data Layers', 'Couches de données personnalisées') + ' → ' + E('Add Element', 'Ajouter un élément') + '. Nom : <code>glissant</code>, ' + E('Type', 'Type') + ' : <b>bool</b>.', 'Dans l\'onglet ' + E('TileSet', 'Jeu de tuiles') + ' du bas, mode ' + E('Paint', 'Peindre') + ', choisis ' + E('Custom Data', 'Données personnalisées') + ' → <code>glissant</code>, coche la case et clique sur tes tuiles de glace.'])}${info('Tu peux inventer toutes les données que tu veux : « degats » (lave), « vitesse » (boue), « bruit » (le son des pas)... Chaque tuile devient « intelligente » !')}`},
-      {t: 'Lire la tuile sous les pieds', h: `<p>Ajoute le TileMapLayer <code>Sol</code> de chaque salle au groupe <code>sol</code>. Puis, dans <code>heros.gd</code> :</p>${code(`
+      {t: 'Lire la tuile sous les pieds', h: `<p>Ajoute le TileMapLayer <code>Sol</code> de chaque <b>salle gelée</b> au groupe <code>sol</code>. Seulement celles-là : les autres salles ne connaissent pas ta donnée <code>glissant</code>. Puis, dans <code>heros.gd</code> :</p>${code(`
 func sur_la_glace() -> bool:
     var sol := get_tree().get_first_node_in_group("sol") as TileMapLayer
     if sol == null:

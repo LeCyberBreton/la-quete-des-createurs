@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/heros.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/heros_marche.png" id="2"]
+
+[sub_resource type="AtlasTexture" id="image_0"]
+atlas = ExtResource("2")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="image_1"]
+atlas = ExtResource("2")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="image_4"]
+atlas = ExtResource("2")
+region = Rect2(0, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="image_5"]
+atlas = ExtResource("2")
+region = Rect2(16, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="image_2"]
+atlas = ExtResource("2")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="image_3"]
+atlas = ExtResource("2")
+region = Rect2(16, 16, 16, 16)
+
+[sub_resource type="SpriteFrames" id="images"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("image_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("image_1")
+}],
+"loop": true,
+"name": &"marche_bas",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("image_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("image_5")
+}],
+"loop": true,
+"name": &"marche_cote",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("image_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("image_3")
+}],
+"loop": true,
+"name": &"marche_haut",
+"speed": 6.0
+}]
+
+[sub_resource type="RectangleShape2D" id="pieds"]
+size = Vector2(10, 6)
+
+[node name="Heros" type="CharacterBody2D" groups=["vivants"]]
+motion_mode = 1
+script = ExtResource("1")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -8)
+sprite_frames = SubResource("images")
+animation = &"marche_bas"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("pieds")

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createContext, runInContext } from 'node:vm';
+import { crc32, inflateSync } from 'node:zlib';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const page = read('guide/la-quete-des-createurs.html');
@@ -20,7 +21,8 @@ const [, notice] = split(beforeNoticeEnd, '<!--');
 const [script] = split(split(body, '<script>')[1], '</script>');
 const NAMES = ['WORLDS', 'GLOSS', 'CHEATS', 'SPRITES', 'DEMOS', 'PAGES', 'TAGS', 'BADGES', 'LEVELS',
   'S', 'allSessions', 'esc', 'tok', 'hash', 'level', 'code', 'spriteSVG', 'DEF_STATE', 'paysage',
-  'NIVEAUX', 'TRAFIC', 'lireTrafic', 'reactionTrafic', 'SECRETS', 'nbSecrets', 'dessinValide'];
+  'NIVEAUX', 'TRAFIC', 'lireTrafic', 'reactionTrafic', 'SECRETS', 'nbSecrets', 'dessinValide',
+  'fichiersDepart', 'zip', 'DEPART', 'CK_HEROS_1'];
 
 // A browser reduced to what the script needs to load and to render its pages.
 // Each call returns a new guide, so that no test depends on another.
@@ -37,7 +39,9 @@ function loadGuide(saved = {}, session = {}) {
     window: { addEventListener() {} },
     setTimeout() {},
     clearTimeout() {},
+    atob,
     btoa,
+    TextEncoder,
   });
   return runInContext(`${script}\n;({${NAMES.join(', ')}})`, context);
 }
@@ -166,7 +170,7 @@ test('every quiz question has one valid answer and an explanation', () => {
 
 test('the home page announces the end only once every boss is beaten', () => {
   const home = (saved) => {
-    const g = loadGuide({ pseudo: 'Martin', ...saved });
+    const g = loadGuide({ plan: 2, pseudo: 'Martin', ...saved });
     return g.tok(g.PAGES.accueil());
   };
   const finished = (list) => Object.fromEntries(list.map((s) => [s.id, 1]));
@@ -291,6 +295,84 @@ test('the page carries its licenses and the address of its sources (GUI-043)', (
   }
 });
 
+// The starter game, with names that try to leave their quotes and a hero drawn in session 0.
+const NOMS = { jeu: 'Le "jeu" \\ $&', pseudo: 'Martin"\n', fee: 'Lumi' };
+const starter = guide.fichiersDepart({ ...NOMS, dessin: 'r'.repeat(256) });
+
+test('starter game: every file named in a scene or a script is in the archive', () => {
+  for (const [file, content] of Object.entries(starter)) {
+    if (typeof content !== 'string') continue;
+    for (const [, path] of content.matchAll(/res:\/\/([\w/.]+\.\w+)/g)) assert.ok(starter[path], `${file}: ${path}`);
+    assert.doesNotMatch(content, /NOM_D[UE]/, file);
+  }
+});
+
+test('starter game: a name cannot close its quotes', () => {
+  assert.match(starter['project.godot'], /^config\/name="Le jeu {2}\$&"$/m);
+  for (const line of starter['scripts/histoire.gd'].match(/^\t\t.*$/gm)) assert.match(line, /^\t\t"[^"\\]+",$/);
+});
+
+test('starter game: every room has a story, a way out and rubies', () => {
+  const rooms = Object.keys(starter).filter((f) => /salle_\d\.tscn$/.test(f));
+  assert.equal(rooms.length, 3);
+  for (const room of rooms) {
+    const key = starter[room].match(/^cle = "(\w+)"$/m)[1];
+    for (const moment of ['debut', 'fin']) assert.ok(starter['scripts/histoire.gd'].includes(`"${key}_${moment}": [`), key);
+    assert.match(starter[room], /vers = "res:\/\/scenes\/carte\.tscn"/, room);
+    assert.match(starter[room], /name="Rubis"/, room);
+    assert.ok(starter['scenes/carte.tscn'].includes(`vers = "res://${room}"`), room);
+  }
+});
+
+test('starter game: the pictures are valid and carry the drawing of session 0', () => {
+  const sizes = { heros_marche: [32, 48], slime: [32, 16], rubis: [64, 16], passage: [48, 16], tuiles_plaine: [64, 32] };
+  for (const [name, [width, height]] of Object.entries(sizes)) {
+    const image = Buffer.from(starter[`art/${name}.png`]);
+    assert.equal(image.subarray(1, 4).toString(), 'PNG', name);
+    const chunks = {};
+    for (let i = 8; i < image.length;) {
+      const length = image.readUInt32BE(i);
+      const body = image.subarray(i + 4, i + 8 + length);
+      assert.equal(image.readUInt32BE(i + 8 + length), crc32(body), name);
+      chunks[body.subarray(0, 4).toString()] = body.subarray(4);
+      i += length + 12;
+    }
+    assert.deepEqual([chunks.IHDR.readUInt32BE(0), chunks.IHDR.readUInt32BE(4)], [width, height], name);
+    const pixels = inflateSync(chunks.IDAT);
+    assert.equal(pixels.length, height * (1 + width * 4), name);
+    if (name === 'heros_marche') assert.deepEqual([...pixels.subarray(1, 5)], [255, 77, 94, 255]);
+  }
+});
+
+test('starter game: the archive lists every file with the right checksum', () => {
+  const archive = Buffer.from(guide.zip(starter));
+  const files = Object.keys(starter);
+  const end = archive.length - 22;
+  assert.equal(archive.readUInt32LE(end), 0x06054b50);
+  assert.equal(archive.readUInt16LE(end + 10), files.length);
+  let i = archive.readUInt32LE(end + 16);
+  for (const file of files) {
+    const [checksum, size, nameLength, offset] = [archive.readUInt32LE(i + 16), archive.readUInt32LE(i + 24), archive.readUInt16LE(i + 28), archive.readUInt32LE(i + 42)];
+    assert.equal(archive.subarray(i + 46, i + 46 + nameLength).toString(), file);
+    const start = offset + 30 + nameLength;
+    assert.equal(crc32(archive.subarray(start, start + size)), checksum, file);
+    i += 46 + nameLength;
+  }
+});
+
+test('starter game: the hero script is the one of the first checkpoint', () => {
+  const bare = (script) => script.replace(/^ *#.*$|\s*#.*$/gm, '').replace(/\t/g, '    ').replace(/\n\s*\n+/g, '\n').trim();
+  assert.equal(bare(guide.DEPART['scripts/heros.gd']), bare(guide.CK_HEROS_1));
+});
+
+test('a save from the former first world keeps its points but not its ticks', () => {
+  const old = { xp: 90, steps: { '1-1:0': 5, prologue: 6 }, done: { '1-1': 5, '2-1': 7 }, chests: { '1-1': 5 } };
+  const { S } = loadGuide(old);
+  assert.deepEqual([S.xp, { ...S.steps }, { ...S.done }, { ...S.chests }], [90, { prologue: 6 }, { '2-1': 7 }, {}]);
+  assert.deepEqual({ ...loadGuide({ ...old, quiz: { 1: 9 } }).S.done }, old.done);
+  assert.deepEqual({ ...loadGuide({ ...old, plan: 2 }).S.done }, old.done);
+});
+
 test('names shared between files in biome.jsonc are still declared', () => {
   const list = read('biome.jsonc').match(/"globals": \[([\s\S]*?)\]/)[1];
   const names = [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
@@ -299,6 +381,6 @@ test('names shared between files in biome.jsonc are still declared', () => {
     .filter((file) => file.endsWith('.js'))
     .map((file) => read(`guide/src/${file}`)).join('\n');
   const declared = new Set([...sources.matchAll(/^(?:const|let|function)\s+([\w$]+)/gm)].map((m) => m[1]));
-  declared.add('WORLDS'); // written by guide/build.py
+  for (const name of ['WORLDS', 'DEPART', 'DEPART_POLICE']) declared.add(name); // written by guide/build.py
   assert.deepEqual(names.filter((name) => !declared.has(name)), []);
 });
