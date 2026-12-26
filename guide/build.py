@@ -1,5 +1,7 @@
 import base64
+import json
 import pathlib
+import re
 import sys
 
 src = pathlib.Path(__file__).parent / 'src'
@@ -8,8 +10,17 @@ def b64(f):
     return base64.b64encode((src/f).read_bytes()).decode()
 
 css = (src/'style.css').read_text(encoding='utf-8').replace('__PIXELIFY__', b64('pixelify.woff2')).replace('__PRESS__', b64('press.woff2'))
-order = ['sprites.js','decors.js','helpers.js','mockups.js','demos.js','prologue.js','checkpoints.js'] + [f for f in ['w1.js','w2.js','w3.js','w4.js','w5.js','w6.js','w7.js','bonus.js','gloss.js','cheats.js','parent.js'] if (src/f).exists()]
-js = '\n'.join((src/f).read_text(encoding='utf-8') for f in order)
+order = ['sprites.js','decors.js','helpers.js','mockups.js','demos.js','prologue.js','depart.js','checkpoints.js'] + [f for f in ['w1.js','w2.js','w3.js','w4.js','w5.js','w6.js','w7.js','bonus.js','gloss.js','cheats.js','parent.js'] if (src/f).exists()]
+# The starter game, a Godot project that the page turns into a ZIP file.
+start = src.parent/'depart'
+# Its font is Press Start 2P, shared as published, with its license.
+files = {f.relative_to(start).as_posix(): f.read_text(encoding='utf-8') for f in sorted(start.rglob('*')) if f.is_file()}
+# The address of its authors stays in the font itself, as for the header of the page.
+licence = (src.parent.parent/'LICENSES'/'OFL-1.1-press-start-2p.txt').read_text(encoding='utf-8')
+files['art/police-licence.txt'] = re.sub(r' \([^()\s]+@[^()\s]+\)', '', licence, count=1)
+js = f"const DEPART = {json.dumps(files, ensure_ascii=False)};\n"
+js += f"const DEPART_POLICE = '{b64('press.woff2')}';\n"
+js += '\n'.join((src/f).read_text(encoding='utf-8') for f in order)
 worlds = [w for w in ['W1','W2','W3','W4','W5','W6','W7','WB'] if f"const {w} =" in js]
 js += f"\nconst WORLDS = [{','.join(worlds)}];\n"
 if 'const GLOSS' not in js:

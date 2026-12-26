@@ -60,10 +60,10 @@ const dessinValide = d => typeof d === 'string' && d.length === 256 && [...d].ev
 const COULEURS = ['k', 'w', 'L', 's', 'S', 'h', 'r', 'o', 'y', 'g', 'G', 'c', 'b', 'v', 'p'];
 // Ce qui attend le joueur : les séances du monde 1, dans l'ordre.
 const SUITE = [
-  ['coffre', 'Séance 1', 'On installe les deux logiciels. C\'est la corvée, et on ne la fait qu\'une fois.'],
-  ['heros', 'Séances 2 à 4', 'Tu dessines ton héros et tu l\'animes.'],
-  ['parchemin', 'Séances 5 à 7', 'Tu découvres Godot, et ton héros marche pour de vrai.'],
-  ['slime', 'Séances 8 à 10', 'Tu ajoutes une salle, des rubis et un slime. Un vrai petit jeu !']
+  ['coffre', 'Séance 1', 'On installe Godot, et ton jeu tourne avant la fin de la séance. Une île, trois salles, une histoire.'],
+  ['heros', 'Séances 2 à 5', 'Tu mets le bazar dans les salles, tu changes la tête du héros et tu pirates son cerveau.'],
+  ['slime', 'Séances 6 à 8', 'Tu inventes ton monstre, ton trésor et tes décors.'],
+  ['parchemin', 'Séances 9 et 10', 'Tu ajoutes ta salle sur la carte, et tu réécris l\'histoire. Même la fin.']
 ];
 // Ce que la fée répond à une nouvelle valeur.
 function reactionTrafic(nom, v) {
@@ -286,7 +286,7 @@ function lancerPrologue({libre, auBac, marques, noter, dessin, garder}) {
     if (quoi === 'fin') {
       $('#pro-fin').innerHTML = tok(`<div class="card"><h2>Et maintenant, le tien ?</h2><p>Ici, tu as trafiqué le jeu de quelqu'un d'autre. Avec Godot, tout sera à toi. Voilà la route :</p>
         <div class="suite">${SUITE.map(([ico, quand, quoi]) => `<div>${spriteSVG(ico === 'heros' && dessin ? 'perso' : ico, 40)}<p><b>${quand}</b><br>${quoi}</p></div>`).join('')}</div>
-        <p>L'installation tient en une séance, d'environ 30 minutes. Fais-la avec un adulte, et reviens ici embêter les slimes pendant que ça télécharge. Juste après, tu dessines.</p>
+        <p>Il y a un seul logiciel à installer pour commencer. Fais-le avec un adulte, et reviens ici embêter les slimes pendant que ça télécharge. Juste après, tu joues à ton jeu.</p>
         <a class="btn green big" href="#seance/1-1">On installe !</a> <a class="btn ghost" href="#accueil">🗺️ Voir la carte</a></div>`);
       $('#pro-fin').scrollIntoView({behavior: 'smooth', block: 'center'});
     }

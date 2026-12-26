@@ -116,6 +116,7 @@ ol.do,ul.do{padding-left:1.3em}ol.do li,ul.do li{margin:6px 0}
 [data-theme=nuit] .warn{background:#3d1c25}
 .info b:first-child,.warn b:first-child,.tip b:first-child,.math b:first-child{font-family:'Pixelify'}
 .endbox{text-align:center;padding:16px}
+.endbox ul{display:table;margin:10px auto;text-align:left}
 /* termes anglais et glossaire */
 .en{border-bottom:2px dotted var(--acc);cursor:pointer;font-weight:600;white-space:nowrap}
 .en.fr{background:#fff3b0;color:#1d1530;border-radius:3px;padding:0 2px}

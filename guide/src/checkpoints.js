@@ -41,6 +41,9 @@ func ramasser_rubis() -> void:
 func prendre_degats(quantite: int) -> void:
     vies -= quantite
     print("Aïe ! Vies restantes : ", vies)
+    # Un éclair rouge, puis le héros reprend ses couleurs.
+    modulate = Color.RED
+    create_tween().tween_property(self, "modulate", Color.WHITE, 0.4)
     if vies <= 0:
         get_tree().call_deferred("reload_current_scene")`;
 
@@ -443,6 +446,7 @@ func nouvelle_partie() -> void:
     inventaire = {}
     coffres_ouverts = []
     porte_arrivee = ""
+    Aventure.recommencer()
 
 
 func sauvegarder() -> void:
@@ -453,6 +457,7 @@ func sauvegarder() -> void:
         "vies_max": vies_max,
         "inventaire": inventaire,
         "coffres_ouverts": coffres_ouverts,
+        "aventure": Aventure.souvenirs(),
     }
     var f := FileAccess.open(FICHIER, FileAccess.WRITE)
     f.store_string(JSON.stringify(donnees, "\t"))
@@ -479,7 +484,8 @@ func charger() -> void:
     for nom in sac:
         inventaire[nom] = int(sac[nom])
     coffres_ouverts.assign(donnees.get("coffres_ouverts", []))
-    Transition.changer_scene(donnees.get("salle", "res://scenes/salle_1.tscn"))
+    Aventure.reprendre(donnees.get("aventure", {}))
+    Transition.changer_scene(donnees.get("salle", "res://scenes/carte.tscn"))
 
 
 # ----- Les options (monde 4) -----
@@ -609,6 +615,7 @@ func nouvelle_partie() -> void:
     inventaire = {}
     coffres_ouverts = []
     porte_arrivee = ""
+    Aventure.recommencer()
     equipement = {"arme": "", "armure": "", "accessoire": ""}
     mana_max = 50.0
     mana = mana_max
@@ -624,6 +631,7 @@ func sauvegarder() -> void:
         "vies_max": vies_max,
         "inventaire": inventaire,
         "coffres_ouverts": coffres_ouverts,
+        "aventure": Aventure.souvenirs(),
         "equipement": equipement,
         "mana_max": mana_max,
         "sorts_connus": sorts_connus,
@@ -660,7 +668,8 @@ func charger() -> void:
     mana = mana_max
     sorts_connus.assign(donnees.get("sorts_connus", ["flamme"]))
     sort_actif = 0
-    Transition.changer_scene(donnees.get("salle", "res://scenes/salle_1.tscn"))
+    Aventure.reprendre(donnees.get("aventure", {}))
+    Transition.changer_scene(donnees.get("salle", "res://scenes/carte.tscn"))
 
 
 # ----- Les options (monde 4) -----

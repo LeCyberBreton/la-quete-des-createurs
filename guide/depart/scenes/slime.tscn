@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/slime.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/slime.png" id="2"]
+
+[sub_resource type="AtlasTexture" id="image_0"]
+atlas = ExtResource("2")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="image_1"]
+atlas = ExtResource("2")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="images"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("image_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("image_1")
+}],
+"loop": true,
+"name": &"saute",
+"speed": 3.0
+}]
+
+[sub_resource type="RectangleShape2D" id="corps"]
+size = Vector2(12, 8)
+
+[sub_resource type="RectangleShape2D" id="zone"]
+size = Vector2(16, 12)
+
+[node name="Slime" type="CharacterBody2D" groups=["vivants"]]
+motion_mode = 1
+script = ExtResource("1")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -8)
+sprite_frames = SubResource("images")
+animation = &"saute"
+autoplay = "saute"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -4)
+shape = SubResource("corps")
+
+[node name="ZoneDegats" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZoneDegats"]
+position = Vector2(0, -4)
+shape = SubResource("zone")
+
+[connection signal="body_entered" from="ZoneDegats" to="." method="_on_zone_degats_body_entered"]

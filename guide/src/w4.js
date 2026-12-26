@@ -23,7 +23,7 @@ const W4 = {
     bilan: ['Palette de nuit : sombres + néons', 'Le tramage mélange deux couleurs en damier', 'Les effets de calque se règlent sans abîmer le dessin']},
   {id: '4-2', num: 2, titre: 'Une police pixel et un thème', ico: 'parchemin', tags: ['ui'],
     resume: 'Importer une police pixel art et créer un thème pour toute l\'interface',
-    fee: "La police par défaut de Godot est jolie... mais pas du tout pixel art ! On va installer une vraie police rétro et créer un <b>thème</b> : une feuille de style qui habille tous les boutons et les textes d'un coup.",
+    fee: "Ton jeu utilise la police que j'avais sous la main. Et si tu choisissais la tienne ? On va installer une autre police rétro et créer un <b>thème</b> : une feuille de style qui habille tous les boutons et les textes d'un coup.",
     objectifs: ['Importer une police pixel art sans flou', 'Créer un Theme', 'L\'appliquer à tout le projet'],
     etapes: [
       {t: 'Trouver une police libre', h: `<p>Avec un adulte, télécharge une police pixel art <b>gratuite et libre</b>, par exemple <b>Pixelify Sans</b> ou <b>Press Start 2P</b> sur Google Fonts (licence OFL : utilisable dans tes jeux). C'est d'ailleurs la police des titres de ce guide !</p>${ol(['Récupère le fichier <code>.ttf</code>.', 'Crée un dossier <code>polices</code> dans ton projet et glisse le fichier dedans.'])}${warn('Vérifie toujours la <b>licence</b> d\'une police, d\'une musique ou d\'une image avant de la mettre dans ton jeu. « Gratuit » ne veut pas toujours dire « libre d\'utilisation ».')}`},
@@ -47,7 +47,7 @@ func _ready() -> void:
 
 func _on_jouer_pressed() -> void:
     Global.nouvelle_partie()
-    get_tree().change_scene_to_file("res://scenes/salle_1.tscn")
+    get_tree().change_scene_to_file("res://scenes/carte.tscn")
 
 func _on_continuer_pressed() -> void:
     pass   # on écrira la sauvegarde à la séance 6
@@ -62,6 +62,7 @@ func nouvelle_partie() -> void:
     inventaire = {}
     coffres_ouverts = []
     porte_arrivee = ""
+    Aventure.recommencer()   # les salles redeviennent grises
 `, 'GDScript', 'global.gd')}${warn('Si tu n\'as pas fait le défi « Le coffre qui se souvient » (séance 3-5), ajoute d\'abord cette ligne en haut de <code>global.gd</code> : <code>var coffres_ouverts: Array[String] = []</code>. Elle servira aussi pour la sauvegarde.')}${info('<code>grab_focus()</code> met le bouton en « sélection clavier ». Le joueur peut alors utiliser les flèches et ' + K('Entrée') + ' sans toucher la souris. Indispensable pour jouer à la manette plus tard !')}`},
       {t: 'Devenir la scène principale', h: `<p>${E('Project Settings', 'Paramètres du projet')} → ${E('Application', 'Application')} → ${E('Run', 'Exécution')} → ${E('Main Scene', 'Scène principale')} : choisis <code>titre.tscn</code>. Ou plus rapide : clic droit sur <code>titre.tscn</code> dans le dock ${E('FileSystem', 'Système de fichiers')} → ${E('Set as Main Scene', 'Définir comme scène principale')}.</p><p>Appuie sur ${K('F5')} : ton jeu commence par l'écran titre ! 🎬</p>`},
       {t: 'Un titre qui bouge', h: `<p>Un petit mouvement rend l'écran vivant. Ajoute dans <code>_ready()</code> :</p>${code(`
@@ -152,7 +153,9 @@ func changer_scene(chemin: String) -> void:
 `, 'GDScript', 'scripts/transition.gd')}<p>Ajoute <code>transition.tscn</code> en Autoload avec le nom <code>Transition</code>.</p>`},
       {t: 'L\'utiliser dans les portes', h: `<p>Dans <code>porte.gd</code>, remplace la ligne du changement de scène par :</p>${code(`
         Transition.changer_scene(scene_cible)
-`, 'GDScript', 'porte.gd')}<p>Fais pareil dans l'écran titre. Admire ce joli fondu ! 🌑</p>${tip('Tu peux créer d\'autres animations dans la même Transition : un cercle qui se referme, un écran qui glisse... Il suffit d\'ajouter une animation et un paramètre pour choisir laquelle jouer.')}`}
+`, 'GDScript', 'porte.gd')}<p>Pour les passages de la carte, c'est dans <code>aventure.gd</code>, à la fin de la fonction <code>aller</code>. Remplace la dernière ligne par :</p>${code(`
+    Transition.changer_scene(scene)
+`, 'GDScript', 'aventure.gd')}<p>Fais pareil dans l'écran titre. Admire ce joli fondu ! 🌑</p>${tip('Tu peux créer d\'autres animations dans la même Transition : un cercle qui se referme, un écran qui glisse... Il suffit d\'ajouter une animation et un paramètre pour choisir laquelle jouer.')}`}
     ],
     coffre: {t: 'L\'animation de tout', h: 'L\'AnimationPlayer peut animer <b>n\'importe quelle</b> propriété : position, couleur, texte, volume, et même appeler des fonctions à un moment précis ! C\'est avec lui qu\'on fait les cinématiques (on s\'en servira dans la citadelle finale).'},
     bilan: ['AnimationPlayer + images clés 🔑', 'play_backwards() pour jouer à l\'envers', 'Un Autoload Transition réutilisable']},
@@ -182,6 +185,7 @@ func sauvegarder() -> void:
         "vies_max": vies_max,
         "inventaire": inventaire,
         "coffres_ouverts": coffres_ouverts,
+        "aventure": Aventure.souvenirs(),   # les salles finies et l'histoire
     }
     var f := FileAccess.open(FICHIER, FileAccess.WRITE)
     f.store_string(JSON.stringify(donnees, "\\t"))
@@ -208,7 +212,8 @@ func charger() -> void:
     for nom in sac:
         inventaire[nom] = int(sac[nom])
     coffres_ouverts.assign(donnees.get("coffres_ouverts", []))
-    Transition.changer_scene(donnees.get("salle", "res://scenes/salle_1.tscn"))
+    Aventure.reprendre(donnees.get("aventure", {}))
+    Transition.changer_scene(donnees.get("salle", "res://scenes/carte.tscn"))
 `, 'GDScript', 'global.gd')}<p>Dans <code>titre.gd</code> :</p>${code(`
 func _ready() -> void:
     $Boutons/Continuer.disabled = not Global.a_une_sauvegarde()
@@ -308,7 +313,7 @@ func _on_retour_pressed() -> void:
     objectifs: ['Créer un projectile qui avance tout droit', 'Nommer et utiliser les couches de collision', 'Un robot qui tire quand il te voit'],
     etapes: [
       {t: 'Les couches de collision', h: `<p>Chaque objet physique a deux réglages :</p>${ul(['<b>' + E('Collision Layer', 'Couche de collision') + '</b> : « je suis sur quelles couches ? » (ce que je <i>suis</i>)', '<b>' + E('Collision Mask', 'Masque de collision') + '</b> : « quelles couches est-ce que je détecte ? » (ce que je <i>vois</i>)'])}<p>Dans ${E('Project Settings', 'Paramètres du projet')} → ${E('Layer Names', 'Noms des couches')} → ${E('2D Physics', 'Physique 2D')}, nomme les couches :</p>${tbl(['Couche', 'Nom', 'Qui est dessus ?'], [['1', 'monde', 'murs, tuiles, statues, coffres'], ['2', 'joueur', 'le héros'], ['3', 'ennemis', 'slimes, scarabées, robots'], ['4', 'tirs', 'lasers, javelots']])}${fig(`<svg viewBox="0 0 300 80" width="300" style="font-family:Pixelify,sans-serif"><rect width="300" height="80" fill="#fffdf4"/><text x="10" y="20" font-size="12">Laser : Layer = 4 · Mask = 1 + 2</text>${[1, 2, 3, 4].map(n => `<rect x="${20 + n * 50}" y="34" width="36" height="30" rx="4" fill="${n <= 2 ? '#4fd65a' : '#ddd'}" stroke="#1d1530" stroke-width="2"/><text x="${38 + n * 50}" y="54" text-anchor="middle" font-size="12">${n}</text>`).join('')}<text x="290" y="76" text-anchor="end" font-size="9" fill="#555">vert = détecté</text></svg>`, 'Le laser détecte le monde et le joueur, mais pas les ennemis')}`},
-      {t: 'Régler chaque objet', h: `${tbl(['Objet', E('Collision Layer', 'Couche'), E('Collision Mask', 'Masque')], [['Tuiles (Physics Layer du TileSet)', '1', '—'], ['Héros', '2', '1, 3'], ['Ennemis', '3', '1, 2'], ['ZoneDegats des ennemis', '—', '2'], ['Épée du héros', '—', '1, 3'], ['Laser (et le javelot du monde 3)', '4', '1, 2'], ['<b>Toutes les zones qui cherchent le héros</b> : Porte, Rubis, Potion, ZoneParole, ZoneOuverture, ZoneVision...', '—', '<b>2</b>']])}${warn('Très important : avant ce monde, le héros était sur la couche 1, comme tout le monde. Maintenant qu\'il est sur la couche <b>2</b>, une zone qui ne regarde que la couche 1 ne le voit plus ! Ouvre chacune de tes scènes (rubis, potion, porte, villageois, coffre, statue, scarabée, guerrier...) et coche la case <b>2</b> dans le ' + E('Collision Mask', 'Masque') + ' de leurs Area2D. Ensuite, lance le jeu et vérifie : les rubis se ramassent, les portes marchent, les villageois parlent.')}${info('Clique sur les petites cases numérotées dans l\'' + E('Inspector', 'Inspecteur') + ' (section ' + E('Collision', 'Collision') + ') pour les allumer ou les éteindre. Survole-les : Godot affiche le nom que tu leur as donné !')}`},
+      {t: 'Régler chaque objet', h: `${tbl(['Objet', E('Collision Layer', 'Couche'), E('Collision Mask', 'Masque')], [['Tuiles (Physics Layer du TileSet)', '1', '—'], ['Héros', '2', '1, 3'], ['Ennemis', '3', '1, 2'], ['ZoneDegats des ennemis', '—', '2'], ['Épée du héros', '—', '1, 3'], ['Laser (et le javelot du monde 3)', '4', '1, 2'], ['<b>Toutes les zones qui cherchent le héros</b> : Passage, Porte, Rubis, Trésor, Pancarte, Potion, ZoneParole, ZoneOuverture, ZoneVision...', '—', '<b>2</b>']])}${warn('Très important : avant ce monde, le héros était sur la couche 1, comme tout le monde. Maintenant qu\'il est sur la couche <b>2</b>, une zone qui ne regarde que la couche 1 ne le voit plus ! Ouvre chacune de tes scènes (passage, rubis, trésor, pancarte, potion, porte, villageois, coffre, statue, scarabée, guerrier...) et coche la case <b>2</b> dans le ' + E('Collision Mask', 'Masque') + ' de leurs Area2D. Ensuite, lance le jeu et vérifie : les rubis se ramassent, les portes marchent, les villageois parlent.')}${info('Clique sur les petites cases numérotées dans l\'' + E('Inspector', 'Inspecteur') + ' (section ' + E('Collision', 'Collision') + ') pour les allumer ou les éteindre. Survole-les : Godot affiche le nom que tu leur as donné !')}`},
       {t: 'Le laser', h: `<p>Scène <code>laser.tscn</code> : Area2D (Layer 4, Mask 1 et 2) + Sprite2D + CollisionShape2D + <b>VisibleOnScreenNotifier2D</b>.</p>${code(`
 extends Area2D
 

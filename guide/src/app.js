@@ -1,6 +1,8 @@
 /* ===== Moteur du guide : progression, navigation, sons, recherche ===== */
 const KEY = 'quete-createurs-v1';
-const DEF_STATE = () => ({pseudo: '', fee: 'Lumi', jeu: '', xp: 0, steps: {}, done: {}, hints: {}, chests: {}, quiz: {}, badges: {}, idees: [], notes: '', dessin: '',
+// Version du parcours. À changer quand les séances d'un monde changent de contenu.
+const PLAN = 2;
+const DEF_STATE = () => ({plan: PLAN, pseudo: '', fee: 'Lumi', jeu: '', xp: 0, steps: {}, done: {}, hints: {}, chests: {}, quiz: {}, badges: {}, idees: [], notes: '', dessin: '',
   settings: {sound: true, vol: 0.5, theme: 'nuit', pause: true, unlockAll: false, pauseMin: 60}, parentHash: hash('1234'), stats: {tr: 0, gl: 0, days: {}, start: Date.now()}});
 function hash(s) { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return 'h' + h.toString(36); }
 // Relit une progression enregistrée ou importée : chaque valeur reprend le type
@@ -11,9 +13,13 @@ function cleanState(raw) {
   const text = (v, d) => typeof v === 'string' ? v : d;
   const flag = (v, d) => v == null ? d : Boolean(v);
   const marks = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v).map(([k, v]) => [k, num(v, 1)]));
+  // Le monde 1 a été refait autour du jeu de départ : ses anciennes coches ne
+  // correspondent plus à rien. On les retire, sauf si ce monde est déjà terminé.
+  const refait = num(src.plan, 1) < 2 && !marks(src.quiz)['1'];
+  const suivi = o => Object.fromEntries(Object.entries(marks(o)).filter(([k]) => !(refait && k.startsWith('1-'))));
   return {
-    pseudo: text(src.pseudo, def.pseudo), fee: text(src.fee, def.fee), jeu: text(src.jeu, def.jeu), xp: Math.max(0, num(src.xp, def.xp)),
-    steps: marks(src.steps), done: marks(src.done), hints: marks(src.hints), chests: marks(src.chests), quiz: marks(src.quiz), badges: marks(src.badges),
+    plan: PLAN, pseudo: text(src.pseudo, def.pseudo), fee: text(src.fee, def.fee), jeu: text(src.jeu, def.jeu), xp: Math.max(0, num(src.xp, def.xp)),
+    steps: suivi(src.steps), done: suivi(src.done), hints: suivi(src.hints), chests: suivi(src.chests), quiz: marks(src.quiz), badges: marks(src.badges),
     idees: (Array.isArray(src.idees) ? src.idees : []).filter(x => x && typeof x.t === 'string').map(x => ({c: text(x.c, '✨ Autre'), t: x.t, d: num(x.d, 0)})),
     notes: text(src.notes, def.notes), dessin: dessinValide(src.dessin) ? src.dessin : def.dessin,
     settings: {sound: flag(set.sound, def.settings.sound), vol: Math.min(1, Math.max(0, num(set.vol, def.settings.vol))), theme: ['jour', 'nuit'].includes(set.theme) ? set.theme : def.settings.theme,
@@ -30,7 +36,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 let parentMode = sessionStorage.getItem('parent-ok') === '1';
 const $ = (q, el = document) => el.querySelector(q);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];
-const XP = {step: 10, seance: 30, coffre: 20, boss: 100, indice: -15, duo: 50};
+const XP = {step: 10, seance: 30, coffre: 20, boss: 100, duo: 50};
 const LEVELS = [[0, 'Apprenti', '🌱'], [150, 'Écuyer', '🛡️'], [400, 'Aventurier', '🗡️'], [800, 'Explorateur', '🧭'], [1300, 'Chevalier du Pixel', '⚔️'], [2000, 'Mage du Code', '🔮'], [2900, 'Héros Légendaire', '👑'], [4000, 'Maître du Jeu', '🌟']];
 function level(xp = S.xp) {
   let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1][0]) i++;
@@ -187,14 +193,14 @@ PAGES.seance = (id) => {
   const allOk = s.etapes.every((_, k) => S.steps[`${s.id}:${k}`]);
   const hintUsed = S.hints[s.id];
   const defi = s.defi ? `<div class="card" id="defi" style="border-color:var(--wc)"><h2>🏆 Défi : ${s.defi.t}</h2>${s.defi.h}
-     <div class="row noprint"><button class="btn" data-hint="${s.id}">${hintUsed ? '🧪 Revoir l\'indice' : `🧪 Potion d'indice (${XP.indice} XP)`}</button><button class="btn ghost" data-sol="${s.id}">🔐 Solution (parent)</button></div>
+     <div class="row noprint"><button class="btn" data-hint="${s.id}">${hintUsed ? '🧪 Revoir l\'indice' : '🧪 Un indice (gratuit)'}</button><button class="btn ghost" data-sol="${s.id}">🔐 Solution (parent)</button></div>
      <div id="hint" class="${hintUsed ? '' : 'hidden'}">${tip(s.defi.indice)}</div><div id="sol" class="hidden"></div></div>` : '';
   return `${banner(w, `${w.bonus ? 'BONUS' : 'MONDE ' + w.id} · SÉANCE ${s.num}/${list.length}`, s.titre)}
     <div class="meta"><span>⏱️ ${s.duree || 30} min</span><span>✨ ${s.etapes.length * XP.step + XP.seance} XP</span>${(s.tags || []).map(t => `<span>${TAGS[t] || t}</span>`).join('')}</div>
     ${fee(s.fee)}
-    <div class="obj"><h3>🎯 Objectifs de la séance</h3>${ul(s.objectifs)}${s.besoin ? `<p><b>🎒 Il te faut :</b> ${s.besoin}</p>` : ''}</div>
+    <div class="obj"><h3>🎯 Ta mission</h3><p class="big">${s.resume}.</p>${s.besoin ? `<p><b>🎒 Il te faut :</b> ${s.besoin}</p>` : ''}</div>
     ${steps}${defi}
-    <div class="card endbox"><h2>📖 Ce que tu as appris</h2>${ul(s.bilan)}
+    <div class="card endbox"><h2>⚡ Tes nouveaux pouvoirs</h2>${ul(s.bilan)}
       ${S.done[s.id] ? `<p class="big">⭐ Séance terminée !</p>` : `<button class="btn green big" data-finish="${s.id}" ${allOk ? '' : 'disabled'}>🏁 Quête accomplie ! (+${XP.seance} XP)</button>${allOk ? '' : '<p class="muted">Coche toutes les étapes pour terminer la séance.</p>'}`}</div>
     <div class="row" style="justify-content:space-between">${prev ? `<a class="btn ghost" href="#seance/${prev.id}">◀ ${prev.num}. ${prev.titre}</a>` : `<a class="btn ghost" href="#monde/${w.id}">◀ ${w.nom}</a>`}${next ? `<a class="btn blue" href="#seance/${next.id}">${next.num}. ${next.titre} ▶</a>` : (w.quiz ? `<a class="btn red" href="#quiz/${w.id}">⚔️ Le boss ▶</a>` : '')}</div>`;
 };
@@ -409,6 +415,10 @@ function armPause() { clearTimeout(pauseT); if (!S.settings.pause) return; pause
 document.addEventListener('click', e => {
   const t = e.target;
   const go = t.closest('[data-go]'); if (go) { location.hash = go.dataset.go; sfx('page'); return; }
+  if (t.closest('[data-depart]')) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([zip(fichiersDepart({jeu: S.jeu || 'Mon jeu', pseudo: S.pseudo || 'Héros', fee: S.fee || 'Lumi', dessin: S.dessin}))], {type: 'application/zip'}));
+    a.download = 'MonJeu.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); sfx('chest'); toast('⬇️ Ton jeu est dans Téléchargements'); return;
+  }
   if (t.closest('[data-close]')) { closeModal(); return; }
   if (t.id === 'modal') { closeModal(); return; }
   const en = t.closest('.en'); if (en) { en.classList.toggle('fr'); if (en.classList.contains('fr')) { S.stats.tr++; sfx('tr'); checkBadges(); save(); } return; }
@@ -432,8 +442,7 @@ document.addEventListener('click', e => {
   const hb = t.closest('[data-hint]'); if (hb) {
     const id = hb.dataset.hint;
     if (S.hints[id]) { $('#hint').classList.toggle('hidden'); return; }
-    modal(`${fee(`Tu es sûr·e ? Un vrai héros essaie d'abord tout seul ! Boire la potion d'indice va te coûter <b>${-XP.indice} XP</b>. Tu peux aussi relire les étapes ou chercher dans le Grimoire.`)}<div class="row"><button class="btn" id="hok">Oui, je bois la potion</button><button class="btn green" data-close>Non, je réessaie !</button></div>`);
-    $('#hok').onclick = () => { S.hints[id] = Date.now(); closeModal(); sfx('hint'); addXP(XP.indice, 'indice utilisé'); $('#hint').classList.remove('hidden'); hb.textContent = '🧪 Revoir l\'indice'; };
+    S.hints[id] = Date.now(); save(); sfx('hint'); $('#hint').classList.remove('hidden'); hb.textContent = '🧪 Revoir l\'indice';
     return;
   }
   const sb = t.closest('[data-sol]'); if (sb) {
