@@ -346,7 +346,9 @@ test('starter game: the pictures are valid and carry the drawing of session 0', 
 
 test('starter game: the archive lists every file with the right checksum', () => {
   const archive = Buffer.from(guide.zip(starter));
-  const files = Object.keys(starter);
+  // Godot only imports an archive that lists its folders before their files.
+  const files = ['art/', 'scenes/', 'scripts/', ...Object.keys(starter)];
+  assert.ok(Object.keys(starter).every((f) => !f.includes('/') || files.includes(`${f.split('/')[0]}/`)));
   const end = archive.length - 22;
   assert.equal(archive.readUInt32LE(end), 0x06054b50);
   assert.equal(archive.readUInt16LE(end + 10), files.length);
