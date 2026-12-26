@@ -186,6 +186,8 @@ func passer_phase_2() -> void:
 func mourir() -> void:
     etat = Etat.MORT
     $ZoneDegats.set_deferred("monitoring", false)
+    # Le héros a gagné : les dernières boules d'ombre le traversent
+    get_tree().set_group("joueur", "collision_layer", 0)
     Global.arret_sur_image(0.3)
     for i in 8:                        # 8 petites explosions
         var e := ECLATS.instantiate()

@@ -25,13 +25,16 @@ const W5 = {
     fee: "C'est l'énigme la plus classique des jeux d'aventure : pousser un bloc ! Il doit avancer <b>d'une case entière</b>, et seulement si la case derrière est libre. Pour vérifier, on va lancer un <b>rayon invisible</b>.",
     objectifs: ['Détecter ce que le héros touche', 'Vérifier si la case suivante est libre avec un RayCast2D', 'Faire glisser le bloc d\'une case avec un tween'],
     etapes: [
-      {t: 'La scène du bloc', h: `${ol(['Nouvelle scène : <b>StaticBody2D</b> nommé <code>Bloc</code>, avec un Sprite2D (ton bloc de glace) et un CollisionShape2D carré de <b>15 × 15</b> (un pixel de moins que la case, pour qu\'il ne frotte pas contre ses voisins).', 'Ajoute un <b>RayCast2D</b>. Il apparaît comme une flèche dans la vue 2D.', 'Place l\'origine du bloc au <b>centre</b> de la tuile.'])}${info('Un ' + G('RayCast2D', 'raycast') + ' est un rayon laser invisible : il dit s\'il touche quelque chose sur son chemin. Parfait pour regarder « est-ce qu\'il y a un mur derrière moi ? ».')}`},
+      {t: 'La scène du bloc', h: `${ol(['Nouvelle scène : <b>AnimatableBody2D</b> nommé <code>Bloc</code>, avec un Sprite2D (ton bloc de glace) et un CollisionShape2D carré de <b>15 × 15</b> (un pixel de moins que la case, pour qu\'il ne frotte pas contre ses voisins).', 'Ajoute un <b>RayCast2D</b>. Il apparaît comme une flèche dans la vue 2D.', 'Place l\'origine du bloc au <b>centre</b> de la tuile.'])}${info('Pourquoi pas un StaticBody2D, comme pour le coffre ? Parce qu\'un StaticBody2D est fait pour ne <b>jamais</b> bouger : les plaques de la prochaine séance ne sentiraient pas ton bloc arriver. Un AnimatableBody2D est aussi solide, mais il a le droit de se déplacer.')}${info('Un ' + G('RayCast2D', 'raycast') + ' est un rayon laser invisible : il dit s\'il touche quelque chose sur son chemin. Parfait pour regarder « est-ce qu\'il y a un mur derrière moi ? ».')}`},
       {t: 'Le code du bloc', h: `${code(`
-extends StaticBody2D
+extends AnimatableBody2D
 
 const CASE := 16
 var en_mouvement: bool = false
 @onready var rayon: RayCast2D = $RayCast2D
+
+func _ready() -> void:
+    sync_to_physics = false   # c'est notre tween qui déplace le bloc
 
 func pousser(direction: Vector2) -> void:
     if en_mouvement:
@@ -83,7 +86,7 @@ else:
     fee: "Pose un bloc sur une plaque... et une porte s'ouvre au loin ! Tu vas relier des objets entre eux directement depuis l'Inspector. C'est comme brancher des fils électriques entre une sonnette et une lampe.",
     objectifs: ['Une plaque qui compte ce qui est posé dessus', 'Un signal personnalisé « change »', 'Une porte qui écoute plusieurs plaques'],
     etapes: [
-      {t: 'La plaque de pression', h: `<p>Scène <code>plaque.tscn</code> : Area2D + Sprite2D (2 images côte à côte : relâchée / enfoncée, avec ${E('Hframes', 'Images horizontales')} = 2) + CollisionShape2D un peu plus petit qu'une case. Dans son ${E('Collision Mask', 'Masque')}, coche <b>1</b> (les blocs, qui sont sur la couche « monde ») <b>et 2</b> (le héros) : la plaque doit sentir les deux !</p>${code(`
+      {t: 'La plaque de pression', h: `<p>Scène <code>plaque.tscn</code> : Area2D + Sprite2D (2 images côte à côte : relâchée / enfoncée, avec ${E('Hframes', 'Images horizontales')} = 2) + CollisionShape2D un peu plus petit qu'une case. Dans son ${E('Collision Mask', 'Masque')}, coche <b>1</b> (les blocs, qui sont sur la couche « monde ») <b>et 2</b> (le héros) : la plaque doit sentir les deux ! Si elle ne réagit pas aux blocs, vérifie que <code>Bloc</code> est bien un <b>AnimatableBody2D</b> : clic droit sur le node → ${E('Change Type...', 'Changer le type...')}.</p>${code(`
 extends Area2D
 
 signal change(active: bool)
@@ -132,7 +135,7 @@ func fermer() -> void:
     create_tween().tween_property(self, "modulate:a", 1.0, 0.2)
     $CollisionShape2D.set_deferred("disabled", false)
 `, 'GDScript', 'scripts/porte_glace.gd')}`},
-      {t: 'Brancher dans l\'Inspector', h: `${ol(['Place 2 plaques et une porte dans ta salle.', 'Sélectionne la porte. Dans l\'' + E('Inspector', 'Inspecteur') + ', ' + E('Plaques', 'Plaques') + ' → ' + E('Add Element', 'Ajouter un élément') + ' deux fois.', 'Pour chaque case, clique sur ' + E('Assign...', 'Assigner...') + ' et choisis une plaque.'])}${M.godot({tree: [['Node2D', 'Givre3', 0, 'script'], ['TileMapLayer', 'Sol', 1], ['StaticBody2D', 'Bloc', 1, 'scene'], ['StaticBody2D', 'Bloc2', 1, 'scene'], ['Area2D', 'PlaqueA', 1, 'scene'], ['Area2D', 'PlaqueB', 1, 'scene'], ['StaticBody2D', 'PorteGlace', 1, 'scene sel'], ['CharacterBody2D', 'Heros', 1, 'scene']], sceneTab: 'givre_3', insp: {type: 'StaticBody2D', name: 'PorteGlace', props: [['#', 'porte_glace.gd'], ['Plaques', 'Array[Area2D] (size 2)', true], ['  0', '🔗 PlaqueA'], ['  1', '🔗 PlaqueB']]}, hl: ['inspector'], notes: ['La porte connaît ses deux plaques : il suffit de les choisir dans la liste.']})}`},
+      {t: 'Brancher dans l\'Inspector', h: `${ol(['Place 2 plaques et une porte dans ta salle.', 'Sélectionne la porte. Dans l\'' + E('Inspector', 'Inspecteur') + ', ' + E('Plaques', 'Plaques') + ' → ' + E('Add Element', 'Ajouter un élément') + ' deux fois.', 'Pour chaque case, clique sur ' + E('Assign...', 'Assigner...') + ' et choisis une plaque.'])}${M.godot({tree: [['Node2D', 'Givre3', 0, 'script'], ['TileMapLayer', 'Sol', 1], ['AnimatableBody2D', 'Bloc', 1, 'scene'], ['AnimatableBody2D', 'Bloc2', 1, 'scene'], ['Area2D', 'PlaqueA', 1, 'scene'], ['Area2D', 'PlaqueB', 1, 'scene'], ['StaticBody2D', 'PorteGlace', 1, 'scene sel'], ['CharacterBody2D', 'Heros', 1, 'scene']], sceneTab: 'givre_3', insp: {type: 'StaticBody2D', name: 'PorteGlace', props: [['#', 'porte_glace.gd'], ['Plaques', 'Array[Area2D] (size 2)', true], ['  0', '🔗 PlaqueA'], ['  1', '🔗 PlaqueB']]}, hl: ['inspector'], notes: ['La porte connaît ses deux plaques : il suffit de les choisir dans la liste.']})}`},
       {t: 'Une énigme à deux plaques', h: `<p>Construis une salle où il faut poser <b>deux blocs</b> sur <b>deux plaques</b> pour ouvrir la porte. Le héros peut se tenir sur une plaque, mais il ne peut pas être sur les deux à la fois !</p>${tip('Une énigme réussie donne un petit « eurêka ! » au joueur. Le secret : que la solution soit surprenante mais logique. Teste-la sur ton parent !')}`}
     ],
     defi: {t: 'La porte minutée', h: '<p>Crée un <b>interrupteur à frapper</b> avec l\'épée : il ouvre une porte pendant <b>5 secondes</b> seulement. Il faut courir !</p>', indice: 'L\'interrupteur a une fonction <code>subir_coup()</code> (l\'épée l\'appelle déjà). Il émet un signal ; la porte s\'ouvre, démarre un Timer de 5 s, puis se referme sur <code>timeout</code>.', solution: code(`
