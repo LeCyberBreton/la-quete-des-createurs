@@ -1712,18 +1712,21 @@ function png(w, h, lire) {
   const donnees = coller([new Uint8Array([0x78, 1, 1]), nombres([[brut.length, 2], [65535 - brut.length, 2]]), brut, nombres([[b * 65536 + a, 4]], true)]);
   return coller([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), bloc('IHDR', nombres([[w, 4], [h, 4], [8, 1], [6, 1], [0, 3]], true)), bloc('IDAT', donnees), bloc('IEND', new Uint8Array())]);
 }
-// Une archive ZIP sans compression : {chemin: contenu}.
+// Une archive ZIP sans compression : {chemin: contenu}. Chaque dossier y a sa propre ligne,
+// avant ses fichiers : sans elle, la fenêtre Import de Godot ne crée pas le dossier.
 function zip(fichiers) {
   const corps = [], index = []; let ou = 0;
-  for (const [chemin, contenu] of Object.entries(fichiers)) {
+  const dossiers = [...new Set(Object.keys(fichiers).flatMap(f => f.split('/').slice(0, -1).map((_, i, d) => `${d.slice(0, i + 1).join('/')}/`)))];
+  const entrees = [...dossiers.map(d => [d, '']), ...Object.entries(fichiers)];
+  for (const [chemin, contenu] of entrees) {
     const nom = octets(chemin), b = typeof contenu === 'string' ? octets(contenu) : contenu;
     // Drapeau 0x800 : noms en UTF-8. 33 est le 1er janvier 1980, la plus petite date possible.
     const fiche = [[20, 2], [0x800, 2], [0, 2], [0, 2], [33, 2], [crc32(b), 4], [b.length, 4], [b.length, 4], [nom.length, 2], [0, 2]];
     const tete = nombres([[0x04034b50, 4], ...fiche]);
-    corps.push(tete, nom, b); index.push(nombres([[0x02014b50, 4], [20, 2], ...fiche, [0, 2], [0, 2], [0, 2], [0, 4], [ou, 4]]), nom);
+    corps.push(tete, nom, b); index.push(nombres([[0x02014b50, 4], [20, 2], ...fiche, [0, 2], [0, 2], [0, 2], [chemin.endsWith('/') ? 16 : 0, 4], [ou, 4]]), nom);
     ou += tete.length + nom.length + b.length;
   }
-  const fin = coller(index), n = Object.keys(fichiers).length;
+  const fin = coller(index), n = entrees.length;
   return coller([...corps, fin, nombres([[0x06054b50, 4], [0, 2], [0, 2], [n, 2], [n, 2], [fin.length, 4], [ou, 4], [0, 2]])]);
 }
 // Les 8 tuiles de la plaine, en rectangles [x, y, largeur, hauteur, couleur].
