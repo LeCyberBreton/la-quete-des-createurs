@@ -17,7 +17,7 @@ const tbl = (head, rows) => `<div class="tw"><table class="t"><tr>${head.map(h =
 
 // Coloration syntaxique GDScript (simple)
 const GD_KW = 'extends|func|var|const|if|elif|else|for|while|in|return|and|or|not|true|false|null|self|signal|match|await|break|continue|pass|class_name|enum|static|super|is|as|preload|load';
-const GD_TY = 'int|float|bool|String|Vector2|Vector2i|Node|Node2D|Area2D|CharacterBody2D|Sprite2D|AnimatedSprite2D|Label|Timer|Array|Dictionary|Color|PackedScene|AudioStreamPlayer|Tween|Camera2D|Control|Button|FileAccess|JSON|Input|Engine|InputEvent|Marker2D|ProgressBar|DisplayServer|AudioServer|CanvasLayer|RayCast2D|StaticBody2D|TileMapLayer|ColorRect|AnimationPlayer|void';
+const GD_TY = 'int|float|bool|String|Vector2|Vector2i|Node|Node2D|Area2D|CharacterBody2D|AnimatableBody2D|Sprite2D|AnimatedSprite2D|Label|Timer|Array|Dictionary|Color|PackedScene|AudioStreamPlayer|Tween|Camera2D|Control|Button|FileAccess|JSON|Input|Engine|InputEvent|Marker2D|ProgressBar|DisplayServer|AudioServer|CanvasLayer|RayCast2D|StaticBody2D|TileMapLayer|ColorRect|AnimationPlayer|void';
 function hlGD(src) {
   const re = new RegExp(`(#[^\\n]*)|("(?:[^"\\\\]|\\\\.)*")|(@\\w+)|\\b(${GD_KW})\\b|\\b(${GD_TY})\\b|(\\$[\\w/]+|%[\\w]+)|\\b(\\d+\\.?\\d*)\\b|\\b([a-z_]\\w*)(?=\\()`, 'g');
   let out = '', last = 0, m;

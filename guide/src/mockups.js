@@ -1,6 +1,6 @@
 /* ===== Maquettes fidèles (simplifiées) des interfaces de Godot 4.8 et Pixelorama 1.2 ===== */
 const M = {};
-const NODE_COL = {CharacterBody2D:'n2',Node2D:'n2',Sprite2D:'n2',AnimatedSprite2D:'n2',CollisionShape2D:'n2',Area2D:'n2',TileMapLayer:'n2',Camera2D:'n2',Marker2D:'n2',StaticBody2D:'n2',CPUParticles2D:'n2',GPUParticles2D:'n2',PointLight2D:'n2',CanvasModulate:'n2',RayCast2D:'n2',
+const NODE_COL = {CharacterBody2D:'n2',Node2D:'n2',Sprite2D:'n2',AnimatedSprite2D:'n2',CollisionShape2D:'n2',Area2D:'n2',TileMapLayer:'n2',Camera2D:'n2',Marker2D:'n2',StaticBody2D:'n2',AnimatableBody2D:'n2',CPUParticles2D:'n2',GPUParticles2D:'n2',PointLight2D:'n2',CanvasModulate:'n2',RayCast2D:'n2',
   Control:'ui',Label:'ui',Button:'ui',HBoxContainer:'ui',VBoxContainer:'ui',TextureRect:'ui',ColorRect:'ui',Panel:'ui',ProgressBar:'ui',HSlider:'ui',NinePatchRect:'ui',MarginContainer:'ui',CenterContainer:'ui',CheckButton:'ui',
   Node:'nd',Timer:'nd',CanvasLayer:'nd',AnimationPlayer:'im',AudioStreamPlayer:'au',AudioStreamPlayer2D:'au'};
 const nodeIco = t => `<i class="ico ${NODE_COL[t] || (t.endsWith('.tscn') ? 'sc' : 'n2')}"></i>`;
