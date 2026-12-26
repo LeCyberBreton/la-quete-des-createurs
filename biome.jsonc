@@ -33,7 +33,7 @@
         "globals": [
           "$", "$$", "CHEATS", "CK_GLOBAL_4", "CK_GLOBAL_6", "CK_HEROS_1", "CK_HEROS_2",
           "CK_HEROS_3", "CK_HEROS_6", "E", "G", "GLOSS", "K", "M", "PARENT_HTML", "PAL", "SPRITES", "tok",
-          "WORLDS", "DEPART", "DEPART_POLICE", "boutonDepart", "fichiersDepart", "png", "rvb", "toile", "zip", "carte", "code", "controle", "decor", "demo", "dessinValide", "esc", "fee", "fig", "hasard", "hlGD", "info", "lancerPrologue", "leverPied", "math", "modal",
+          "WORLDS", "DEPART", "DEPART_POLICE", "TUILES", "PASSAGES", "PO_TOOLS", "nodeIco", "legend", "SCHEMAS", "boutonDepart", "fichiersDepart", "png", "rvb", "toile", "zip", "carte", "code", "controle", "decor", "demo", "dessinValide", "esc", "fee", "fig", "hasard", "hlGD", "info", "lancerPrologue", "leverPied", "math", "modal",
           "ol", "nbSecrets", "prologueHTML", "rangsDessin", "runDemos", "SECRETS", "sfx", "spriteSVG", "tbl", "tip", "tok", "ul", "warn"
         ]
       },

@@ -22,7 +22,7 @@ const [script] = split(split(body, '<script>')[1], '</script>');
 const NAMES = ['WORLDS', 'GLOSS', 'CHEATS', 'SPRITES', 'DEMOS', 'PAGES', 'TAGS', 'BADGES', 'LEVELS',
   'S', 'allSessions', 'esc', 'tok', 'hash', 'level', 'code', 'spriteSVG', 'DEF_STATE', 'paysage',
   'NIVEAUX', 'TRAFIC', 'lireTrafic', 'reactionTrafic', 'SECRETS', 'nbSecrets', 'dessinValide',
-  'fichiersDepart', 'zip', 'DEPART', 'CK_HEROS_1'];
+  'fichiersDepart', 'zip', 'DEPART', 'SCHEMAS', 'CK_HEROS_1'];
 
 // A browser reduced to what the script needs to load and to render its pages.
 // Each call returns a new guide, so that no test depends on another.
@@ -123,6 +123,24 @@ test('every picture, theme and demo exists', () => {
       assert.ok(Object.hasOwn(guide.DEMOS, demo), `${name}: unknown demo ${demo}`);
     }
   }
+});
+
+test('every diagram is shown, with one sentence for each number', () => {
+  const numbers = (html) => [...html.matchAll(/class="num">(\d+)</g)].map((m) => Number(m[1])).sort();
+  const shown = new Set();
+  for (const [page, html] of pages) {
+    for (const part of html.split('data-schema="').slice(1)) {
+      const name = part.slice(0, part.indexOf('"'));
+      const [drawing, rest] = part.split('<div class="legend">');
+      shown.add(name);
+      const marks = numbers(guide.SCHEMAS[name]());
+      if (marks.length === 0) continue;
+      const sentences = rest.split('</div></div>')[0];
+      assert.deepEqual(numbers(drawing), marks, `${page}, ${name}: the drawing is cut`);
+      assert.deepEqual(numbers(sentences), marks, `${page}, ${name}: numbers and sentences differ`);
+    }
+  }
+  assert.deepEqual(Object.keys(guide.SCHEMAS).filter((name) => !shown.has(name)), []);
 });
 
 test('the menu only uses known sprites', () => {

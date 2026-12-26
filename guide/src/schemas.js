@@ -1,0 +1,88 @@
+/* ===== Schémas des séances : la partie utile de l'écran, redessinée, avec ses repères ===== */
+// Chaque schéma numérote ce qu'il faut regarder ; la séance écrit une phrase par numéro.
+const repere = n => n ? `<span class="num">${n}</span>` : '';
+const boite = (cls, html, n, style) => `<div class="${cls}${n ? ' rep' : ''}"${style ? ` style="${style}"` : ''}>${repere(n)}${html}</div>`;
+// Les briques : une ligne de réglage, un champ, un menu, une barre de boutons, des onglets, un arbre.
+const reglage = (nom, valeur, n) => boite('s-reg', `<b>${nom}</b><span>${valeur}</span>`, n);
+const titreInsp = t => `<div class="s-sec">${t}</div>`;
+const menu = liste => `<div class="s-menu">${liste.map(l => l === '-' ? '<hr>' : boite('s-item', l[0], l[1])).join('')}</div>`;
+const barre = liste => `<div class="s-barre">${liste.map(([t, n, etat = '']) => boite(`s-btn ${etat}`, t, n)).join('')}</div>`;
+const onglets = liste => `<div class="s-ong">${liste.map(([t, n, etat = '']) => boite(`s-tab ${etat}`, t, n)).join('')}</div>`;
+const arbre = liste => `<div class="s-arbre">${liste.map(([type, nom, d = 0, icones = '', n, etat = '']) => boite(`s-node ${etat}`, `<span style="padding-left:${d * 14}px">${nodeIco(type)} ${nom}</span><span class="s-ico">${icones}</span>`, n)).join('')}</div>`;
+const fichiers = liste => `<div class="s-arbre">${liste.map(([nom, d = 0, n, etat = '']) => boite(`s-node ${etat}`, `<span style="padding-left:${d * 14}px">${nom}</span>`, n)).join('')}</div>`;
+const editeur = lignes => `<div class="s-code">${lignes.map(([no, texte, n]) => boite('s-ligne', `<i>${no}</i>${texte}`, n)).join('')}</div>`;
+const colonnes = (...c) => `<div class="s-cols">${c.map(x => `<div>${x}</div>`).join('')}</div>`;
+const fenetre = (titre, corps, pied = []) => `<div class="s-fen"><div class="s-titre"><span>${titre}</span><span>✕</span></div><div class="s-corps">${corps}</div>${pied.length ? `<div class="s-pied">${pied.map(([t, n]) => boite('s-btn', t, n)).join('')}</div>` : ''}</div>`;
+const damier = html => `<div class="s-damier">${html}</div>`;
+// Une tuile de la plaine, prise dans la planche du jeu de départ.
+const ORDRE_TUILES = '.fcempbd';
+function tuileSVG(lettre, x, y) {
+  const i = ORDRE_TUILES.indexOf(lettre), tx = i % 4 * 16, ty = Math.floor(i / 4) * 16;
+  return TUILES.map(([a, b, w, h, c]) => {
+    const g = Math.max(a, tx), t = Math.max(b, ty), l = Math.min(a + w, tx + 16) - g, m = Math.min(b + h, ty + 16) - t;
+    return l > 0 && m > 0 ? `<rect x="${x + g - tx}" y="${y + t - ty}" width="${l}" height="${m}" fill="${c}"/>` : '';
+  }).join('');
+}
+const passageSVG = (x, y, etat) => PASSAGES.slice(etat * 9, etat * 9 + 9).map(([a, b, w, h, c]) => `<rect x="${x + a - etat * 16}" y="${y + b}" width="${w}" height="${h}" fill="${c}"/>`).join('');
+// Un morceau de salle : des lettres pour le sol, puis des personnages en [sprite, colonne, ligne].
+// Les repères sont en [colonne, ligne, largeur, hauteur], dans la même grille.
+function plan(sol, persos = [], reperes = [], {gris, premier = 1} = {}) {
+  const w = sol[0].length, h = sol.length;
+  const dessins = sol.flatMap((r, y) => [...r].map((c, x) => tuileSVG(c, x * 16, y * 16)));
+  for (const [nom, x, y] of persos) dessins.push(nom.startsWith('passage') ? passageSVG(x * 16, y * 16, +nom.at(-1)) : spriteSVG(nom, 16).replace('<svg', `<svg x="${x * 16}" y="${y * 16}"`));
+  const cadres = reperes.map(([x, y, l, t], i) => `<div class="s-cadre rep" style="left:${x / w * 100}%;top:${y / h * 100}%;width:${l / w * 100}%;height:${t / h * 100}%">${repere(premier + i)}</div>`).join('');
+  return `<div class="s-plan"><svg viewBox="0 0 ${w * 16} ${h * 16}" shape-rendering="crispEdges" aria-hidden="true"${gris ? ' style="filter:grayscale(1)"' : ''}>${dessins.join('')}</svg>${cadres}</div>`;
+}
+const ILE = ['eeeeeeeeeeeeee', 'ee...eee...eee', 'e..c......c..e', 'e..cccccccc..e', 'ee....cc..f..e', 'e.f..cccc.b.ee', 'ee.cccccccc.ee', 'eeee.......eee'];
+const PLAINE = ['mmmmmmmmmmmmmm', 'm.f..m....b..m', 'm..c.m..f..ddm', 'm..ccccccccddm', 'm.b....f...ddm', 'm..eee....b..m', 'm..eee.f.....m', 'mmmmmmmmmmmmmm'];
+const MARAIS = ['mmmmmmmmmmmmmm', 'm..eeeee...b.m', 'm..ee..e..ee.m', 'm.......f.ee.m', 'mee.eee...e..m', 'm....f..ee...m', 'm.b..ee....f.m', 'mmmmmmmmmmmmmm'];
+const planches = (nom, n, taille, encadre) => `<div class="s-images${encadre ? ' choisies' : ''}">${Array.from({length: n}, (_, i) => `<div>${encadre ? `<small>${i}</small>` : ''}${spriteSVG(Array.isArray(nom) ? nom[i] : nom, taille)}</div>`).join('')}</div>`;
+const TETE_SCENE = onglets([['Scene', 0, 'on'], ['Import']]);
+const TETE_INSP = onglets([['Inspector', 0, 'on'], ['Signals'], ['‹ ›']]);
+const barreAnim = (grille, auto) => `${colonnes(`<b>Animations:</b>${barre([['✚'], ['✂'], ['🗑'], ['▶ᴬ', auto, auto ? 'allume' : ''], ['🔁', 0, 'allume'], ['5 FPS']])}`, `<b>Animation Frames:</b>${barre([['◀'], ['■'], ['▶'], ['📁'], ['▦', grille], ['🗑']])}`)}`;
+const SCHEMAS = {
+  import: () => fenetre('Import', `<div>Project Path:</div>${barre([['C:\\...\\Downloads\\MonJeu.zip', 0, 'champ'], ['<b class="s-ok">✔</b>'], ['Browse']])}
+    <div>Project Installation Path:</div>${barre([['C:\\...\\Documents\\MesJeux\\mon-jeu', 1, 'champ'], ['<b class="s-ok">✔</b>'], ['Browse']])}<div class="s-ok">☑ Edit Now</div>`, [['Cancel'], ['Import', 2]]),
+  jeu: () => `<div class="s-jeu">${plan(ILE, [['passage1', 3, 1], ['passage1', 10, 1], ['passage1', 3, 5], ['passage0', 10, 5], ['heros', 6, 4]], [], {gris: true})}<p>{FEE} : Enfin ! Regarde l'île... Toute grise !</p></div>`,
+  clap: () => `${onglets([['Scene'], ['Project'], ['Debug'], ['Editor'], ['Help'], ['2D', 1, 'on bleu'], ['3D'], ['Script']])}${TETE_SCENE}${arbre([['Node2D', 'Carte'], ['TileMapLayer', 'Sol', 1], ['Area2D', 'Passage', 1, '📶 🎬 📜'], ['Area2D', 'Passage2', 1, '📶 🎬 📜'], ['CharacterBody2D', 'Heros', 1, '<span class="rep s-coin"><span class="num">2</span>🎬</span> 📜'], ['Node', 'Monde', 1, '📜']])}`,
+  triche: () => `${barre([['▶', 2], ['⏸'], ['■'], ['🎬']])}${TETE_INSP}${titreInsp('heros.gd')}${reglage('Vitesse', '300', 1)}${reglage('Label Rubis', 'Assign...')}${titreInsp('CharacterBody2D')}${reglage('Motion Mode', 'Floating')}`,
+  slimes: () => colonnes(TETE_SCENE + arbre([['Node2D', 'Salle1'], ['TileMapLayer', 'Sol', 1], ['Area2D', 'Rubis', 1, '🎬'], ['CharacterBody2D', 'Slime', 1, '🎬'], ['CharacterBody2D', 'Slime2', 1, '🎬', 1, 'sel'], ['CharacterBody2D', 'Heros', 1, '🎬']]), plan(PLAINE, [['passage1', 3, 1], ['heros', 3, 3], ['slime', 9, 4], ['slime', 6, 3], ['rubis', 11, 3], ['rubis', 2, 6], ['rubis', 9, 6]], [[6, 3, 1, 1]], {premier: 2})),
+  tuiles: () => colonnes(TETE_SCENE + arbre([['Node2D', 'Salle1'], ['TileMapLayer', 'Sol', 1, '', 1, 'sel'], ['Area2D', 'Passage', 1, '🎬'], ['CharacterBody2D', 'Heros', 1, '🎬']]), `${plan(PLAINE, [['passage1', 3, 1], ['heros', 3, 3], ['slime', 9, 4]], [[5, 1, 1, 2]], {premier: 3})}${onglets([['TileMap', 0, 'on'], ['TileSet']])}<div class="s-planche">${plan(['.fce', 'mpbd'], [], [[0, 1, 1, 1]], {premier: 2})}</div>`),
+  code: () => onglets([['📜 heros.gd', 0, 'on']]) + editeur([[40, 'func prendre_degats(quantite: int) -> void:'], [41, '    vies -= quantite'], [42, '    print("Aïe ! Vies restantes : ", vies)', 1], [43, '    # Un éclair rouge...'], [44, '    modulate = <b class="s-rouge"></b>Color.RED', 2]]),
+  menu_dossier: () => colonnes(onglets([['FileSystem', 0, 'on'], ['History']]) + fichiers([['📁 res://'], ['📁 art', 1], ['🖼️ heros_marche.png', 2, 1, 'sel'], ['🖼️ passage.png', 2], ['🖼️ rubis.png', 2], ['🖼️ slime.png', 2]]), menu([['Open'], '-', ['Copy Path'], ['Rename...'], ['Duplicate...'], ['Delete'], '-', ['Show in File Manager', 2]])),
+  pixelorama: () => `<div class="s-pxo">${boite('s-outils', PO_TOOLS.slice(7).map(([i, n]) => `<i class="${{Bucket: 'g', Eraser: 'd'}[n] || ''}">${i}</i>`).join(''), 1)}${boite('s-toile', damier(`<div class="s-six">${['heros', 'heros', 'heros_dos', 'heros_dos', 'heros_profil', 'heros_profil'].map(n => spriteSVG(n, 64)).join('')}</div>`), 2)}
+    <div class="s-droite">${boite('s-nuancier', '<b>Color Picker</b><div></div>', 3)}${boite('s-options', '<div class="g"><b>Bucket</b><br>Fill area:<br>Similar area ⌄</div><div class="d"><b>Eraser</b><br>Size: 1 px</div>', 4)}</div></div>`,
+  seau: () => `<div class="s-options"><div class="g"><b>Bucket</b><br>Fill area:${menu([['◉ Similar area'], ['○ Similar colors', 1], ['○ Whole selection']])}Fill with:<br>Selected color ⌄</div><div class="d"><b>Eraser</b><br>Size: 1 px<br>Opacity: 255</div></div>`,
+  couronne: () => `<div class="s-pxo deux"><div class="s-outils"><i>💧</i>${boite('s-paire', '<i class="g">✏️</i><i class="d">🧽</i>', 1)}<i>🪣</i><i>🌓</i></div><div class="s-toile">${damier(`<div class="s-six">${boite('s-tete', `${spriteSVG('heros', 96)}<svg viewBox="0 0 16 16" width="96" height="96" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffd84a" d="M5 0h1v1h1V0h2v1h1V0h1v3H5z"/></svg>`)}${spriteSVG('heros', 96)}<div class="s-cadre rep" style="left:14%;top:-2%;width:22%;height:24%">${repere(2)}</div></div>`)}</div></div>`,
+  sprite2d: () => fenetre('Create New Node', `<div>Search:</div>${boite('s-btn champ', 'Sprite2D', 1)}<div>Matches:</div>${arbre([['Node', 'Node'], ['Node2D', 'Node2D', 1], ['AnimatedSprite2D', 'AnimatedSprite2D', 2], ['Sprite2D', 'Sprite2D', 2, '', 2, 'sel']])}`, [['Cancel'], ['Create', 3]]),
+  chapeau: () => colonnes(damier(`<div class="s-chapeau">${spriteSVG('slime', 80)}${spriteSVG('heros', 80)}</div>`), `${TETE_INSP}${titreInsp('Sprite2D')}${reglage('Texture', spriteSVG('slime', 24).repeat(2), 1)}${titreInsp('⌄ Animation')}${reglage('Hframes', '2', 2)}${reglage('Vframes', '1')}${titreInsp('⌄ Transform')}${reglage('Position', 'x 0 px<br>y -20 px', 3)}`),
+  nettete: () => fenetre('Project Settings', `${onglets([['General', 0, 'on'], ['Input Map'], ['Localization'], ['Globals']])}${boite('s-btn champ', 'texture filter', 1)}${colonnes(fichiers([['⌄ Rendering'], ['Textures', 1, 0, 'sel']]), `<b>Canvas Textures</b>${reglage('Default Texture Filter', 'Nearest ⌄', 2)}`)}`, [['Close']]),
+  touches: () => fenetre('Project Settings', `${onglets([['General'], ['Input Map', 1, 'on'], ['Localization'], ['Globals']])}${barre([['Add New Action', 0, 'champ'], ['+ Add']])}${fichiers([['⌄ haut'], ['⌨ W (Physical)', 1, 2], ['⌨ Up (Physical)', 1], ['⌄ bas'], ['⌨ S (Physical)', 1], ['⌨ Down (Physical)', 1], ['› gauche'], ['› droite']])}`, [['Close']]),
+  copie: () => fenetre('Duplicate', `<div>Base path: res://scenes</div><div>Name:</div>${boite('s-btn champ', 'monstre.tscn', 1)}<div class="s-ok">• File name is valid.</div>`, [['Cancel'], ['OK']]),
+  cerveau: () => `${TETE_INSP}<div>⋮</div>${titreInsp('Node')}${reglage('› Process', '')}${reglage('› Editor Description', '')}${reglage('Script', '📜 monstre.gd ⌄', 1)}${barre([['+ Add Metadata']])}`,
+  export_monstre: () => fenetre('Export...', `${onglets([['Image', 0, 'on'], ['Spritesheet']])}${damier(planches('masque', 2, 72))}${reglage('Frames:', 'All frames ⌄')}${reglage('Resize:', '100 %')}${reglage('Path:', '...\\mon-jeu\\art\\monstre.png', 1)}`, [['Cancel'], ['Export', 2]]),
+  planche_vide: () => `${TETE_INSP}${titreInsp('AnimatedSprite2D')}<div class="s-reg"><b>Sprite Frames</b><span>SpriteFrames ${`<span class="rep s-coin"><span class="num">1</span>⌄</span>`}</span></div>${menu([['<small>New</small>'], ['▦ SpriteFrames', 2], '-', ['Quick Load...'], ['Load...'], ['Edit'], ['Clear']])}`,
+  grille: () => `${barreAnim(1, 0)}<div class="s-vide">default</div>${onglets([['Output'], ['Debugger'], ['Audio'], ['SpriteFrames', 0, 'on']])}`,
+  decoupe: () => fenetre('Select Frames', `${colonnes(boite('s-choix', planches('masque', 2, 80, true), 2), boite('', `${reglage('Horizontal', '2')}${reglage('Vertical', '1')}`, 1) + reglage('Size', '16 px') + reglage('', '16 px'))}`, [['Cancel'], ['Add 2 Frame(s)', 3]]),
+  auto: () => `${barreAnim(0, 1)}${damier(planches('masque', 2, 56, true))}${onglets([['Output'], ['Debugger'], ['Audio'], ['SpriteFrames', 0, 'on']])}`,
+  lache: () => plan(MARAIS, [['passage1', 1, 1], ['heros', 1, 3], ['slime', 10, 3], ['slime', 6, 6], ['masque', 7, 5], ['rubis', 6, 2], ['rubis', 12, 1], ['rubis', 12, 6], ['rubis', 1, 5]], [[7, 5, 1, 1]]),
+  nouveau: () => fenetre('New...', `${reglage('Templates:', 'Default ⌄')}${boite('', `${reglage('Width:', '16 px')}${reglage('Height:', '16 px')}`, 1)}${reglage('Project name:', 'untitled')}`, [['Cancel'], ['OK', 2]]),
+  clone: () => colonnes(`<b>Timeline</b>${barre([['👁 Layer 1'], [spriteSVG('rubis_eclat1', 28), 0, 'sel']])}`, menu([['Properties'], ['Clone Frame', 1], ['Move Left'], ['Move Right'], '-', ['New Tag']])),
+  images: () => `<b>Timeline</b>${barre([['＋'], ['－'], ['⏮'], ['◀'], ['▶', 3], ['⏭'], ['☰'], ['🧅', 2], ['6 FPS']])}<div class="s-cols"><div class="s-btn">👁 Layer 1</div>${boite('s-images', [1, 2, 3, 4].map(i => `<div><small>${i}</small>${spriteSVG(`rubis_eclat${i}`, 32)}</div>`).join(''), 1)}</div>`,
+  planche: () => fenetre('Export...', `${onglets([['Image'], ['Spritesheet', 1, 'on']])}${damier(planches(['rubis_eclat1', 'rubis_eclat2', 'rubis_eclat3', 'rubis_eclat4'], 4, 56))}${reglage('Orientation:', 'Rows ⌄', 2)}${reglage('Columns:', '4', 3)}${reglage('Frames:', 'All frames ⌄')}${reglage('Resize:', '100 %')}${reglage('Path:', '...\\mon-jeu\\art\\tresor.png', 4)}`, [['Cancel'], ['Export']]),
+  area2d: () => colonnes(`${TETE_SCENE}<b>Create Root Node:</b><div class="s-pile">${boite('s-btn', '🔵 2D Scene')}${boite('s-btn', '🔴 3D Scene')}${boite('s-btn', '🟢 User Interface')}${boite('s-btn', '＋ Other Node', 1)}</div>`, fenetre('Create New Node', `<div>Search:</div>${boite('s-btn champ', 'Area2D', 2)}${arbre([['Node2D', 'Node2D'], ['Node2D', 'CollisionObject2D', 1], ['Area2D', 'Area2D', 2, '', 3, 'sel']])}`)),
+  rond: () => colonnes(damier(`<div class="s-zone">${spriteSVG('rubis_dore', 72)}</div>`), `${titreInsp('CollisionShape2D')}<div class="s-reg"><b>Shape</b><span>Rectangle ${`<span class="rep s-coin"><span class="num">1</span>⌄</span>`}</span></div>${menu([['<small>New</small>'], ['▭ RectangleShape2D'], ['◯ CircleShape2D', 2], ['⬭ CapsuleShape2D']])}`),
+  etiquette: () => colonnes(`${onglets([['Signals'], ['Groups', 0, 'on'], ['›', 1]])}${barre([['＋', 2], ['Filter Groups', 0, 'champ']])}${fichiers([['🎬 Scene Groups'], ['🌐 Global Groups']])}`, fenetre('Create New Group', `${reglage('Name:', 'tresors', 3)}<div class="s-ok">• Group name is valid.</div>`, [['Cancel'], ['Create']])),
+  attacher: () => fenetre('Attach Node Script', `${reglage('Language:', 'GDScript ⌄')}${reglage('Inherits:', 'Area2D')}${reglage('Template:', '☑ Node: Default ⌄')}${reglage('Path:', 'res://scripts/tresor.gd', 1)}<div class="s-ok">• Script path/name is valid.</div>`, [['Cancel'], ['Create', 2]]),
+  sonnette: () => colonnes(`${onglets([['Signals', 1, 'on'], ['Groups'], ['‹ ›']])}${fichiers([['⌄ Area2D'], ['📶 area_entered', 1], ['📶 area_exited', 1], ['📶 body_entered', 1, 2, 'sel'], ['📶 body_exited', 1]])}`, fenetre('Connect a Signal', `<div>Connect to Script:</div>${arbre([['Area2D', 'Tresor', 0, '📜', 0, 'sel'], ['AnimatedSprite2D', 'AnimatedSprite2D', 1], ['CollisionShape2D', 'CollisionShape2D', 1]])}<div>Receiver Method:</div>${boite('s-btn champ', '_on_body_entered')}`, [['Cancel'], ['Connect', 3]])),
+  grille16: () => fenetre('Preferences', colonnes(fichiers([['Startup'], ['Language'], ['Interface'], ['Canvas', 0, 1, 'sel'], ['Timeline'], ['Tools']]), `${titreInsp('Grid')}${reglage('Grid type:', 'Rectangular ⌄')}${boite('', `${reglage('Grid size:', 'Width: 16 px')}${reglage('', 'Height: 16 px')}`, 2)}${reglage('Grid offset:', 'X: 0 px')}`), [['Close']]),
+  solide: () => `${onglets([['TileMap'], ['TileSet', 0, 'on']])}${colonnes(`${barre([['🔧 Setup'], ['Select'], ['🖌 Paint', 1, 'on']])}<b>Paint Properties:</b>${boite('s-btn champ', 'Physics Layer 0 ⌄', 2)}${barre([['⛶'], ['＋'], ['✎'], ['✕'], ['⋮', 3]])}<div class="s-forme"></div>`, `<b>Base Tiles</b>${plan(['.fce', 'mpbd'], [], [[3, 0, 1, 1]], {premier: 4}).replace('</svg>', '<g fill="#0a9ec8" fill-opacity=".55"><rect x="48" width="16" height="16"/><rect y="16" width="48" height="16"/></g></svg>')}`)}`,
+  effacer: () => colonnes(`${boite('s-btn champ', 'Physics Layer 0 ⌄')}${barre([['⛶'], ['＋'], ['✎'], ['✕'], ['⋮', 1, 'on']])}<div class="s-forme"></div>`, menu([['Reset to default tile shape'], ['Clear', 2], '-', ['Rotate Right'], ['Rotate Left'], ['Flip Horizontally'], ['Flip Vertically']])),
+  cle: () => colonnes(arbre([['Node2D', 'MaSalle'], ['TileMapLayer', 'Sol', 1], ['CharacterBody2D', 'Heros', 1, '🎬'], ['Node', 'Quete', 1, '📜', 0, 'sel']]), `${TETE_INSP}${titreInsp('quete.gd')}${reglage('Cle', 'ma_salle', 1)}`),
+  passage: () => colonnes(plan(ILE, [['passage1', 3, 1], ['passage1', 10, 1], ['passage1', 3, 5], ['passage0', 10, 5], ['heros', 6, 4]], [[10, 5, 1, 1]]), `${TETE_INSP}${titreInsp('passage.gd')}${reglage('Vers', 'ma_salle.tscn 📁', 2)}${reglage('Nom', 'Le Volcan', 3)}${reglage('Salles a Finir', '0', 4)}`),
+  histoire: () => onglets([['📜 histoire.gd', 0, 'on']]) + editeur([[5, 'const TEXTES = {'], [6, '    "debut": ['], [7, '        "Lumi : Enfin ! Regarde l\'île...",', 1], [8, '        "Lumi : Un inconnu a éparpillé...",'], [10, '    ],'], [11, '    "plaine_debut": [']])
+};
+M.schema = (nom, notes = []) => {
+  const pxo = ['pixelorama', 'seau', 'couronne', 'export_monstre', 'nouveau', 'clone', 'images', 'planche', 'grille16'].includes(nom);
+  return `<div class="mock"><div class="cap"><span>✏️ ${nom === 'jeu' ? 'Ton jeu' : pxo ? 'Pixelorama 1.2' : 'Godot 4.8'} — schéma</span></div><div class="sch${pxo ? ' pxo' : ''}" data-schema="${nom}">${SCHEMAS[nom]()}</div>${legend({notes})}</div>`;
+};

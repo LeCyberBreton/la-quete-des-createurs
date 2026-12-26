@@ -10,7 +10,7 @@ def b64(f):
     return base64.b64encode((src/f).read_bytes()).decode()
 
 css = (src/'style.css').read_text(encoding='utf-8').replace('__PIXELIFY__', b64('pixelify.woff2')).replace('__PRESS__', b64('press.woff2'))
-order = ['sprites.js','decors.js','helpers.js','mockups.js','demos.js','prologue.js','depart.js','checkpoints.js'] + [f for f in ['w1.js','w2.js','w3.js','w4.js','w5.js','w6.js','w7.js','bonus.js','gloss.js','cheats.js','parent.js'] if (src/f).exists()]
+order = ['sprites.js','decors.js','helpers.js','mockups.js','demos.js','prologue.js','depart.js','checkpoints.js','schemas.js'] + [f for f in ['w1.js','w2.js','w3.js','w4.js','w5.js','w6.js','w7.js','bonus.js','gloss.js','cheats.js','parent.js'] if (src/f).exists()]
 # The starter game, a Godot project that the page turns into a ZIP file.
 start = src.parent/'depart'
 # Its font is Press Start 2P, shared as published, with its license.
