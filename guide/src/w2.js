@@ -14,12 +14,27 @@ const W2 = {
     fee: "Jusqu'ici, toute la salle tenait dans l'écran. Mais le désert est immense ! Il faut une caméra qui suive {PSEUDO} partout, comme un drone volant au-dessus de sa tête.",
     objectifs: ['Ajouter une Camera2D au héros', 'Rendre le mouvement de caméra plus doux', 'Bloquer la caméra aux bords du niveau'],
     etapes: [
-      {t: 'Créer une grande salle', h: `${ol(['Duplique ta salle : dans le dock ' + E('FileSystem', 'Système de fichiers') + ', clic droit sur <code>salle_1.tscn</code> → ' + E('Duplicate...', 'Dupliquer...') + ', nomme-la <code>desert_1.tscn</code>.', 'Ouvre-la, renomme son premier node en <code>Desert1</code>, et écris <code>desert</code> dans la case <b>Cle</b> du node <code>Quete</code>.', 'Sur la carte du monde (<code>carte.tscn</code>), copie un passage avec ' + K('Ctrl', 'D') + ', pose-le sur l\'herbe et choisis <code>desert_1.tscn</code> dans <b>Vers</b>, comme à la séance 1-9. Mets <b>Salles A Finir</b> à 0.', 'Reviens dans <code>desert_1</code> et agrandis le sol : environ <b>40 × 22 tuiles</b> (deux écrans de large, deux de haut).', 'Pour l\'instant, garde les tuiles des plaines : on dessinera le désert à la séance suivante.'])}${math('Un écran fait 20 × 11 tuiles. Une salle de 40 × 22, c\'est 2 × 2 = <b>4 écrans</b> ! Sans caméra, le héros sortirait de l\'image.')}${tip('Envie que le désert ait son histoire ? Ajoute <code>desert_debut</code> et <code>desert_fin</code> dans <code>histoire.gd</code>.')}`},
-      {t: 'Ajouter la caméra au héros', h: `${ol(['Ouvre <code>heros.tscn</code>. Sélectionne <code>Heros</code> et ajoute un enfant <b>Camera2D</b>.', 'Lance le jeu depuis <code>desert_1</code> (' + K('F6') + ') : la caméra suit le héros ! 🎥'])}
-        ${M.godot({tree: [['CharacterBody2D', 'Heros', 0, 'script'], ['AnimatedSprite2D', 'AnimatedSprite2D', 1], ['CollisionShape2D', 'CollisionShape2D', 1], ['Camera2D', 'Camera2D', 1, 'sel']], sceneTab: 'heros', insp: {type: 'Camera2D', props: [['#', 'Camera2D'], ['Enabled', '☑'], ['Zoom', 'x 1  y 1'], ['#', 'Limit'], ['Left', '-10000000'], ['Top', '-10000000'], ['#', 'Position Smoothing'], ['Enabled', '☑ On', true], ['Speed', '6', true]]}, hl: ['inspector'], notes: ['Les réglages de la ' + E('Camera2D', 'Caméra 2D') + ' : ' + E('Position Smoothing', 'Lissage de position') + ' rend le mouvement plus doux.']})}
-        ${info('Parce que la caméra est un <b>enfant</b> du héros, elle se déplace avec lui automatiquement. C\'est toute la magie de l\'arbre des nodes : les enfants suivent leur parent !')}`},
-      {t: 'Une caméra plus douce', h: `<p>Dans l'${E('Inspector', 'Inspecteur')} de la caméra, ouvre ${E('Position Smoothing', 'Lissage de position')} : coche ${E('Enabled', 'Activé')} et règle ${E('Speed', 'Vitesse')} sur <b>6</b>. Teste : la caméra « glisse » derrière le héros au lieu d'être collée à lui.</p>${tip('Essaie plusieurs valeurs : 2 (très doux, presque flottant), 6 (agréable), 15 (rapide). Les créateurs de jeux passent beaucoup de temps sur ces petits réglages : on appelle ça le « game feel ».')}`},
-      {t: 'Empêcher la caméra de montrer le vide', h: `<p>Quand le héros va près du bord, la caméra montre du gris au-delà de la salle. On va lui donner des <b>limites</b>, calculées automatiquement d'après les tuiles peintes. Attache un script <code>scripts/salle.gd</code> au node racine (le premier) de <code>desert_1</code> :</p>
+      {t: 'Une nouvelle salle en 30 secondes', h: `${ol(['Dans le dock ' + E('FileSystem', 'Système de fichiers') + ', clic droit sur <code>scenes/salle_1.tscn</code> → ' + E('Duplicate...', 'Dupliquer...') + '. Nom : <code>desert_1.tscn</code>.', 'Ouvre la copie. Renomme le premier node en <code>Desert1</code>.', 'Clique sur <code>Quete</code>, et écris <code>desert</code> dans la case <b>Cle</b>.'])}
+        ${M.schema('desert_cle', ['Le premier node a son nouveau nom.', 'Le node à choisir.', 'Le nom de l\'histoire de cette salle.'])}
+        ${tip('Pour raconter une histoire dans le désert, ajoute <code>desert_debut</code> et <code>desert_fin</code> dans <code>histoire.gd</code>, comme à la séance 1-10.')}`},
+      {t: 'Un passage sur la carte', h: `${ol(['Ouvre <code>carte.tscn</code>. Choisis un passage et copie-le avec ' + K('Ctrl', 'D') + '.', 'Pose la copie sur l\'herbe, loin des autres.', 'Règle ses trois cases dans l\'' + E('Inspector', 'Inspecteur') + '.'])}
+        ${M.schema('vers_desert', ['Ton nouveau passage.', 'La salle où il mène.', 'Le nom écrit au-dessus.', '0 : il est ouvert tout de suite.'])}
+        ${vois('lance le jeu avec ' + K('F5') + ' et marche sur le passage. Te voilà dans ta nouvelle salle !')}`},
+      {t: 'Pousse les murs', h: `<p>Un désert, c'est grand. Le tien fera <b>quatre écrans</b>.</p>${ol(['Ouvre <code>desert_1.tscn</code> et clique sur <code>Sol</code>.', 'Avec l\'outil rectangle de l\'onglet TileMap, peins du sol vers la <b>droite</b> et vers le <b>bas</b>. Vise environ 40 tuiles de large et 22 de haut.', 'Efface les anciens murs du milieu, puis fais le tour avec des murs.'])}
+        ${M.schema('idee_ecrans', ['L\'écran que tu avais : 20 × 11 tuiles.', 'La même taille, à droite.', 'La même taille, en dessous.', 'Et le dernier coin.'])}
+        ${vois('lance la salle seule avec ' + K('F6') + ' et marche vers la droite. Oups, le héros sort de l\'image ! Il lui faut une caméra.')}`},
+      {t: 'La caméra qui suit', h: `${ol(['Ouvre <code>heros.tscn</code> et clique sur <code>Heros</code>.', 'Ajoute-lui un enfant (' + K('Ctrl', 'A') + ') : <b>Camera2D</b>.', 'Sauvegarde, puis relance <code>desert_1</code> avec ' + K('F6') + '.'])}
+        ${M.schema('camera', ['La caméra, rangée sous le héros. C\'est tout !'])}
+        ${vois('le héros reste au milieu, et c\'est le désert qui défile. 🎥')}
+        ${info('Un node enfant suit toujours son parent. Si le héros avance, sa caméra avance aussi.')}`},
+      {t: 'Une caméra plus douce', h: `<p>Clique sur <code>Camera2D</code>, puis ouvre ${E('Position Smoothing', 'Lissage de position')} dans l'${E('Inspector', 'Inspecteur')}.</p>
+        ${M.schema('lissage', ['Coche la case.', 'La vitesse : écris 6.'])}
+        ${vois('la caméra glisse derrière le héros, comme un drone.')}
+        ${tip('Essaie 2 (elle flotte), puis 15 (elle est pressée). Garde ce qui te plaît.')}`},
+      {t: 'Cache le vide', h: `<p>Va dans le coin en haut à gauche : la caméra montre du gris. On lui interdit d'aller plus loin.</p>${ol(['Clique sur <code>Camera2D</code> et ouvre ' + E('Limit', 'Limite') + '.', 'Écris 0 dans ' + E('Left', 'Gauche') + ' et dans ' + E('Top', 'Haut') + '.'])}
+        ${M.schema('limites', ['Pas plus à gauche que 0.', 'Pas plus haut que 0.'])}
+        ${vois('en haut à gauche, plus de gris ! En bas à droite, il y en a encore : chaque salle a une taille différente, alors on va demander à Godot de la mesurer.')}`},
+      {t: 'Godot mesure la salle', h: `<p>Attache un script au premier node de <code>desert_1</code>. Nom : <code>scripts/salle.gd</code>.</p>
         ${code(`
 extends Node2D
 
@@ -27,7 +42,15 @@ func _ready() -> void:
     regler_camera()
 
 func regler_camera() -> void:
-    # La zone où il y a des tuiles (en nombre de cases)
+    # Le rectangle où il y a des tuiles, compté en cases
+    var zone: Rect2i = $Sol.get_used_rect()
+    print(zone)
+`, 'GDScript', 'scripts/salle.gd')}
+        ${vois('dans le panneau ' + E('Output', 'Sortie') + ', une ligne comme <code>[P: (0, 0), S: (40, 22)]</code>. S, c\'est la taille : 40 cases sur 22.')}
+        ${warn('Une erreur rouge ? Vérifie que ton sol s\'appelle bien <code>Sol</code>, avec un grand S.')}`},
+      {t: 'Des cases aux pixels', h: `<p>La caméra compte en pixels, et une case fait 16 pixels. Il suffit donc de multiplier ! Remplace la fonction :</p>
+        ${code(`
+func regler_camera() -> void:
     var zone: Rect2i = $Sol.get_used_rect()
     var taille: int = $Sol.tile_set.tile_size.x   # 16 pixels
     var cam: Camera2D = $Heros/Camera2D
@@ -36,8 +59,11 @@ func regler_camera() -> void:
     cam.limit_right = zone.end.x * taille
     cam.limit_bottom = zone.end.y * taille
 `, 'GDScript', 'scripts/salle.gd')}
-        ${math('<code>get_used_rect()</code> renvoie un rectangle en <b>cases</b>. Pour obtenir des <b>pixels</b>, on multiplie par 16. Par exemple, la case 40 correspond à 40 × 16 = 640 pixels.')}
-        ${warn('Ce script suppose que tes nodes s\'appellent exactement <code>Sol</code> et <code>Heros</code>. Si tu les as nommés autrement, change les noms après le <code>$</code> !')}<p>La caméra est maintenant dans <b>toutes</b> tes scènes, puisqu'elle est dans le héros. Glisse donc aussi <code>salle.gd</code> sur le premier node de la carte et de tes autres salles, dans la case ${E('Script', 'Script')}. C'est du recyclage !</p>`}
+        ${vois('fais le tour du désert. Plus un seul pixel de vide, dans aucun coin !')}
+        ${math('La salle s\'arrête à la case 40. En pixels : 40 × 16 = 640.')}`},
+      {t: 'Le même script partout', h: `<p>La caméra est dans le héros, donc dans <b>toutes</b> tes salles. Donne-leur aussi <code>salle.gd</code>.</p>${ol(['Ouvre <code>carte.tscn</code> et clique sur le premier node.', 'Glisse <code>salle.gd</code> dans sa case ' + E('Script', 'Script') + ', tout en bas de l\'' + E('Inspector', 'Inspecteur') + '.', 'Recommence dans tes autres salles.'])}
+        ${M.schema('poser_script', ['Le premier node de la salle.', 'La case où tu déposes <code>salle.gd</code>.'])}
+        ${vois('la carte et les salles s\'affichent comme avant, bien cadrées.')}`}
     ],
     defi: {t: 'Le zoom du désert', h: '<p>Quand le héros entre dans une grande zone vide du désert, la caméra doit <b>dézoomer</b> doucement (zoom 0,75) pour montrer plus de paysage. Utilise un Area2D !</p>', indice: 'Crée un Area2D avec une grande forme. Dans <code>body_entered</code>, récupère la caméra du héros (<code>body.get_node("Camera2D")</code>) et utilise <code>create_tween().tween_property(cam, "zoom", Vector2(0.75, 0.75), 1.0)</code>. Fais l\'inverse dans <code>body_exited</code>.', solution: code(`
 extends Area2D
@@ -58,15 +84,25 @@ func _on_body_exited(body: Node2D) -> void:
     fee: "Le désert a ses propres couleurs : ocre, ambre, orange brûlé, et des ombres violettes. Aujourd'hui, tu deviens un vrai artiste avec les <b>calques</b> : comme des feuilles transparentes empilées.",
     objectifs: ['Comprendre et utiliser les calques (' + E('layers', 'calques') + ')', 'Utiliser l\'outil ' + E('Shading', 'Ombrage'), 'Créer un tileset de désert et une créature mythique'],
     etapes: [
-      {t: 'Les calques, des feuilles transparentes', h: `<p>Dans la ${E('Timeline', 'Ligne de temps')}, clique sur <b>+</b> à côté des calques pour en ajouter un. Chaque calque est une feuille transparente : tu peux dessiner le <b>sol</b> sur un calque et les <b>détails</b> sur un autre. Si tu rates les détails, le sol n'est pas abîmé !</p>
-        ${M.pixelorama({art: 'scarabee', layers: ['Sol', 'Ombres', 'Détails'], frames: 1, size: '64×32', hl: ['timeline'], palette: ['#1d1530', '#5a2a3a', '#c25e14', '#e0a050', '#f0c070', '#ffe0a0', '#fff4c0', '#8a5cd0', '#3d7bff', '#4fd65a', '#24903a', '#7a4a2a', '#ff9a3c', '#ffd84a', '#ffffff', '#b8233a'], notes: ['Les calques s\'empilent : celui du haut de la liste est dessiné par-dessus les autres. L\'œil 👁 cache un calque, le cadenas 🔒 le protège.']})}
-        ${tip('Double-clique sur le nom d\'un calque pour le renommer (ou ' + K('F2') + '). Donne toujours des noms clairs !')}`},
-      {t: 'Une palette de désert', h: `<p>Crée une nouvelle palette : dans le panneau ${E('Palettes', 'Palettes')}, clique sur la petite palette marquée d'un <b>+</b>, tout à droite (${E('Create a new palette', 'Créer une nouvelle palette')}), et donne-lui un nom. Ensuite, choisis une couleur et clique sur <b>+</b>, à gauche, pour la ranger dedans. Ajoute ces couleurs :</p>
-        <div class="row">${['#5a2a3a', '#8a5cd0', '#c25e14', '#e0a050', '#f0c070', '#ffe0a0', '#fff4c0'].map(c => `<span style="display:inline-block;width:42px;height:42px;background:${c};border:3px solid #1d1530;border-radius:4px" title="${c}"></span>`).join('')}</div>
-        ${info('Astuce d\'artiste : les ombres du sable ne sont pas grises, mais <b>violettes</b> ou <b>rouge foncé</b>. Les couleurs chaudes (orange) et froides (violet) se mettent en valeur entre elles.')}`},
-      {t: 'L\'outil Shading (ombrage)', h: `<p>L'outil ${E('Shading', 'Ombrage')} (${K('U')}) éclaircit ou assombrit les pixels sur lesquels tu passes. Avec le clic gauche il éclaircit, et tu peux régler le clic droit pour assombrir. Dans ses ${E('Tool Options', 'Options de l\'outil')}, choisis le mode <b>Color Replace</b> : il passe alors d'une couleur de ta palette à la suivante. Parfait pour faire des dunes !</p>`},
-      {t: 'Le tileset du désert', h: `<p>Comme pour les plaines (toile <b>64 × 32</b>, grille 16 × 16), dessine 8 tuiles : sable, sable ridé, pierre de pyramide, pierre fissurée, palmier (bas), cactus, sol de dalles dorées, et une statue. Exporte <code>tuiles_desert.png</code>.</p>${ol(['Dans Godot, ouvre <code>desert_1.tscn</code>, sélectionne <code>Sol</code>.', 'Dans l\'onglet ' + E('TileSet', 'Jeu de tuiles') + ', glisse le nouveau PNG sous le premier : un TileSet peut contenir plusieurs planches (on les appelle des ' + E('atlas', 'atlas') + '). Godot propose de créer les tuiles : réponds ' + E('Yes', 'Oui') + '.', 'Peins la collision sur les tuiles solides, puis repeins ta salle en désert !'])}${tip('Dans le jeu, le désert commence tout gris, comme les autres salles : ramasse ses rubis pour voir tes couleurs !')}`},
-      {t: 'Une créature mythique', h: `<p>Crée une créature originale du désert en <b>16 × 16</b> ou <b>32 × 32</b> : un griffon, un chat-lion ailé, un serpent à plumes... Utilise au moins 2 calques. On s'en servira comme décor animé, ou comme ennemi plus tard !</p><div class="center">${spriteSVG('scarabee', 80)}</div>${tip('Pour inventer une créature, mélange deux animaux : tête d\'un animal + corps d\'un autre + un élément magique (ailes, gemme sur le front, queue en flamme). Note tes idées dans ton <a href="#profil">carnet d\'idées</a> !')}`}
+      {t: 'Des feuilles transparentes', h: `<p>Un calque, c'est une feuille transparente posée sur ton dessin. Si tu rates ce qu'il y a dessus, le dessin du dessous n'a rien.</p>${ol(['Dans Pixelorama, crée un dessin de <b>16 × 16</b> et remplis-le de sable avec le seau.', 'Dans la ' + E('Timeline', 'Ligne de temps') + ', ajoute un calque avec <b>＋</b>.', 'Renomme-le « Détails » (double-clic sur son nom) et dessine un petit scarabée dessus.'])}
+        ${M.schema('px_calques', ['Ajouter un calque.', 'Celui du haut est dessiné devant. Clique dessus pour travailler sur lui.', 'Celui du bas est derrière.'])}
+        ${vois('clique sur l\'œil 👁 des Détails : ton scarabée disparaît, le sable reste. Reclique : il revient.')}`},
+      {t: 'Les couleurs du désert', h: `${ol(['Dans le panneau ' + E('Palettes', 'Palettes') + ', crée une palette et appelle-la « Désert ».', 'Choisis une couleur, puis range-la avec <b>＋</b>.', 'Recommence avec les autres. Leurs codes : <code>#5a2a3a</code>, <code>#8a5cd0</code>, <code>#c25e14</code>, <code>#e0a050</code>, <code>#f0c070</code>, <code>#ffe0a0</code>, <code>#fff4c0</code>.'])}
+        ${M.schema('px_palette', ['Créer une nouvelle palette.', 'Y ranger la couleur choisie.'])}
+        ${info('Secret d\'artiste : l\'ombre du sable n\'est pas grise. Elle est violette ou rouge foncé !')}`},
+      {t: 'Des dunes en trois coups de brosse', h: `<p>L'outil ${E('Shading', 'Ombrage')} (${K('U')}) éclaircit ou assombrit les pixels que tu touches. En mode <b>Color Replace</b>, il passe d'une couleur de ta palette à la suivante.</p>
+        ${M.schema('px_ombrage', ['Le mode à choisir.'])}
+        ${vois('passe l\'outil sur ton sable : le haut des dunes brille, le bas s\'assombrit.')}`},
+      {t: 'Deux tuiles, et c\'est parti', h: `<p>On commence petit, pour voir le désert dans le jeu tout de suite.</p>${ol(['Crée une toile de <b>64 × 32</b>, avec la grille de 16 × 16.', 'Remplis <b>toute</b> la toile de sable : tes huit cases sont déjà prêtes.', 'Dans la deuxième case, dessine une pierre de pyramide.', 'Exporte dans <code>art</code> : <code>tuiles_desert.png</code>.'])}
+        ${tip('Pas besoin d\'un chef-d\'œuvre aujourd\'hui. Quand l\'image changera, le jeu changera aussi.')}`},
+      {t: 'Le désert entre dans Godot', h: `${ol(['Ouvre <code>desert_1.tscn</code> et clique sur <code>Sol</code>.', 'En bas, ouvre l\'onglet ' + E('TileSet', 'Jeu de tuiles') + '.', 'Glisse <code>tuiles_desert.png</code> sous la première planche. À la question, réponds ' + E('Yes', 'Oui') + '.'])}
+        ${M.schema('atlas', ['L\'onglet des planches.', 'Ta planche, sous celle de la plaine.', 'Godot découpe les tuiles tout seul.'])}
+        ${vois('dans l\'onglet TileMap, tes tuiles de sable sont là. Peins un grand bout de désert !')}`},
+      {t: 'La pierre doit bloquer', h: `<p>Rends la pierre solide, comme à la séance 1-8 : onglet TileSet, mode ${E('Paint', 'Peindre')}, ${E('Physics Layer 0', 'Couche physique 0')}, puis un clic sur la tuile de pierre. Construis ensuite les murs de ta salle avec elle.</p>
+        ${vois(K('F6') + ' : le sable se traverse, la pierre te bloque. Tout est encore gris ? Ramasse les rubis pour voir tes couleurs.')}`},
+      {t: 'Remplis les six autres cases', h: `<p>À ton rythme, dessine le reste dans la même image, puis exporte avec ${K('Ctrl', 'E')}.</p>${tbl(['Case', 'Idée'], [['3 et 4', 'sable ridé, pierre fissurée'], ['5 et 6', 'palmier, cactus'], ['7 et 8', 'dalles dorées, statue']])}
+        ${vois('dès que tu exportes, Godot remplace les tuiles dans toutes tes salles.')}`},
+      {t: 'Une créature mythique', h: `<p>Invente un habitant du désert : un griffon, un chat-lion ailé, un serpent à plumes... En <b>16 × 16</b> ou <b>32 × 32</b>, avec au moins deux calques.</p><div class="center">${spriteSVG('scarabee', 80)}</div>${tip('La recette : la tête d\'un animal, le corps d\'un autre, et un détail magique. Note tes idées dans ton <a href="#profil">carnet</a>, elles serviront plus tard !')}`}
     ],
     defi: {t: 'Le mirage', h: '<p>Dessine une animation de <b>4 images</b> pour une tuile d\'eau d\'oasis qui scintille. Dans Godot, une tuile peut être animée : dans l\'onglet TileSet, mode ' + E('Select', 'Sélection') + ', sélectionne la tuile et règle ' + E('Animation', 'Animation') + ' → ' + E('Columns', 'Colonnes') + ' et ' + E('Frames Count', 'Nombre d\'images') + '.</p>', indice: 'Les 4 images doivent être côte à côte dans ton tileset, sur la même ligne. Godot a déjà créé une tuile sur chaque case : supprime d\'abord les 3 tuiles qui suivent la première (onglet TileSet, mode ' + E('Setup', 'Configuration') + ', clic droit sur la tuile → ' + E('Delete', 'Supprimer') + '). Puis, sur la première tuile : Columns = 4 et Frames Count = 4.', solution: 'Ajouter dans le PNG du tileset une ligne de 4 tuiles d\'eau consécutives (64 × 16). Dans l\'éditeur TileSet, mode Select, cliquer sur la 1re tuile ; dans l\'inspecteur de tuile : Animation → Columns = 4, Separation (0,0), Speed = 4 FPS, Frames Count = 4. Les 3 tuiles suivantes doivent être vides de tuiles « créées » (Godot les réserve alors à l\'animation).'},
     coffre: {t: 'Les pyramides de pixels', h: 'Pour donner l\'impression d\'un énorme monument, les artistes de jeux rétro répètent la même tuile de pierre des dizaines de fois, en ajoutant juste quelques tuiles « fissurées » au hasard. Ton œil ne remarque pas la répétition !'},
@@ -76,41 +112,37 @@ func _on_body_exited(body: Node2D) -> void:
     fee: "Problème : quand on change de salle, Godot efface tout et oublie tes rubis ! Il nous faut un grimoire magique qui ne s'efface jamais : un script <b>Autoload</b>. Il existe en permanence, quelle que soit la salle.",
     objectifs: ['Comprendre ce qu\'est un Autoload', 'Créer le script Global avec rubis et vies', 'Créer tes propres signaux'],
     etapes: [
-      {t: 'Créer le script Global', h: `${ol(['Dans le dock ' + E('FileSystem', 'Système de fichiers') + ', clic droit sur le dossier <code>scripts</code> → ' + E('Create New', 'Créer nouveau') + ' → ' + E('Script...', 'Script...') + '.', E('Inherits', 'Hérite de') + ' : <code>Node</code>. Nom : <code>global.gd</code>. Clique sur ' + E('Create', 'Créer') + '.'])}
+      {t: 'Le mystère des rubis perdus', h: `<p>D'abord, une expérience. Ramasse trois rubis dans une salle, sors, puis entre dans une autre salle et regarde le compteur.</p>
+        ${M.schema('idee_oubli', ['Tu avais trois rubis...', '... et te voilà ruiné.'])}
+        <p>Ce n'est pas un bug. Les rubis sont écrits <b>dans le héros</b>, et chaque salle a son propre héros, tout neuf. Il faut un endroit qui ne s'efface jamais.</p>`},
+      {t: 'Un grimoire de trois lignes', h: `${ol(['Clic droit sur le dossier <code>scripts</code> → ' + E('Create New', 'Créer nouveau') + ' → ' + E('Script...', 'Script...') + '.', E('Inherits', 'Hérite de') + ' : <code>Node</code>. Nom : <code>global.gd</code>.', 'Écris juste ceci :'])}
         ${code(`
 extends Node
 
-# Les signaux préviennent tout le jeu quand une valeur change
-signal rubis_change(total: int)
-signal vies_change(total: int)
-
-var vies_max: int = 3
-
-var rubis: int = 0:
-    set(valeur):
-        rubis = valeur
-        rubis_change.emit(rubis)
-
-var vies: int = 3:
-    set(valeur):
-        vies = clampi(valeur, 0, vies_max)
-        vies_change.emit(vies)
-
-# Le nom du point d'arrivée dans la prochaine salle (séance suivante)
-var porte_arrivee: String = ""
+var rubis: int = 0
 `, 'GDScript', 'scripts/global.gd')}
-        ${info('Le bloc <code>set(valeur):</code> s\'appelle un ' + G('setter', 'setter') + '. Il s\'exécute <b>à chaque fois</b> qu\'on change la variable. Ici, il envoie un signal pour dire « hé, le nombre de rubis a changé ! ».')}
-        ${math('<code>clampi(valeur, 0, vies_max)</code> « coince » la valeur entre 0 et 3 : si on essaie de mettre −1, on obtient 0 ; si on essaie 5, on obtient 3.')}`},
-      {t: 'L\'enregistrer comme Autoload', h: `${ol(['Menu ' + E('Project', 'Projet') + ' → ' + E('Project Settings...', 'Paramètres du projet...') + ' → onglet ' + E('Globals', 'Globaux') + ' → sous-onglet ' + E('Autoload', 'Chargement automatique') + '.', 'Clique sur ' + E('Select Script/Scene', 'Choisir un script ou une scène') + ' et choisis <code>scripts/global.gd</code>.', 'Une ligne <code>Global</code> apparaît sous <code>Aventure</code>. Godot a trouvé le nom tout seul, à partir du nom du fichier !'])}
-        ${M.dialog({title: 'Project Settings (project.godot)', rows: [['#tabs', ['General', 'Input Map', 'Localization', 'Globals', 'Addons'], 3], ['#tabs', ['Autoload', 'Shader Globals', 'Groups'], 0], ['#html', '<span style="background:#3c4352;padding:2px 8px;border-radius:3px">Select Script/Scene</span>'], ['#list', ['Aventure · res://scripts/aventure.gd · ☑ Enable', 'Global · res://scripts/global.gd · ☑ Enable'], 1]], buttons: ['Close']})}
-        ${info('Maintenant, depuis <b>n\'importe quel</b> script, tu peux écrire <code>Global.rubis</code> ou <code>Global.vies</code>. Pratique !')}`},
-      {t: 'Le héros utilise le grimoire', h: `<p>Dans <code>heros.gd</code>, <b>supprime</b> les lignes <code>var rubis</code>, <code>var vies</code> et <code>@export var label_rubis</code>. Remplace <code>ramasser_rubis</code> et <code>prendre_degats</code> par ces trois fonctions :</p>
+        <p>Puis demande à Godot de le garder ouvert en permanence. Menu ${E('Project', 'Projet')} → ${E('Project Settings...', 'Paramètres du projet...')} :</p>
+        ${M.schema('autoload', ['L\'onglet ' + E('Globals', 'Globaux') + '.', 'Choisis <code>scripts/global.gd</code>.', 'La ligne <code>Global</code> apparaît sous <code>Aventure</code>.'])}
+        ${info('Un script gardé ouvert comme ça s\'appelle un <b>Autoload</b>. N\'importe quel autre script peut écrire <code>Global.rubis</code>.')}`},
+      {t: 'Range les rubis dedans', h: `<p>Dans <code>heros.gd</code>, supprime la ligne <code>var rubis: int = 0</code>. Puis remplace <code>ramasser_rubis</code> :</p>
         ${code(`
 func ramasser_rubis(nombre: int = 1) -> void:
     Global.rubis += nombre
-
+    if label_rubis:
+        label_rubis.text = "Rubis : " + str(Global.rubis)
+`, 'GDScript', 'heros.gd')}
+        ${vois('prends trois rubis, change de salle et prends-en un autre. Le compteur passe à <b>4</b> ! Le grimoire s\'est souvenu.')}
+        ${info('<code>nombre: int = 1</code> veut dire : « si on ne précise rien, c\'est 1 ».')}`},
+      {t: 'Les vies aussi', h: `<p>Ajoute deux lignes au grimoire :</p>
+        ${code(`
+var vies_max: int = 3
+var vies: int = 3
+`, 'GDScript', 'global.gd')}
+        <p>Dans <code>heros.gd</code>, supprime <code>var vies: int = 3</code>. Remplace <code>prendre_degats</code>, et ajoute <code>mourir</code> :</p>
+        ${code(`
 func prendre_degats(quantite: int) -> void:
     Global.vies -= quantite
+    print("Aïe ! Vies restantes : ", Global.vies)
     modulate = Color.RED
     create_tween().tween_property(self, "modulate", Color.WHITE, 0.4)
     if Global.vies <= 0:
@@ -120,24 +152,45 @@ func mourir() -> void:
     Global.vies = Global.vies_max   # on repart avec toutes ses vies
     Global.rubis = 0                # ... mais sans ses rubis !
     get_tree().call_deferred("reload_current_scene")
-`, 'GDScript', 'heros.gd (nouvelle version)')}
-        ${info('<code>nombre: int = 1</code> veut dire : « si on ne précise rien, nombre vaut 1 ». Ça s\'appelle une valeur par défaut. Comme ça, les anciens rubis qui appellent <code>ramasser_rubis()</code> sans rien marchent encore.')}`},
-      {t: 'Un HUD qui écoute les signaux', h: `<p>On va faire du compteur une scène à part, qu'on pourra mettre dans toutes les salles.</p>${ol(['Dans <code>salle_1</code>, clic droit sur le node <code>HUD</code> → ' + E('Save Branch as Scene', 'Enregistrer la branche comme scène') + ' → <code>scenes/hud.tscn</code>.', 'Ouvre <code>hud.tscn</code>, attache un script <code>scripts/hud.gd</code> au node <code>HUD</code> :'])}
+`, 'GDScript', 'heros.gd')}
+        ${vois('touche un slime, change de salle, touche-en un autre. Dans ' + E('Output', 'Sortie') + ' : 2, puis 1. Fini les vies gratuites !')}`},
+      {t: 'Le grimoire sonne', h: `<p>Il reste un défaut : quand tu entres dans une salle, le compteur affiche 0 jusqu'au prochain rubis. On veut que le grimoire <b>prévienne</b> l'affichage à chaque changement. Remplace la ligne <code>var rubis</code> :</p>
+        ${code(`
+signal rubis_change(total: int)
+
+var rubis: int = 0:
+    set(valeur):
+        rubis = valeur
+        rubis_change.emit(rubis)
+        print("Ding ! ", rubis)
+`, 'GDScript', 'global.gd')}
+        ${vois('un <code>Ding !</code> dans ' + E('Output', 'Sortie') + ' à chaque rubis. Tu peux ensuite effacer la ligne <code>print</code>.')}
+        ${info('Le bloc <code>set(valeur):</code> est un ' + G('setter', 'setter') + ' : il s\'exécute à chaque fois que la variable change. Et <code>emit</code> fait sonner le signal.')}`},
+      {t: 'L\'affichage écoute', h: `<p>Le héros n'a plus besoin de s'occuper du compteur. Dans <code>heros.gd</code>, supprime la ligne <code>@export var label_rubis</code>, et raccourcis la fonction :</p>
+        ${code(`
+func ramasser_rubis(nombre: int = 1) -> void:
+    Global.rubis += nombre
+`, 'GDScript', 'heros.gd')}
+        <p>Puis, dans <code>salle_1</code>, fais du compteur une scène à part :</p>
+        ${M.schema('branche', ['Clic droit sur <code>HUD</code>.', 'Enregistre-le : <code>scenes/hud.tscn</code>.'])}
+        <p>Ouvre <code>hud.tscn</code> et attache un script au node <code>HUD</code> :</p>
         ${code(`
 extends CanvasLayer
 
 @onready var label_rubis: Label = $LabelRubis
 
 func _ready() -> void:
-    # On s'abonne aux signaux du grimoire
-    Global.rubis_change.connect(_on_rubis_change)
-    _on_rubis_change(Global.rubis)   # affichage de départ
+    Global.rubis_change.connect(_on_rubis_change)   # on écoute la sonnette
+    _on_rubis_change(Global.rubis)                  # l'affichage de départ
 
 func _on_rubis_change(total: int) -> void:
     label_rubis.text = "Rubis : " + str(total)
 `, 'GDScript', 'scripts/hud.gd')}
-        <p>Dans <b>chaque autre salle</b> (<code>salle_2</code>, <code>salle_3</code>, <code>desert_1</code> et les tiennes), l'ancien compteur ne sert plus : supprime le node <code>HUD</code>, puis glisse <code>hud.tscn</code> à sa place. Tu peux aussi en mettre un sur la carte. Teste : le compteur marche partout !</p>
-        ${fig(`<svg viewBox="0 0 330 110" width="330" style="font-family:Pixelify,sans-serif"><rect width="330" height="110" fill="#fffdf4"/><rect x="10" y="35" width="90" height="40" rx="6" fill="#ffd84a" stroke="#1d1530" stroke-width="2"/><text x="55" y="60" text-anchor="middle" font-size="13">Rubis</text><rect x="125" y="35" width="80" height="40" rx="6" fill="#b07aff" stroke="#1d1530" stroke-width="2"/><text x="165" y="53" text-anchor="middle" font-size="12" fill="#fff">Global</text><text x="165" y="68" text-anchor="middle" font-size="10" fill="#fff">rubis += 1</text><rect x="235" y="35" width="85" height="40" rx="6" fill="#62e6ff" stroke="#1d1530" stroke-width="2"/><text x="277" y="60" text-anchor="middle" font-size="13">HUD</text><path d="M100,55 L122,55" stroke="#1d1530" stroke-width="2" marker-end="url(#a1)"/><path d="M205,55 L232,55" stroke="#e0344b" stroke-width="3" stroke-dasharray="4 2" marker-end="url(#a1)"/><text x="218" y="28" text-anchor="middle" font-size="10" fill="#e0344b">📶 rubis_change</text><defs><marker id="a1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#1d1530"/></marker></defs></svg>`, 'Le rubis modifie Global, et Global prévient le HUD avec un signal')}`}
+        ${vois('le compteur est juste <b>dès l\'entrée</b> dans <code>salle_1</code>.')}`},
+      {t: 'Qui prévient qui ?', h: `<p>Voilà ce que tu viens de construire. Le rubis ne connaît pas l'affichage, et l'affichage ne connaît pas le rubis !</p>
+        ${M.schema('idee_sonnette', ['Le héros touche un rubis.', 'Le grimoire compte, puis il sonne.', 'L\'affichage entend la sonnette et se met à jour.'])}`},
+      {t: 'Le compteur dans toutes les salles', h: `${ol(['Ouvre une autre salle. Supprime son ancien node <code>HUD</code>.', 'Glisse <code>hud.tscn</code> sur le premier node, à la place.', 'Recommence dans chaque salle, et même sur la carte si tu veux.'])}
+        ${vois('promène-toi partout : le compteur te suit et ne se trompe jamais.')}`}
     ],
     defi: {t: 'Le record de rubis', h: '<p>Ajoute dans Global une variable <code>record</code> : le plus grand nombre de rubis jamais atteint. Affiche-le dans le HUD sous la forme « Record : 12 ».</p>', indice: 'Dans le setter de <code>rubis</code>, ajoute un <code>if rubis &gt; record:</code>. Et crée un signal <code>record_change</code> pour le HUD, ou affiche les deux dans <code>_on_rubis_change</code>.', solution: code(`
 # global.gd
@@ -159,25 +212,44 @@ func _on_rubis_change(total: int) -> void:
     fee: "Une pyramide, c'est un labyrinthe de salles ! On va créer une porte magique réutilisable : tu la poses, tu lui dis où elle mène, et hop, le tour est joué.",
     objectifs: ['Mettre le héros dans un groupe', 'Créer une scène Porte réutilisable', 'Faire apparaître le héros au bon endroit dans la nouvelle salle'],
     etapes: [
-      {t: 'Le groupe « joueur »', h: `<p>Un ${G('groupe', 'groupe')} est une étiquette qu'on colle sur des nodes. Ça permet de demander « est-ce que tu es le joueur ? » sans connaître son nom.</p>${ol(['Ouvre <code>heros.tscn</code>, sélectionne <code>Heros</code>.', 'Dans le panneau de droite, onglet ' + E('Groups', 'Groupes') + ', clique sur <b>+</b>, écris <code>joueur</code> et valide.'])}${M.godot({tree: [['CharacterBody2D', 'Heros', 0, 'sel script'], ['AnimatedSprite2D', 'AnimatedSprite2D', 1], ['CollisionShape2D', 'CollisionShape2D', 1], ['Camera2D', 'Camera2D', 1]], sceneTab: 'heros', rightTab: 'Groups', groups: ['joueur'], hl: ['inspector'], notes: ['L\'onglet ' + E('Groups', 'Groupes') + ' : le héros porte maintenant l\'étiquette « joueur ».']})}`},
-      {t: 'La scène Porte', h: `${ol(['Nouvelle scène : <b>Area2D</b> nommé <code>Porte</code>, avec un <b>CollisionShape2D</b> (rectangle de 16 × 16).', 'Ajoute un Sprite2D si tu veux une image (une porte, un escalier, un trou dans le sable...).', 'Attache le script <code>scripts/porte.gd</code>, et connecte son signal <code>body_entered</code>.'])}
+      {t: 'Une étiquette sur le héros', h: `<p>Une porte doit s'ouvrir pour toi, pas pour un slime. On colle donc une étiquette au héros : un ${G('groupe', 'groupe')}.</p>${ol(['Ouvre <code>heros.tscn</code>.', 'Dans l\'onglet ' + E('Groups', 'Groupes') + ', ajoute le groupe <code>joueur</code>.'])}
+        ${M.schema('groupe_joueur', ['Choisis <code>Heros</code>.', 'L\'onglet, à droite. Clique sur › si tu ne le vois pas.', 'Ajouter un groupe.', 'L\'étiquette est collée.'])}`},
+      {t: 'Fabrique la porte', h: `${ol(['Nouvelle scène, avec un <b>Area2D</b> nommé <code>Porte</code>.', 'Ajoute un <b>Sprite2D</b> avec ton image : une porte, un escalier, un trou dans le sable...', 'Ajoute un <b>CollisionShape2D</b> : un rectangle de 16 × 16.', 'Sauvegarde : <code>scenes/porte.tscn</code>.'])}
+        ${M.schema('porte_arbre', ['Une zone qui sent qui entre.', 'La taille de la zone.'])}`},
+      {t: 'La porte magique', h: `<p>Attache un script <code>scripts/porte.gd</code>, puis connecte son signal <code>body_entered</code>, comme pour le trésor.</p>
         ${code(`
 extends Area2D
 
-@export_file("*.tscn") var scene_cible: String   # la salle où mène la porte
-@export var arrivee: String = ""                  # le point d'arrivée là-bas
+@export_file("*.tscn") var scene_cible: String
+
+func _on_body_entered(body: Node2D) -> void:
+    if body.is_in_group("joueur"):
+        get_tree().call_deferred("change_scene_to_file", scene_cible)
+`, 'GDScript', 'scripts/porte.gd')}
+        ${info('<code>@export_file</code> crée une case avec un bouton 📁. Tu choisiras la salle à la souris.')}`},
+      {t: 'Elle mène où ?', h: `${ol(['Copie <code>desert_1.tscn</code> en <code>desert_2.tscn</code>. Renomme son premier node en <code>Desert2</code>, écris <code>desert_2</code> dans la <b>Cle</b> de <code>Quete</code>, et change un peu le décor.', 'Dans <code>desert_1</code>, glisse <code>porte.tscn</code> près d\'un mur.', 'Règle sa case ' + E('Scene Cible', 'Scène cible') + '.'])}
+        ${M.schema('porte_cible', ['Ta porte, dans <code>desert_1</code>.', 'La salle de l\'autre côté.'])}
+        ${vois('marche sur la porte. Hop, le deuxième désert ! Mais tu arrives n\'importe où... On règle ça.')}`},
+      {t: 'Plante un repère', h: `${ol(['Dans <code>desert_2</code>, ajoute un <b>Marker2D</b>. C\'est un repère invisible dans le jeu.', 'Nomme-le <code>DepuisDesert1</code>.', 'Place-le là où le héros doit arriver.'])}
+        ${M.schema('arrivee', ['Le repère, dans l\'arbre.', 'Le héros apparaîtra ici.', 'La porte du retour viendra ici, à deux cases.'])}
+        ${warn('Ne colle jamais le repère à une porte. Le héros arriverait dedans, et repartirait aussitôt. Un aller-retour infini !')}`},
+      {t: 'La porte dit où arriver', h: `<p>Quand on change de salle, tout s'efface, sauf le grimoire. C'est donc lui qui retient le repère. Dans <code>global.gd</code> :</p>
+        ${code(`
+var porte_arrivee: String = ""
+`, 'GDScript', 'global.gd')}
+        <p>Et dans <code>porte.gd</code>, une case de plus et une ligne de plus :</p>
+        ${code(`
+@export var arrivee: String = ""   # le nom du repère, là-bas
 
 func _on_body_entered(body: Node2D) -> void:
     if body.is_in_group("joueur"):
         Global.porte_arrivee = arrivee
         get_tree().call_deferred("change_scene_to_file", scene_cible)
 `, 'GDScript', 'scripts/porte.gd')}
-        ${info('<code>@export_file("*.tscn")</code> crée dans l\'' + E('Inspector', 'Inspecteur') + ' une case avec un bouton 📁 pour choisir un fichier de scène. Plus besoin de taper le chemin à la main !')}`},
-      {t: 'Les points d\'arrivée', h: `<p>Dans chaque salle, on place des repères invisibles là où le héros doit apparaître.</p>${ol(['Crée une deuxième salle <code>desert_2.tscn</code> (duplique <code>desert_1</code>, change le décor, et écris <code>desert_2</code> dans la case <b>Cle</b> de <code>Quete</code>).', 'Dans chaque salle, ajoute un <b>Marker2D</b> à côté de chaque porte. Nomme-les clairement, par exemple <code>DepuisDesert1</code>.', 'Place une Porte dans <code>desert_1</code> : ' + E('Scene Cible', 'Scène cible') + ' = <code>desert_2.tscn</code>, ' + E('Arrivee', 'Arrivée') + ' = <code>DepuisDesert1</code>.', 'Fais pareil dans l\'autre sens.'])}
-        ${warn('Place le Marker2D <b>à au moins une tuile</b> de la porte ! Sinon le héros apparaît <i>dans</i> la porte d\'arrivée... et repart aussitôt. Un aller-retour infini !')}`},
-      {t: 'Placer le héros à l\'arrivée', h: `<p>Tu as déjà des passages, qui partent toujours de la carte. Les portes, elles, relient deux salles directement. Complète <code>salle.gd</code> (le script commun à toutes les salles) :</p>${code(`
-extends Node2D
-
+        <p>Clique sur ta porte dans <code>desert_1</code>, et remplis la nouvelle case :</p>
+        ${M.schema('mot_porte', ['Le nom du repère, écrit exactement pareil.'])}`},
+      {t: 'Le héros atterrit au bon endroit', h: `<p>Dernier morceau : quand une salle s'ouvre, elle lit le grimoire. Dans <code>salle.gd</code>, change <code>_ready</code> et ajoute <code>placer_heros</code>. Garde <code>regler_camera</code> en dessous.</p>
+        ${code(`
 func _ready() -> void:
     placer_heros()
     regler_camera()
@@ -187,9 +259,10 @@ func placer_heros() -> void:
     if nom != "" and has_node(nom):
         $Heros.position = get_node(nom).position
     Global.porte_arrivee = ""
-`, 'GDScript', 'scripts/salle.gd (ajout)')}
-        <p>Vérifie que <code>salle.gd</code> est bien attaché au node racine de <b>chaque</b> salle. Lance le jeu et passe d'une salle à l'autre : tes rubis sont toujours là ! 🎉</p>
-        ${tip('La fonction <code>regler_camera()</code> de la séance 1 est toujours en dessous : garde-la !')}`}
+`, 'GDScript', 'scripts/salle.gd')}
+        ${vois('passe la porte : tu arrives pile sur ton repère, avec tous tes rubis. 🎉')}`},
+      {t: 'Le chemin du retour', h: `<p>À toi de jouer ! C'est la même chose, dans l'autre sens.</p>${tbl(['Dans la salle', 'Il faut'], [['<code>desert_2</code>', 'une porte : ' + E('Scene Cible', 'Scène cible') + ' = <code>desert_1.tscn</code>, ' + E('Arrivee', 'Arrivée') + ' = <code>DepuisDesert2</code>'], ['<code>desert_1</code>', 'un Marker2D nommé <code>DepuisDesert2</code>']])}
+        ${vois('tu peux passer d\'une salle à l\'autre autant que tu veux. Tu sais maintenant construire un labyrinthe.')}`}
     ],
     defi: {t: 'La porte verrouillée par les rubis', h: '<p>Crée une porte qui ne s\'ouvre que si tu as <b>au moins 10 rubis</b>. Sinon, affiche « Il te faut 10 rubis » dans le panneau Output.</p>', indice: 'Ajoute à <code>porte.gd</code> une variable <code>@export var rubis_requis: int = 0</code>, et un <code>if Global.rubis &lt; rubis_requis:</code> avec un <code>return</code> avant de changer de scène.', solution: code(`
 @export var rubis_requis: int = 0
@@ -210,11 +283,25 @@ func _on_body_entered(body: Node2D) -> void:
     fee: "Afficher « Vies : 3 », c'est bien, mais trois petits cœurs rouges, c'est beaucoup plus classe ! Aujourd'hui, tu découvres aussi les <b>boucles</b> : l'art de répéter une action sans écrire 50 fois la même ligne.",
     objectifs: ['Dessiner un cœur et une icône de rubis pour le HUD', 'Organiser l\'interface avec des conteneurs', 'Utiliser une boucle <code>for</code>'],
     etapes: [
-      {t: 'Dessiner les icônes', h: `<p>Dans Pixelorama, dessine un cœur plein en <b>16 × 16</b> (ou 8 × 8 pour un style très rétro), puis un petit rubis. Exporte <code>coeur.png</code> et <code>icone_rubis.png</code>.</p><div class="center">${spriteSVG('coeur', 64)} ${spriteSVG('rubis', 64)}</div>`},
-      {t: 'Les conteneurs magiques', h: `<p>Les nodes verts sont des nodes d'${G('interface', 'control')} (${E('Control', 'Contrôle')}). Certains rangent leurs enfants automatiquement :</p>${tbl(['Node', 'Il range ses enfants...'], [['<b>HBoxContainer</b>', 'en ligne, de gauche à droite'], ['<b>VBoxContainer</b>', 'en colonne, de haut en bas'], ['<b>MarginContainer</b>', 'avec une marge autour'], ['<b>GridContainer</b>', 'en grille (utile pour un inventaire)']])}
-        ${ol(['Ouvre <code>hud.tscn</code>. Ajoute à <code>HUD</code> un <b>HBoxContainer</b> nommé <code>Coeurs</code>, en haut à gauche.', 'Ajoute-lui 3 enfants <b>TextureRect</b>. Pour chacun, glisse <code>coeur.png</code> dans sa propriété ' + E('Texture', 'Texture') + '.', 'Déplace <code>LabelRubis</code> en dessous, et ajoute un TextureRect avec l\'icône de rubis à côté.'])}
-        ${M.godot({tree: [['CanvasLayer', 'HUD', 0, 'script'], ['HBoxContainer', 'Coeurs', 1, 'sel'], ['TextureRect', 'TextureRect', 2], ['TextureRect', 'TextureRect2', 2], ['TextureRect', 'TextureRect3', 2], ['TextureRect', 'IconeRubis', 1], ['Label', 'LabelRubis', 1]], sceneTab: 'hud', view: `<div style="position:absolute;left:66px;top:46px;display:flex;gap:2px">${spriteSVG('coeur', 14)}${spriteSVG('coeur', 14)}${spriteSVG('coeur', 14)}</div><div style="position:absolute;left:66px;top:64px;color:#fff;font-size:10px">${spriteSVG('rubis', 12)} Rubis : 0</div>`, hl: ['scene', 'viewport'], notes: ['L\'arbre du HUD : les cœurs sont rangés dans un HBoxContainer.', 'Le résultat dans la vue 2D, en haut à gauche de l\'écran du jeu.']})}`},
-      {t: 'Une boucle pour les cœurs', h: `${code(`
+      {t: 'Dessine un cœur', h: `<p>Dans Pixelorama, dessine un cœur bien rouge en <b>16 × 16</b>. Exporte-le dans <code>art</code> : <code>coeur.png</code>.</p><div class="center">${spriteSVG('coeur', 96)}</div>${tip('Un ou deux pixels blancs en haut à gauche, et il brille.')}`},
+      {t: 'Un cœur à l\'écran', h: `${ol(['Ouvre <code>hud.tscn</code>. Ajoute à <code>HUD</code> un <b>HBoxContainer</b> nommé <code>Coeurs</code>, en haut à gauche.', 'Ajoute à <code>Coeurs</code> un enfant <b>TextureRect</b>.', 'Glisse <code>coeur.png</code> dans sa case ' + E('Texture', 'Texture') + '.'])}
+        ${M.schema('un_coeur', ['La boîte qui range les cœurs.', 'Le premier cœur.', 'Son image.'])}
+        ${vois('un cœur, en haut à gauche de l\'écran.')}`},
+      {t: 'Et de trois !', h: `<p>Choisis le <code>TextureRect</code> et appuie deux fois sur ${K('Ctrl', 'D')}. Descends <code>LabelRubis</code> un peu plus bas s'il gêne.</p>
+        ${M.schema('jeu_coeurs', ['Les trois cœurs se rangent tout seuls, côte à côte.', 'Le compteur de rubis, en dessous.'])}
+        ${info('Un <b>HBoxContainer</b> range ses enfants en ligne. Un <b>VBoxContainer</b> les range en colonne. Un <b>GridContainer</b>, en grille.')}`},
+      {t: 'Le grimoire sonne aussi pour les vies', h: `<p>Même idée que pour les rubis. Remplace la ligne <code>var vies</code> :</p>
+        ${code(`
+signal vies_change(total: int)
+
+var vies: int = 3:
+    set(valeur):
+        vies = clampi(valeur, 0, vies_max)
+        vies_change.emit(vies)
+`, 'GDScript', 'global.gd')}
+        ${math('<code>clampi(valeur, 0, vies_max)</code> coince un nombre entre deux bornes. −1 devient 0. Et 5 devient 3.')}`},
+      {t: 'Les cœurs disparaissent', h: `<p>Dans <code>hud.gd</code>, l'affichage écoute une deuxième sonnette :</p>
+        ${code(`
 @onready var coeurs: HBoxContainer = $Coeurs
 
 func _ready() -> void:
@@ -224,13 +311,14 @@ func _ready() -> void:
     _on_vies_change(Global.vies)
 
 func _on_vies_change(total: int) -> void:
-    # Pour chaque cœur (numéro 0, 1, 2...), on l'affiche ou on le cache
     for i in coeurs.get_child_count():
         coeurs.get_child(i).visible = i < total
-`, 'GDScript', 'scripts/hud.gd (ajouts)')}
-        ${info('<code>for i in 3:</code> répète le bloc 3 fois, avec <code>i</code> qui vaut 0, puis 1, puis 2. En informatique, on commence presque toujours à compter à <b>0</b> !')}
-        ${fig(`<svg viewBox="0 0 300 80" width="300" style="font-family:Pixelify,sans-serif"><rect width="300" height="80" fill="#fffdf4"/>${[0, 1, 2].map(i => `<g transform="translate(${30 + i * 90},10)">${spriteSVG('coeur', 32).replace('<svg', `<svg x="0" y="0" opacity="${i < 2 ? 1 : .2}"`)}<text x="16" y="52" text-anchor="middle" font-size="12">i = ${i}</text><text x="16" y="66" text-anchor="middle" font-size="11" fill="${i < 2 ? '#2fa84f' : '#e0344b'}">${i} &lt; 2 ? ${i < 2 ? 'oui' : 'non'}</text></g>`).join('')}</svg>`, 'Avec 2 vies : les cœurs n° 0 et 1 sont visibles, le n° 2 est caché')}`},
-      {t: 'Une potion de soin', h: `<p>Crée une scène <code>potion.tscn</code> (comme le rubis : Area2D + sprite + collision), avec ce script :</p>${code(`
+`, 'GDScript', 'scripts/hud.gd')}
+        ${vois('va embrasser un slime. Pouf, un cœur de moins !')}
+        <p>Comment ? <code>for i in 3</code> répète la même action trois fois, avec <code>i</code> qui vaut 0, puis 1, puis 2. Avec 2 vies, voici ce que Godot se demande :</p>
+        ${fig(`<svg viewBox="0 0 300 80" width="300" style="font-family:Pixelify,sans-serif"><rect width="300" height="80" fill="#fffdf4"/>${[0, 1, 2].map(i => `<g transform="translate(${30 + i * 90},10)">${spriteSVG('coeur', 32).replace('<svg', `<svg x="0" y="0" opacity="${i < 2 ? 1 : .2}"`)}<text x="16" y="52" text-anchor="middle" font-size="12">i = ${i}</text><text x="16" y="66" text-anchor="middle" font-size="11" fill="${i < 2 ? '#2fa84f' : '#e0344b'}">${i} &lt; 2 ? ${i < 2 ? 'oui' : 'non'}</text></g>`).join('')}</svg>`, 'Les cœurs 0 et 1 restent, le cœur 2 se cache')}`},
+      {t: 'Une potion pour souffler', h: `<p>Fabrique <code>potion.tscn</code> comme ton trésor : un Area2D nommé <code>Potion</code>, une image et une forme ronde. Son script, avec <code>body_entered</code> connecté :</p>
+        ${code(`
 extends Area2D
 
 func _on_body_entered(body: Node2D) -> void:
@@ -238,7 +326,8 @@ func _on_body_entered(body: Node2D) -> void:
         Global.vies += 1
         queue_free()
 `, 'GDScript', 'scripts/potion.gd')}
-        ${info('Grâce au setter de Global, le HUD se met à jour tout seul ! Et grâce à <code>clampi</code>, impossible de dépasser 3 vies.')}`}
+        ${M.schema('idee_potion', ['Il te manque un cœur.', 'La potion le rend.', 'Déjà à fond ? Elle reste par terre, pour plus tard.'])}
+        ${vois('perds un cœur, puis marche sur la potion : il revient. Et tu n\'as pas touché à l\'affichage !')}`}
     ],
     defi: {t: 'Le cœur bonus', h: '<p>Crée un objet rare qui augmente le <b>maximum</b> de vies de 1 (et remplit toutes les vies). Le HUD doit alors afficher 4 cœurs !</p>', indice: 'Augmente <code>Global.vies_max</code>. Dans le HUD, au lieu d\'avoir 3 TextureRect fixes, tu peux en créer avec <code>TextureRect.new()</code> dans la boucle, ou en avoir préparé 8 cachés. Pense à envoyer un signal quand vies_max change.', solution: code(`
 # global.gd : un setter aussi sur vies_max
@@ -267,16 +356,30 @@ func _on_vies_change(total: int) -> void:
     fee: "Un jeu sans son, c'est comme un gâteau sans sucre ! Le désert a perdu sa musique ? Alors on va en fabriquer. Il existe des outils gratuits pour créer des bruitages rétro en un clic, et même composer tes propres morceaux.",
     objectifs: ['Créer des bruitages avec un générateur 8-bit', 'Jouer un son quand on ramasse un rubis', 'Mettre une musique de fond qui tourne en boucle'],
     etapes: [
-      {t: 'Fabriquer des bruitages', h: `<p>Avec un adulte, ouvre un générateur de sons rétro gratuit dans le navigateur, par exemple <b>jsfxr</b> (<code>sfxr.me</code>). Clique sur les boutons ${E('Pickup/Coin', 'Ramassage/Pièce')}, ${E('Hit/Hurt', 'Coup/Blessure')}, ${E('Jump', 'Saut')}... jusqu'à trouver un son qui te plaît, puis exporte-le en <code>.wav</code>.</p>${ul(['<code>rubis.wav</code> : un « bling » joyeux', '<code>aie.wav</code> : un son de coup', '<code>porte.wav</code> : un « whoosh »'])}${tip('Glisse les fichiers dans le dossier <code>sons</code> de Godot.')}`},
-      {t: 'Composer une musique', h: `<p>Pour la musique, essaie <b>BeepBox</b> (<code>beepbox.co</code>), un séquenceur chiptune gratuit dans le navigateur : tu cliques sur une grille pour placer les notes. Exporte en <code>.wav</code> ou <code>.ogg</code>.</p>${info('Pas d\'inspiration ? Le site <b>OpenGameArt</b> propose des musiques gratuites. Choisis celles marquées <b>CC0</b> : tu peux les utiliser sans rien demander. Sinon, note le nom de l\'auteur pour tes crédits de fin.')}${tip('Une gamme qui sonne « désert » : utilise des notes un peu mystérieuses, comme la gamme mineure harmonique. Dans BeepBox, essaie le réglage ' + E('Scale', 'Gamme') + ' → « Harmonic Minor ».')}`},
-      {t: 'Jouer un son quand on ramasse un rubis', h: `${ol(['Dans <code>heros.tscn</code>, ajoute un enfant <b>AudioStreamPlayer</b> nommé <code>SonRubis</code>. Glisse <code>rubis.wav</code> dans sa propriété ' + E('Stream', 'Flux') + '.', 'Dans <code>heros.gd</code> :'])}${code(`
+      {t: 'Fabrique un « bling »', h: `<p>Avec un adulte, ouvre <b>jsfxr</b> (<code>sfxr.me</code>) dans le navigateur. Ce site gratuit invente des bruitages rétro.</p>${ol(['Clique plusieurs fois sur ' + E('Pickup/Coin', 'Ramassage/Pièce') + ', jusqu\'à trouver un « bling » que tu aimes.', 'Exporte-le en <code>.wav</code>, et nomme-le <code>rubis.wav</code>.', 'Dans Godot, crée un dossier <code>sons</code> et glisse le fichier dedans.'])}
+        ${tip('Profites-en pour faire <code>aie.wav</code> avec ' + E('Hit/Hurt', 'Coup/Blessure') + ', et <code>porte.wav</code>. Ils serviront bientôt.')}`},
+      {t: 'Donne ce son au héros', h: `${ol(['Dans <code>heros.tscn</code>, ajoute à <code>Heros</code> un <b>AudioStreamPlayer</b> nommé <code>SonRubis</code>.', 'Glisse <code>rubis.wav</code> dans sa case ' + E('Stream', 'Flux') + '.'])}
+        ${M.schema('son_rubis', ['Le lecteur, avec son nom exact.', 'Le son à jouer.'])}
+        <p>Puis une seule ligne de code en plus :</p>
+        ${code(`
 func ramasser_rubis(nombre: int = 1) -> void:
     Global.rubis += nombre
     $SonRubis.play()
-`, 'GDScript', 'heros.gd')}${info('Pourquoi mettre le son dans le héros et pas dans le rubis ? Parce que le rubis se supprime (<code>queue_free()</code>) tout de suite... et son son serait coupé avec lui !')}`},
-      {t: 'La musique de fond en boucle', h: `${ol(['Sélectionne ta musique dans le dock ' + E('FileSystem', 'Système de fichiers') + ', puis ouvre l\'onglet ' + E('Import', 'Importer') + ' (à côté de ' + E('Scene', 'Scène') + ').', 'Coche ' + E('Loop', 'Boucle') + ' (pour un .ogg) ou règle ' + E('Loop Mode', 'Mode de boucle') + ' sur <b>Forward</b> (pour un .wav), puis clique sur ' + E('Reimport', 'Réimporter') + '.', 'Dans <code>desert_1</code>, ajoute un <b>AudioStreamPlayer</b> nommé <code>Musique</code>, glisse ta musique dans ' + E('Stream', 'Flux') + ', et coche ' + E('Autoplay', 'Lecture automatique') + '.'])}
-        ${tip('La musique est trop forte ? Règle ' + E('Volume dB', 'Volume en décibels') + ' sur −10. Les décibels (dB) sont bizarres : 0 = volume normal, −6 = environ deux fois moins fort, et on ne va presque jamais au-dessus de 0.')}`},
-      {t: 'Les bus audio : la table de mixage', h: `<p>Ouvre le panneau ${E('Audio', 'Audio')} en bas. C'est une table de mixage comme celle des DJ ! Clique sur ${E('Add Bus', 'Ajouter un bus')} deux fois et nomme les bus <code>Musique</code> et <code>Effets</code>.</p>${ol(['Pour chaque AudioStreamPlayer de musique, règle ' + E('Bus', 'Bus') + ' = <code>Musique</code>.', 'Pour les bruitages, ' + E('Bus', 'Bus') + ' = <code>Effets</code>.'])}${info('Au monde 4, on fera un menu ' + E('Options', 'Options') + ' avec un curseur pour le volume de la musique et un autre pour les effets. C\'est grâce aux bus !')}`}
+`, 'GDScript', 'heros.gd')}
+        ${vois('... ou plutôt entendre : bling ! 🔊')}
+        ${info('Pourquoi dans le héros, et pas dans le rubis ? Le rubis disparaît quand on le ramasse. Son bruit serait coupé net.')}`},
+      {t: 'Compose la musique du désert', h: `<p><b>BeepBox</b> (<code>beepbox.co</code>) est gratuit : tu cliques dans une grille pour poser des notes, et ça joue. Exporte en <code>.ogg</code> ou en <code>.wav</code>, et range le fichier dans <code>sons</code>.</p>${tip('Pour sonner « désert », choisis ' + E('Scale', 'Gamme') + ' → « Harmonic Minor ». Avec trois ou quatre notes, on s\'y croit déjà.')}${info('Pas d\'inspiration ? <b>OpenGameArt</b> propose des musiques gratuites. Celles marquées <b>CC0</b> sont utilisables sans rien demander. Pour les autres, note le nom de l\'auteur.')}`},
+      {t: 'Une musique qui recommence', h: `<p>Dans le dock ${E('FileSystem', 'Système de fichiers')}, clique une fois sur ta musique. Puis va dans l'onglet ${E('Import', 'Importer')}, à côté de ${E('Scene', 'Scène')}.</p>
+        ${M.schema('boucle_son', ['L\'onglet ' + E('Import', 'Importer') + '.', 'Coche ' + E('Loop', 'Boucle') + '. Pour un <code>.wav</code>, choisis plutôt ' + E('Loop Mode', 'Mode de boucle') + ' → Forward.', 'Valide, sinon rien ne change.'])}`},
+      {t: 'Le désert retrouve sa musique', h: `<p>Dans <code>desert_1</code>, ajoute un <b>AudioStreamPlayer</b> nommé <code>Musique</code>.</p>
+        ${M.schema('autoplay', ['Le lecteur, dans la salle.', 'Ta musique.', 'Un peu moins fort que les bruitages.', 'Elle démarre toute seule.'])}
+        ${vois('entre dans le désert, ferme les yeux et écoute. Le silence est fini !')}
+        ${info('Les décibels sont bizarres : 0, c\'est normal. −6, c\'est deux fois moins fort.')}`},
+      {t: 'La table de mixage', h: `<p>Un jour, un joueur voudra couper la musique mais garder les bruitages. Prépare ça maintenant, dans le panneau ${E('Audio', 'Audio')}, en bas.</p>
+        ${M.schema('mixeur', ['Clique deux fois : deux nouveaux bus.', 'Nomme le premier <code>Musique</code>.', 'Et le deuxième <code>Effets</code>.'])}
+        <p>Puis choisis le bon ${E('Bus', 'Bus')} dans l'${E('Inspector', 'Inspecteur')} : <code>Musique</code> pour la musique, <code>Effets</code> pour <code>SonRubis</code>.</p>
+        ${vois('pendant que le jeu tourne, les barres du bus Musique bougent. Un vrai studio !')}
+        ${info('Au monde 4, un menu d\'options réglera ces deux volumes.')}`}
     ],
     defi: {t: 'Des pas dans le sable', h: '<p>Joue un petit son de pas à <b>chaque fois</b> que le héros change d\'image dans son animation de marche (pas en continu !).</p>', indice: 'L\'AnimatedSprite2D a un signal <code>frame_changed</code>. Connecte-le au héros, et joue le son seulement si le héros bouge (<code>velocity != Vector2.ZERO</code>).', solution: code(`
 func _on_animated_sprite_2d_frame_changed() -> void:
@@ -290,48 +393,72 @@ func _on_animated_sprite_2d_frame_changed() -> void:
     fee: "Le slime faisait des allers-retours sans réfléchir. Les scarabées de bronze, eux, ont des yeux ! Quand tu entres dans leur champ de vision, ils te foncent dessus. Brrr...",
     objectifs: ['Créer une zone de vision avec un Area2D', 'Calculer la direction vers le héros', 'Réutiliser la zone de dégâts'],
     etapes: [
-      {t: 'Dessiner et créer le scarabée', h: `<p>Dessine un scarabée vu de dessus (2 images de marche, pattes alternées). Crée la scène <code>scarabee.tscn</code> sur le modèle du slime :</p>${M.godot({tree: [['CharacterBody2D', 'Scarabee', 0, 'script'], ['AnimatedSprite2D', 'AnimatedSprite2D', 1], ['CollisionShape2D', 'CollisionShape2D', 1], ['Area2D', 'ZoneDegats', 1, 'sig'], ['CollisionShape2D', 'CollisionShape2D', 2], ['Area2D', 'ZoneVision', 1, 'sel sig'], ['CollisionShape2D', 'CollisionShape2D', 2]], sceneTab: 'scarabee', view: `<div style="position:absolute;left:44px;top:24px;width:80px;height:80px;border-radius:50%;border:1px dashed #ffd84a;background:#ffd84a22"></div><div style="position:absolute;left:76px;top:56px">${spriteSVG('scarabee', 16)}</div>`, hl: ['scene', 'viewport'], notes: ['Une nouvelle zone : <code>ZoneVision</code>, avec un grand cercle.', 'Le cercle jaune : tout ce qui entre dedans est « vu » par le scarabée.']})}`},
-      {t: 'Le code de la poursuite', h: `${code(`
+      {t: 'Copie, colle, scarabée', h: `<p>Comme pour ton monstre, on part du slime.</p>${ol(['Copie <code>slime.tscn</code> en <code>scarabee.tscn</code>. Renomme son premier node en <code>Scarabee</code>.', 'Crée un script <code>scripts/scarabee.gd</code> (' + E('Inherits', 'Hérite de') + ' : <code>CharacterBody2D</code>), et glisse-le dans la case ' + E('Script', 'Script') + ' du scarabée.', 'Écris le strict minimum :'])}
+        ${code(`
 extends CharacterBody2D
 
+func _on_zone_degats_body_entered(body: Node2D) -> void:
+    if body.has_method("prendre_degats"):
+        body.prendre_degats(1)
+`, 'GDScript', 'scripts/scarabee.gd')}
+        ${vois('pose un scarabée dans le désert. Il ne bouge pas, mais il pique !')}`},
+      {t: 'Une carapace de bronze', h: `<p>Dessine un scarabée vu de dessus : deux images côte à côte, avec les pattes qui changent. Exporte <code>scarabee.png</code>, puis change ses images dans Godot, comme à la séance 1-6.</p><div class="center">${spriteSVG('scarabee', 88)}</div>${tip('Dessine-le avec la tête vers le <b>haut</b>. Tout à l\'heure, Godot le tournera vers le héros.')}`},
+      {t: 'Des yeux', h: `${ol(['Ajoute à <code>Scarabee</code> un <b>Area2D</b> nommé <code>ZoneVision</code>.', 'Donne-lui un <b>CollisionShape2D</b> : un cercle de rayon 60.', 'Connecte le signal <code>body_entered</code> de <code>ZoneVision</code> au scarabée.'])}
+        ${M.schema('vision', ['La nouvelle zone.', 'Tout ce qui entre dans ce cercle est vu.'])}
+        ${code(`
+func _on_zone_vision_body_entered(body: Node2D) -> void:
+    if body.is_in_group("joueur"):
+        print("Je te vois !")
+`, 'GDScript', 'scripts/scarabee.gd')}
+        ${vois('approche-toi : <code>Je te vois !</code> s\'écrit dans ' + E('Output', 'Sortie') + '. Brrr...')}`},
+      {t: 'Il te suit', h: `<p>Au lieu de parler, il retient sa <b>cible</b> et marche vers elle.</p>
+        ${code(`
 @export var vitesse: float = 45.0
 var cible: Node2D = null   # null veut dire « personne »
 
 func _physics_process(_delta: float) -> void:
     if cible:
-        # La flèche qui va du scarabée vers la cible
+        var direction := global_position.direction_to(cible.global_position)
+        velocity = direction * vitesse
+        move_and_slide()
+
+func _on_zone_vision_body_entered(body: Node2D) -> void:
+    if body.is_in_group("joueur"):
+        cible = body
+`, 'GDScript', 'scripts/scarabee.gd')}
+        ${vois('il te fonce dessus, et ne te lâche plus. Cours !')}
+        ${math('<code>direction_to()</code> donne une flèche de longueur 1, du scarabée vers toi. Multipliée par 45, elle fait avancer de 45 pixels par seconde.')}`},
+      {t: 'Tu peux le semer', h: `<p>Connecte aussi le signal <code>body_exited</code> de <code>ZoneVision</code>. Quand tu sors du cercle, il t'oublie. Et on le tourne vers toi :</p>
+        ${code(`
+func _on_zone_vision_body_exited(body: Node2D) -> void:
+    if body == cible:
+        cible = null
+
+func _physics_process(_delta: float) -> void:
+    if cible:
         var direction := global_position.direction_to(cible.global_position)
         velocity = direction * vitesse
         $AnimatedSprite2D.rotation = direction.angle() + PI / 2
     else:
         velocity = Vector2.ZERO
     move_and_slide()
-
-func _on_zone_vision_body_entered(body: Node2D) -> void:
-    if body.is_in_group("joueur"):
-        cible = body
-
-func _on_zone_vision_body_exited(body: Node2D) -> void:
-    if body == cible:
-        cible = null
-
-func _on_zone_degats_body_entered(body: Node2D) -> void:
-    if body.has_method("prendre_degats"):
-        body.prendre_degats(1)
 `, 'GDScript', 'scripts/scarabee.gd')}
-        ${math('<code>direction_to()</code> calcule la flèche de longueur 1 qui pointe d\'un point vers un autre. Si le héros est pile à droite, c\'est (1 ; 0). En diagonale en bas à gauche, environ (−0,71 ; 0,71). Et <code>angle()</code> transforme cette flèche en angle, pour tourner l\'image du scarabée dans la bonne direction !')}
-        ${info('<code>global_position</code> est la position dans le <b>monde</b>, alors que <code>position</code> est la position par rapport au parent. Pour comparer deux objets qui n\'ont pas le même parent, on utilise toujours <code>global_position</code>.')}`},
-      {t: 'Tester et régler', h: `${ol(['Place 2 ou 3 scarabées dans le désert, en ' + E('Motion Mode', 'Mode de mouvement') + ' <b>Floating</b>.', 'Active ' + E('Debug', 'Débogage') + ' → ' + E('Visible Collision Shapes', 'Formes de collision visibles') + ' pour voir les zones de vision.', 'Ajuste la taille de la zone de vision et la vitesse : le scarabée doit être dangereux mais pas imbattable. Le héros va à 80 : un scarabée à 45 est plus lent, on peut le semer !'])}${tip('Règle d\'or du ' + E('game design', 'conception de jeu') + ' : un ennemi doit toujours laisser une chance au joueur. Ici, il est plus lent que toi et ne voit pas très loin.')}`},
-      {t: 'Rendre le scarabée plus vivant', h: `<p>Quand il ne voit personne, le scarabée pourrait se promener au hasard. On va utiliser un node <b>Timer</b> (minuteur) qui « sonne » toutes les 2 secondes.</p>${ol(['Ajoute au <code>Scarabee</code> un enfant <b>Timer</b> nommé <code>TimerErrance</code>. Dans l\'' + E('Inspector', 'Inspecteur') + ' : ' + E('Wait Time', 'Temps d\'attente') + ' = 2, coche ' + E('Autostart', 'Démarrage automatique') + '.', 'Connecte son signal <code>timeout</code> au scarabée.'])}${code(`
+        ${vois('il tourne la tête vers toi en courant, puis s\'arrête quand tu es loin.')}`},
+      {t: 'Règle la bête', h: `${ol(['Pose deux ou trois scarabées.', 'Coche ' + E('Debug', 'Débogage') + ' → ' + E('Visible Collision Shapes', 'Formes de collision visibles') + ' pour voir leur vision dans le jeu.', 'Change la vitesse et la taille du cercle, puis réessaie.'])}
+        ${tip('Règle d\'or : un ennemi laisse toujours une chance. Ton héros va à 80. À 45, le scarabée fait peur, mais tu peux lui échapper.')}`},
+      {t: 'Il se promène', h: `<p>Un scarabée qui attend sans bouger, c'est triste. Ajoute-lui un <b>Timer</b> nommé <code>TimerErrance</code>.</p>
+        ${M.schema('minuterie', ['Une minuterie, comme pour les œufs.', 'Elle sonne toutes les 2 secondes.', 'Elle démarre toute seule.'])}
+        <p>Connecte son signal <code>timeout</code> au scarabée. À chaque sonnerie, il choisit une direction au hasard :</p>
+        ${code(`
 var errance := Vector2.ZERO
 
 func _on_timer_errance_timeout() -> void:
-    # Une direction au hasard, à petite vitesse
     errance = Vector2.from_angle(randf() * TAU) * 15.0
-`, 'GDScript', 'scarabee.gd (ajout)')}
-        <p>Et dans <code>_physics_process</code>, remplace <code>velocity = Vector2.ZERO</code> par <code>velocity = errance</code>.</p>
-        ${info('Un ' + G('Timer', 'timer') + ' compte le temps et émet le signal <code>timeout</code> quand il arrive à zéro. Sans ' + E('One Shot', 'Une seule fois') + ', il recommence tout seul. <code>TAU</code> est un tour complet (environ 6,28) : <code>randf() * TAU</code> donne un angle au hasard.')}`}
-  ],
+`, 'GDScript', 'scripts/scarabee.gd')}
+        <p>Enfin, dans <code>_physics_process</code>, remplace <code>velocity = Vector2.ZERO</code> par <code>velocity = errance</code>.</p>
+        ${vois('il trottine tranquillement... jusqu\'à ce qu\'il te voie.')}
+        ${info('<code>TAU</code>, c\'est un tour complet. <code>randf() * TAU</code> donne donc un angle au hasard.')}`}
+    ],
     defi: {t: 'Le scarabée qui abandonne', h: '<p>Si le scarabée te poursuit pendant plus de <b>4 secondes</b>, il se fatigue et retourne à sa position de départ.</p>', indice: 'Mémorise la position de départ dans <code>_ready()</code>. Compte le temps de poursuite avec une variable que tu augmentes de <code>delta</code> à chaque image (n\'oublie pas d\'enlever le tiret bas de <code>_delta</code>).', solution: code(`
 var depart: Vector2
 var temps_poursuite: float = 0.0
@@ -362,21 +489,34 @@ func _physics_process(delta: float) -> void:
     fee: "Tu as remarqué ? Quand deux ennemis te touchent presque en même temps, ou quand tu ressors puis rentres dans un ennemi, tu perds tes vies à toute vitesse. Et rien ne montre que tu as été touché ! Les jeux pro donnent au héros une seconde d'<b>invincibilité</b>, avec un clignotement et un petit recul. On va faire pareil !",
     objectifs: ['Rendre le héros invincible pendant 1 seconde', 'Le faire clignoter avec un Tween', 'Le faire reculer quand il est touché'],
     etapes: [
-      {t: 'Les Tweens : des animations en code', h: `<p>Un ${G('Tween', 'tween')} fait changer une valeur <b>petit à petit</b> au lieu d'un coup. Par exemple, faire passer la transparence de 1 (visible) à 0,2 (presque invisible) en 0,08 seconde.</p>${fig(`<svg viewBox="0 0 300 70" width="300" style="font-family:Pixelify,sans-serif"><rect width="300" height="70" fill="#fffdf4"/>${[1, .8, .6, .4, .2, .4, .6, .8, 1].map((a, i) => `<g transform="translate(${8 + i * 32},8)" opacity="${a}">${spriteSVG('heros', 28).replace('<svg', '<svg x="0" y="0"')}</g>`).join('')}<text x="150" y="62" text-anchor="middle" font-size="11">modulate:a de 1 → 0,2 → 1, en boucle</text></svg>`, 'Le clignotement, image par image')}`},
-      {t: 'Le code de l\'invincibilité', h: `${code(`
-var invincible: bool = false
-var recul := Vector2.ZERO
-
-func prendre_degats(quantite: int, depuis: Vector2 = Vector2.ZERO) -> void:
-    if invincible:
-        return            # pendant l'invincibilité, on ignore les coups
+      {t: 'Touché ? Il clignote !', h: `<p>Un ${G('Tween', 'tween')} change une valeur <b>petit à petit</b>. On s'en sert pour rendre le héros transparent, puis visible, cinq fois de suite.</p>${fig(`<svg viewBox="0 0 300 70" width="300" style="font-family:Pixelify,sans-serif"><rect width="300" height="70" fill="#fffdf4"/>${[1, .8, .6, .4, .2, .4, .6, .8, 1].map((a, i) => `<g transform="translate(${8 + i * 32},8)" opacity="${a}">${spriteSVG('heros', 28).replace('<svg', '<svg x="0" y="0"')}</g>`).join('')}<text x="150" y="62" text-anchor="middle" font-size="11">de 1 (visible) à 0,2 (presque invisible)</text></svg>`, 'Un clignotement, image par image')}
+        ${code(`
+func prendre_degats(quantite: int) -> void:
     Global.vies -= quantite
     if Global.vies <= 0:
         mourir()
         return
-    # Le recul : une poussée à l'opposé de l'ennemi
-    if depuis != Vector2.ZERO:
-        recul = depuis.direction_to(global_position) * 220
+    devenir_invincible()
+
+func devenir_invincible() -> void:
+    var t := create_tween().set_loops(5)
+    t.tween_property(anim, "modulate:a", 0.2, 0.08)
+    t.tween_property(anim, "modulate:a", 1.0, 0.08)
+`, 'GDScript', 'heros.gd')}
+        ${vois('le héros clignote quand on le touche. Pour l\'instant c\'est joli, mais il n\'est pas encore invincible.')}`},
+      {t: 'Presque une seconde de répit', h: `<p>Ajoute au héros un <b>Timer</b> nommé <code>TimerInvincible</code>.</p>
+        ${M.schema('minuteur', ['Le nom exact, avec deux majuscules.', '0,8 seconde.', 'Une seule sonnerie à la fois.'])}
+        <p>Une variable retient s'il est protégé, oui ou non :</p>
+        ${code(`
+var invincible: bool = false
+
+func prendre_degats(quantite: int) -> void:
+    if invincible:
+        return            # protégé : on ignore le coup
+    Global.vies -= quantite
+    if Global.vies <= 0:
+        mourir()
+        return
     devenir_invincible()
 
 func devenir_invincible() -> void:
@@ -387,22 +527,50 @@ func devenir_invincible() -> void:
     $TimerInvincible.start()
     await $TimerInvincible.timeout
     invincible = false
-`, 'GDScript', 'heros.gd (nouvelle version de prendre_degats)')}
-        <p>Ajoute au héros un enfant <b>Timer</b> nommé <code>TimerInvincible</code> : ${E('Wait Time', 'Temps d\'attente')} = 0,8 et coche ${E('One Shot', 'Une seule fois')}.</p>
-        ${info('<code>await</code> veut dire « attends que ce soit fini ». La fonction se met en pause jusqu\'à ce que le minuteur sonne, pendant que le reste du jeu continue normalement.')}`},
-      {t: 'Appliquer le recul', h: `<p>Modifie <code>_physics_process</code> du héros (attention, on utilise maintenant <code>delta</code> sans tiret bas) :</p>${code(`
+`, 'GDScript', 'heros.gd')}
+        ${vois('rentre dans un slime, ressors, rentre encore : un seul cœur perdu.')}
+        ${info('<code>await</code> veut dire « attends la sonnerie ». Le reste du jeu continue pendant ce temps.')}`},
+      {t: 'Boum, tu recules', h: `<p>On veut que le héros soit poussé <b>loin</b> de l'ennemi. Il a besoin de savoir d'où vient le coup.</p>
+        ${M.schema('jeu_recul', ['L\'ennemi dit où il est.', 'Le héros est poussé de l\'autre côté...', '... et s\'arrête un peu plus loin.'])}
+        ${code(`
+var recul := Vector2.ZERO
+
+func prendre_degats(quantite: int, depuis: Vector2 = Vector2.ZERO) -> void:
+    if invincible:
+        return
+    Global.vies -= quantite
+    if Global.vies <= 0:
+        mourir()
+        return
+    if depuis != Vector2.ZERO:
+        recul = depuis.direction_to(global_position) * 220
+    devenir_invincible()
+`, 'GDScript', 'heros.gd')}
+        <p>Puis ce recul s'ajoute à la marche, et diminue très vite :</p>
+        ${code(`
 func _physics_process(delta: float) -> void:
     var direction := Input.get_vector("gauche", "droite", "haut", "bas")
     velocity = direction * vitesse + recul
-    # Le recul diminue petit à petit jusqu'à zéro
     recul = recul.move_toward(Vector2.ZERO, 900 * delta)
     move_and_slide()
     mettre_a_jour_animation(direction)
 `, 'GDScript', 'heros.gd')}
-        <p>Enfin, dans les scripts du slime, du scarabée et de ton monstre, envoie ta position : <code>body.prendre_degats(1, global_position)</code>.</p>
-        ${math('<code>move_toward(Vector2.ZERO, 900 * delta)</code> rapproche le recul de zéro de 900 pixels par seconde. Comme <code>delta</code> ≈ 1/60 de seconde, ça fait 15 pixels/seconde de moins à chaque image. Le recul de 220 dure donc environ un quart de seconde.')}`},
-      {t: 'Tester et peaufiner', h: `${ol(['Lance le jeu et laisse un scarabée te toucher : tu dois reculer, clignoter, et ne perdre qu\'une seule vie.', 'Ajoute au héros un ' + E('AudioStreamPlayer', 'Lecteur audio') + ' nommé <code>SonAie</code> avec <code>aie.wav</code> (bus Effets), et écris <code>$SonAie.play()</code> dans <code>prendre_degats</code>, juste après <code>Global.vies -= quantite</code>.', 'Essaie de changer la force du recul (220) et la durée (0,8) jusqu\'à ce que ce soit agréable.'])}${fee('Le Sphinx t\'attend, {PSEUDO} ! Tu as maintenant un vrai jeu d\'aventure avec plusieurs salles, une caméra, des cœurs, des sons et des ennemis malins. Révise bien les séances du désert avant le combat d\'énigmes !')}`},
-      {t: 'Point de contrôle : le script du héros', h: `<p>Le script du héros a beaucoup changé dans ce monde : les rubis et les vies sont partis dans <code>Global</code>, et il y a maintenant l\'invincibilité et le recul. Vérifie que le tien ressemble à celui-ci.</p>${controle('heros.gd à la fin du monde 2', CK_HEROS_2, 'scripts/heros.gd')}${info('Ce script utilise trois nodes enfants du héros : <code>SonRubis</code>, <code>SonAie</code> (deux AudioStreamPlayer) et <code>TimerInvincible</code>. Vérifie leurs noms dans le dock ' + E('Scene', 'Scène') + ' : une majuscule de travers et Godot ne les trouve pas !')}`}
+        ${warn('Regarde bien : <code>_delta</code> est devenu <code>delta</code>. Le tiret bas voulait dire « je ne m\'en sers pas ». Maintenant, on s\'en sert !')}`},
+      {t: 'Les ennemis envoient leur position', h: `<p>Ouvre les scripts du slime, du scarabée et de tes monstres. Dans chacun, change cette fonction :</p>
+        ${code(`
+func _on_zone_degats_body_entered(body: Node2D) -> void:
+    if body.has_method("prendre_degats"):
+        body.prendre_degats(1, global_position)
+`, 'GDScript', 'slime.gd')}
+        ${vois('un slime te touche, et tu es projeté en arrière. Ça fait vrai, non ?')}
+        ${math('Le recul part à 220 et perd 900 par seconde. Il dure donc 220 ÷ 900, soit environ un quart de seconde.')}`},
+      {t: 'Aïe !', h: `<p>Ajoute au héros un <b>AudioStreamPlayer</b> nommé <code>SonAie</code>, avec <code>aie.wav</code> et le bus <code>Effets</code>. Puis, dans <code>prendre_degats</code>, écris cette ligne juste après <code>Global.vies -= quantite</code> :</p>
+        ${code(`
+    $SonAie.play()
+`, 'GDScript', 'heros.gd')}
+        <p>Change la force du recul (220) et la durée (0,8) jusqu'à ce que ce soit agréable.</p>
+        ${fee('Le Sphinx t\'attend, {PSEUDO} ! Regarde ton jeu : plusieurs salles, une caméra, des cœurs, des sons, des ennemis malins. Relis un peu les séances du désert avant le combat d\'énigmes.')}`},
+      {t: 'Point de contrôle : le script du héros', h: `<p>Ce script a beaucoup changé dans ce monde. Quelque chose cloche ? Compare avec celui-ci.</p>${controle('heros.gd à la fin du monde 2', CK_HEROS_2, 'scripts/heros.gd')}${info('Le héros a maintenant trois nouveaux enfants : <code>SonRubis</code>, <code>SonAie</code> et <code>TimerInvincible</code>. Une majuscule de travers, et Godot ne les trouve pas !')}`}
     ],
     defi: {t: 'L\'écran qui rougit', h: '<p>Quand le héros est touché, fais devenir tout l\'écran légèrement <b>rouge</b> pendant un instant. Utilise un ColorRect dans le HUD.</p>', indice: 'Ajoute au HUD un ColorRect qui couvre tout l\'écran (' + E('Anchors Preset', 'Préréglage d\'ancres') + ' → ' + E('Full Rect', 'Rectangle complet') + '), rouge et transparent (alpha 0). Règle son ' + E('Mouse Filter', 'Filtre souris') + ' sur Ignore. Dans Global, crée un signal <code>touche</code> que le héros émet ; le HUD fait un tween de l\'alpha 0 → 0,4 → 0.', solution: code(`
 # global.gd

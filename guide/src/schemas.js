@@ -83,6 +83,6 @@ const SCHEMAS = {
   histoire: () => onglets([['📜 histoire.gd', 0, 'on']]) + editeur([[5, 'const TEXTES = {'], [6, '    "debut": ['], [7, '        "Lumi : Enfin ! Regarde l\'île...",', 1], [8, '        "Lumi : Un inconnu a éparpillé...",'], [10, '    ],'], [11, '    "plaine_debut": [']])
 };
 M.schema = (nom, notes = []) => {
-  const pxo = ['pixelorama', 'seau', 'couronne', 'export_monstre', 'nouveau', 'clone', 'images', 'planche', 'grille16'].includes(nom);
-  return `<div class="mock"><div class="cap"><span>✏️ ${nom === 'jeu' ? 'Ton jeu' : pxo ? 'Pixelorama 1.2' : 'Godot 4.8'} — schéma</span></div><div class="sch${pxo ? ' pxo' : ''}" data-schema="${nom}">${SCHEMAS[nom]()}</div>${legend({notes})}</div>`;
+  const pxo = ['pixelorama', 'seau', 'couronne', 'export_monstre', 'nouveau', 'clone', 'images', 'planche', 'grille16'].includes(nom) || nom.startsWith('px_');
+  return `<div class="mock"><div class="cap"><span>✏️ ${nom.startsWith('idee_') ? 'L\'idée' : nom.startsWith('jeu') ? 'Ton jeu' : pxo ? 'Pixelorama 1.2' : 'Godot 4.8'} — schéma</span></div><div class="sch${pxo ? ' pxo' : ''}" data-schema="${nom}">${SCHEMAS[nom]()}</div>${legend({notes})}</div>`;
 };

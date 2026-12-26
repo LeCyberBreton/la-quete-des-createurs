@@ -393,6 +393,13 @@ test('a save from the former first world keeps its points but not its ticks', ()
   assert.deepEqual({ ...loadGuide({ ...old, plan: 2 }).S.done }, old.done);
 });
 
+test('a save made before worlds 2 to 7 were redrawn only loses their open ticks', () => {
+  const old = { plan: 2, xp: 90, steps: { '1-1:0': 5, '2-1:0': 5, '3-1:0': 5 }, done: { '2-1': 7 } };
+  const { S } = loadGuide(old);
+  assert.deepEqual([S.xp, { ...S.steps }, { ...S.done }], [90, { '1-1:0': 5, '2-1:0': 5 }, { '2-1': 7 }]);
+  assert.deepEqual({ ...loadGuide({ ...old, plan: 3 }).S.steps }, old.steps);
+});
+
 test('names shared between files in biome.jsonc are still declared', () => {
   const list = read('biome.jsonc').match(/"globals": \[([\s\S]*?)\]/)[1];
   const names = [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);

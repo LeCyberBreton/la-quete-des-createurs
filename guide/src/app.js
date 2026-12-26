@@ -1,7 +1,7 @@
 /* ===== Moteur du guide : progression, navigation, sons, recherche ===== */
 const KEY = 'quete-createurs-v1';
 // Version du parcours. À changer quand les séances d'un monde changent de contenu.
-const PLAN = 2;
+const PLAN = 3;
 const DEF_STATE = () => ({plan: PLAN, pseudo: '', fee: 'Lumi', jeu: '', xp: 0, steps: {}, done: {}, hints: {}, chests: {}, quiz: {}, badges: {}, idees: [], notes: '', dessin: '',
   settings: {sound: true, vol: 0.5, theme: 'nuit', pause: true, unlockAll: false, pauseMin: 60}, parentHash: hash('1234'), stats: {tr: 0, gl: 0, days: {}, start: Date.now()}});
 function hash(s) { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return 'h' + h.toString(36); }
@@ -17,9 +17,13 @@ function cleanState(raw) {
   // correspondent plus à rien. On les retire, sauf si ce monde est déjà terminé.
   const refait = num(src.plan, 1) < 2 && !marks(src.quiz)['1'];
   const suivi = o => Object.fromEntries(Object.entries(marks(o)).filter(([k]) => !(refait && k.startsWith('1-'))));
+  // Les séances des mondes 2 à 7 ont été redécoupées en étapes plus courtes : on ne
+  // garde les coches que des séances terminées. Les points et les séances restent.
+  const fini = marks(src.done);
+  const etapes = o => Object.fromEntries(Object.entries(suivi(o)).filter(([k]) => num(src.plan, 1) > 2 || !/^[2-7]-/.test(k) || fini[k.split(':')[0]]));
   return {
     plan: PLAN, pseudo: text(src.pseudo, def.pseudo), fee: text(src.fee, def.fee), jeu: text(src.jeu, def.jeu), xp: Math.max(0, num(src.xp, def.xp)),
-    steps: suivi(src.steps), done: suivi(src.done), hints: suivi(src.hints), chests: suivi(src.chests), quiz: marks(src.quiz), badges: marks(src.badges),
+    steps: etapes(src.steps), done: suivi(src.done), hints: suivi(src.hints), chests: suivi(src.chests), quiz: marks(src.quiz), badges: marks(src.badges),
     idees: (Array.isArray(src.idees) ? src.idees : []).filter(x => x && typeof x.t === 'string').map(x => ({c: text(x.c, '✨ Autre'), t: x.t, d: num(x.d, 0)})),
     notes: text(src.notes, def.notes), dessin: dessinValide(src.dessin) ? src.dessin : def.dessin,
     settings: {sound: flag(set.sound, def.settings.sound), vol: Math.min(1, Math.max(0, num(set.vol, def.settings.vol))), theme: ['jour', 'nuit'].includes(set.theme) ? set.theme : def.settings.theme,
@@ -431,7 +435,6 @@ document.addEventListener('click', e => {
   }
   if (!t.closest('#pop')) $('#pop').style.display = 'none';
   const cp = t.closest('[data-copy]'); if (cp) { copyText(cp.parentElement.querySelector('code').innerText); cp.textContent = '✔ Copié'; setTimeout(() => cp.textContent = '📋 Copier', 1500); return; }
-  const zm = t.closest('[data-zoom]'); if (zm) { const m = zm.closest('.mock').cloneNode(true); m.querySelector('[data-zoom]').remove(); m.querySelectorAll('.scroll > *').forEach(x => x.style.zoom = ''); modal(`<div>${m.outerHTML}</div><p class="center"><button class="btn" data-close>Fermer</button></p>`, true); return; }
   const fold = t.closest('[data-fold]'); if (fold) { const b = fold.nextElementSibling; b.classList.toggle('hidden'); sfx('click'); return; }
   const ch = t.closest('[data-chest]'); if (ch) {
     const id = ch.dataset.chest; const s = allSessions().find(x => x.id === id); S.chests[id] = Date.now(); sfx('chest');

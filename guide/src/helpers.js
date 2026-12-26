@@ -8,6 +8,7 @@ const K = (...keys) => keys.map(k => `<span class="key">${k}</span>`).join('+');
 const info = h => `<div class="info"><b>ℹ️ Bon à savoir.</b> ${h}</div>`;
 const warn = h => `<div class="warn"><b>⚠️ Attention !</b> ${h}</div>`;
 const tip = h => `<div class="tip"><b>💡 Astuce.</b> ${h}</div>`;
+const vois = h => `<div class="vois"><b>👀 Tu dois voir :</b> ${h}</div>`;
 const math = h => `<div class="math"><b>📐 Coin des maths.</b> ${h}</div>`;
 const fee = h => `<div class="dlg"><div class="who">${spriteSVG('fee',52)}<small>{FEE}</small></div><div class="box">${h}</div></div>`;
 const ol = items => `<ol class="do">${items.map(i => `<li>${i}</li>`).join('')}</ol>`;

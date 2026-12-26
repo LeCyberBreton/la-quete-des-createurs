@@ -304,8 +304,6 @@ func attaquer() -> void:
     etat = Etat.ATTAQUE
     epee.position = Vector2(0, -8) + regard * 12
     epee.set_deferred("monitoring", true)
-    $Epee/Trainee.rotation = regard.angle()
-    $Epee/Trainee.show()
     if regard.x != 0:
         anim.play("attaque_cote")
         anim.flip_h = regard.x < 0
@@ -313,6 +311,8 @@ func attaquer() -> void:
         anim.play("attaque_bas")
     else:
         anim.play("attaque_haut")
+    $Epee/Trainee.rotation = regard.angle()
+    $Epee/Trainee.show()
     await anim.animation_finished
     $Epee/Trainee.hide()
     epee.set_deferred("monitoring", false)
