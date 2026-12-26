@@ -227,7 +227,7 @@ func _unhandled_input(event: InputEvent) -> void:
             Global.en_dialogue = false
             fini.emit()
 `, 'GDScript', 'scripts/dialogue.gd')}${info('<code>visible_ratio</code> est la part du texte visible : 0 = rien, 0,5 = la moitié, 1 = tout. En l\'animant avec un tween, le texte s\'écrit tout seul !')}`},
-      {t: 'Une boîte disponible partout', h: `${ol(['Ajoute l\'action <code>interagir</code> dans ' + E('Input Map', 'Contrôles') + ' : touche <b>E</b> et <b>Entrée</b>.', 'Dans <code>global.gd</code>, ajoute : <code>var en_dialogue: bool = false</code>.', 'Dans ' + E('Project Settings', 'Paramètres du projet') + ' → ' + E('Globals', 'Globaux') + ' → ' + E('Autoload', 'Chargement automatique') + ', ajoute <code>scenes/dialogue.tscn</code> avec le nom <code>Dialogue</code>. Oui, un Autoload peut être une <b>scène entière</b> !', 'Dans <code>heros.gd</code>, au tout début de <code>_physics_process</code> :'])}${code(`
+      {t: 'Une boîte disponible partout', h: `${ol(['Ajoute l\'action <code>interagir</code> dans ' + E('Input Map', 'Contrôles') + ' : touche <b>E</b> et <b>Entrée</b>.', 'Dans <code>global.gd</code>, ajoute : <code>var en_dialogue: bool = false</code>.', 'Dans ' + E('Project Settings', 'Paramètres du projet') + ' → ' + E('Globals', 'Globaux') + ' → ' + E('Autoload', 'Chargement automatique') + ', clique sur ' + E('Select Script/Scene', 'Choisir un script ou une scène') + ' et choisis <code>scenes/dialogue.tscn</code>. La ligne doit s\'appeler <code>Dialogue</code>. Oui, un Autoload peut être une <b>scène entière</b> !', 'Dans <code>heros.gd</code>, au tout début de <code>_physics_process</code> :'])}${code(`
     if Global.en_dialogue and etat == Etat.LIBRE:
         velocity = Vector2.ZERO
         anim.stop()
