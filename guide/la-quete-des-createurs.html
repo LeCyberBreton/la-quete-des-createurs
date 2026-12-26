@@ -325,6 +325,86 @@ code{font-family:ui-monospace,Consolas,monospace;background:var(--soft);padding:
 .po .tl .cels{display:flex;gap:3px}.po .tl .cels b{width:24px;height:20px;border-radius:3px;background:#4a4466;display:grid;place-items:center;font-weight:400}
 .po .tl .cels b.sel{outline:2px solid #ffd84a}
 .po .tl .tags{display:flex;gap:3px;margin-left:155px;padding:0 5px}.po .tl .tags span{height:6px;border-radius:3px}
+/* Schémas des séances */
+.sch{padding:16px 18px;background:#2a2f38;color:#d4d8e0;font:13px/1.4 "Segoe UI",system-ui,sans-serif;display:grid;gap:7px;user-select:none}
+.sch.pxo{background:#262335;color:#e4e0f0}
+.sch>*,.sch .s-cols>*{min-width:0}
+.sch .rep{position:relative;outline:2px solid #ff3d71;outline-offset:1px;border-radius:3px}
+.sch .rep>.num{position:absolute;top:-10px;left:-14px;z-index:3;width:18px;height:18px;font-size:11px}
+.s-cols{display:flex;flex-wrap:wrap;gap:12px 24px}
+.s-cols>*{flex:1 1 220px;display:grid;gap:5px;align-content:start}
+.s-reg{display:grid;grid-template-columns:42% 58%;align-items:center;min-height:26px;padding:2px 4px 2px 10px}
+.s-reg b{font-weight:400;color:#b4bac6}
+.s-reg>span:not(.num){background:#1c1f26;border-radius:3px;padding:2px 8px;overflow-wrap:anywhere}
+.s-reg>span:empty{background:none}
+.s-reg svg{vertical-align:middle}
+.s-sec{background:#3a4150;color:#cfd8ff;padding:3px 8px;font-weight:600;border-radius:3px}
+.s-menu{background:#15171c;border:1px solid #454c5a;border-radius:4px;padding:6px 14px;display:grid;gap:2px;align-self:start}
+.s-menu hr{border:0;border-top:1px solid #454c5a;width:100%;margin:3px 0}
+.s-item{padding:2px 10px}
+.s-barre{display:flex;flex-wrap:wrap;gap:6px}
+.s-btn{background:#3c4352;border-radius:3px;padding:3px 10px;min-height:26px;display:inline-flex;align-items:center;justify-content:center}
+.s-btn.champ{background:#1c1f26;border:1px solid #59606f;flex:1 1 150px;justify-content:start;overflow-wrap:anywhere;min-width:0}
+.s-btn.on,.s-btn.sel{background:#3b5d8f}
+.s-btn.allume{background:#2f7fe0;color:#fff}
+.s-ong{display:flex;flex-wrap:wrap;gap:2px 6px;border-bottom:1px solid #454c5a}
+.s-tab{padding:3px 10px;color:#a8afbd}
+.s-tab.on{color:#fff;background:#3a4150;box-shadow:0 2px 0 #4ea0ff inset}
+.s-tab.bleu{color:#7dbbff}
+.s-node{display:flex;justify-content:space-between;gap:8px;padding:2px 8px;border-radius:3px;min-height:24px}
+.s-node.sel{background:#4b5261;color:#fff}
+.s-node .ico{display:inline-block;width:10px;height:10px;border-radius:2px;background:#8da5f3}
+.s-node .ico.nd{background:#e0e0e0}
+.s-ico{white-space:nowrap}
+.s-coin{display:inline-block;padding:0 3px;margin-left:8px}
+.s-ok{color:#7ee07e}
+.s-code{background:#1f2229;font:12.5px/1.7 Consolas,monospace;padding:12px 8px 8px 20px;overflow-x:auto}
+.s-ligne{white-space:pre;width:max-content;padding:0 6px}
+.s-ligne i{color:#7b8396;font-style:normal;display:inline-block;width:26px}
+.s-rouge{display:inline-block;width:11px;height:11px;background:#f00;border:1px solid #fff;margin-right:4px}
+.s-fen{background:#323844;border:1px solid #0b0c0f;border-radius:5px;width:100%;max-width:520px;justify-self:center}
+.pxo .s-fen{background:#302c42}
+.s-titre{background:#1c1f26;padding:5px 10px;display:flex;justify-content:space-between;border-radius:5px 5px 0 0}
+.s-corps{padding:12px 16px;display:grid;gap:6px}
+.s-pied{display:flex;justify-content:center;gap:28px;padding:8px 10px 14px}
+.s-damier{background:repeating-conic-gradient(#8d8d99 0 25%,#7d7d89 0 50%) 0 0/16px 16px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;padding:12px;border-radius:3px}
+.s-images{display:flex;gap:6px;justify-content:center;line-height:0}
+.s-images svg{max-width:100%;height:auto}
+.s-images>div{min-width:0;position:relative;padding:3px}
+.s-images small{position:absolute;top:2px;left:4px;line-height:1.2;color:#fff;font-weight:700}
+.s-images.choisies>div{border:2px solid #4ea0ff;background:#15171c}
+.s-choix{align-self:start;justify-self:center}
+.s-vide{background:#15171c;min-height:56px;padding:6px 10px}
+.s-plan{position:relative;line-height:0}
+.s-plan svg{width:100%;height:auto;display:block}
+.sch .s-cadre{position:absolute;outline-offset:0}
+.s-cadre .num{line-height:1}
+.s-planche{max-width:200px;padding:6px 0 0 8px}
+.s-jeu{position:relative;max-width:460px;width:100%;justify-self:center}
+.s-jeu p{position:absolute;left:2%;right:2%;bottom:3%;margin:0;background:#110b2b;border:2px solid #ffd84a;color:#fff;padding:6px 10px;font-family:Pixelify,sans-serif;font-size:15px;font-variant-ligatures:none}
+.s-pile{display:grid;gap:4px}
+.s-forme{width:64px;height:64px;background:#2f7f8f;border:2px solid #fff;margin:4px 0 0 20px}
+.s-zone{border-radius:50%;background:#0a9ec855;border:2px solid #4fd0f0;padding:8px;line-height:0}
+.s-chapeau{display:grid;line-height:0}
+.s-chapeau svg:first-child{margin-bottom:-22px;z-index:1}
+.s-pxo{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,190px);gap:16px}
+.s-pxo.deux{grid-template-columns:auto minmax(0,1fr)}
+.s-outils{display:flex;flex-direction:column;gap:2px;align-self:start}
+.s-outils i{font-style:normal;width:26px;height:21px;display:grid;place-items:center;background:#3a3550;border-radius:3px}
+.s-outils i.g{background:#2f7fe0}.s-outils i.d{background:#e07020}
+.s-paire{display:grid;gap:2px}
+.s-toile{display:grid}
+.s-six{display:grid;grid-template-columns:auto auto;gap:4px 14px;position:relative;line-height:0}
+.s-six svg{max-width:100%;height:auto}
+.s-tete{position:relative}
+.s-tete svg+svg{position:absolute;inset:0}
+.s-droite{display:grid;gap:16px;align-content:start}
+.s-nuancier{padding:4px 6px}
+.s-nuancier div{height:80px;background:linear-gradient(to top,#000,transparent),linear-gradient(90deg,#fff,#f22)}
+.s-options{display:flex;gap:8px}
+.s-options>div{flex:1;background:#3a3550;padding:7px;border-radius:3px}
+.s-options .g{border-top:3px solid #3d9bff}.s-options .d{border-top:3px solid #ff9040}
+@media(max-width:560px){.s-pxo:not(.deux){grid-template-columns:auto minmax(0,1fr)}.s-droite{grid-column:1/3}}
 /* boîte de dialogue logicielle */
 .wdlg{min-width:300px;max-width:520px;margin:10px auto;background:#2a2f38;color:#d4d8e0;font-family:"Segoe UI",system-ui,sans-serif;font-size:12px;border:1px solid #000;border-radius:5px;overflow:hidden}
 .wdlg.pxo{background:#302c42;color:#e4e0f0}
@@ -2533,6 +2613,95 @@ func fusionner(a: Sort, b: Sort) -> Sort:
         sorts_connus.append(id_nouveau)
     return SORTS[id_nouveau]`;
 
+/* ===== Schémas des séances : la partie utile de l'écran, redessinée, avec ses repères ===== */
+// Chaque schéma numérote ce qu'il faut regarder ; la séance écrit une phrase par numéro.
+const repere = n => n ? `<span class="num">${n}</span>` : '';
+const boite = (cls, html, n, style) => `<div class="${cls}${n ? ' rep' : ''}"${style ? ` style="${style}"` : ''}>${repere(n)}${html}</div>`;
+// Les briques : une ligne de réglage, un champ, un menu, une barre de boutons, des onglets, un arbre.
+const reglage = (nom, valeur, n) => boite('s-reg', `<b>${nom}</b><span>${valeur}</span>`, n);
+const titreInsp = t => `<div class="s-sec">${t}</div>`;
+const menu = liste => `<div class="s-menu">${liste.map(l => l === '-' ? '<hr>' : boite('s-item', l[0], l[1])).join('')}</div>`;
+const barre = liste => `<div class="s-barre">${liste.map(([t, n, etat = '']) => boite(`s-btn ${etat}`, t, n)).join('')}</div>`;
+const onglets = liste => `<div class="s-ong">${liste.map(([t, n, etat = '']) => boite(`s-tab ${etat}`, t, n)).join('')}</div>`;
+const arbre = liste => `<div class="s-arbre">${liste.map(([type, nom, d = 0, icones = '', n, etat = '']) => boite(`s-node ${etat}`, `<span style="padding-left:${d * 14}px">${nodeIco(type)} ${nom}</span><span class="s-ico">${icones}</span>`, n)).join('')}</div>`;
+const fichiers = liste => `<div class="s-arbre">${liste.map(([nom, d = 0, n, etat = '']) => boite(`s-node ${etat}`, `<span style="padding-left:${d * 14}px">${nom}</span>`, n)).join('')}</div>`;
+const editeur = lignes => `<div class="s-code">${lignes.map(([no, texte, n]) => boite('s-ligne', `<i>${no}</i>${texte}`, n)).join('')}</div>`;
+const colonnes = (...c) => `<div class="s-cols">${c.map(x => `<div>${x}</div>`).join('')}</div>`;
+const fenetre = (titre, corps, pied = []) => `<div class="s-fen"><div class="s-titre"><span>${titre}</span><span>✕</span></div><div class="s-corps">${corps}</div>${pied.length ? `<div class="s-pied">${pied.map(([t, n]) => boite('s-btn', t, n)).join('')}</div>` : ''}</div>`;
+const damier = html => `<div class="s-damier">${html}</div>`;
+// Une tuile de la plaine, prise dans la planche du jeu de départ.
+const ORDRE_TUILES = '.fcempbd';
+function tuileSVG(lettre, x, y) {
+  const i = ORDRE_TUILES.indexOf(lettre), tx = i % 4 * 16, ty = Math.floor(i / 4) * 16;
+  return TUILES.map(([a, b, w, h, c]) => {
+    const g = Math.max(a, tx), t = Math.max(b, ty), l = Math.min(a + w, tx + 16) - g, m = Math.min(b + h, ty + 16) - t;
+    return l > 0 && m > 0 ? `<rect x="${x + g - tx}" y="${y + t - ty}" width="${l}" height="${m}" fill="${c}"/>` : '';
+  }).join('');
+}
+const passageSVG = (x, y, etat) => PASSAGES.slice(etat * 9, etat * 9 + 9).map(([a, b, w, h, c]) => `<rect x="${x + a - etat * 16}" y="${y + b}" width="${w}" height="${h}" fill="${c}"/>`).join('');
+// Un morceau de salle : des lettres pour le sol, puis des personnages en [sprite, colonne, ligne].
+// Les repères sont en [colonne, ligne, largeur, hauteur], dans la même grille.
+function plan(sol, persos = [], reperes = [], {gris, premier = 1} = {}) {
+  const w = sol[0].length, h = sol.length;
+  const dessins = sol.flatMap((r, y) => [...r].map((c, x) => tuileSVG(c, x * 16, y * 16)));
+  for (const [nom, x, y] of persos) dessins.push(nom.startsWith('passage') ? passageSVG(x * 16, y * 16, +nom.at(-1)) : spriteSVG(nom, 16).replace('<svg', `<svg x="${x * 16}" y="${y * 16}"`));
+  const cadres = reperes.map(([x, y, l, t], i) => `<div class="s-cadre rep" style="left:${x / w * 100}%;top:${y / h * 100}%;width:${l / w * 100}%;height:${t / h * 100}%">${repere(premier + i)}</div>`).join('');
+  return `<div class="s-plan"><svg viewBox="0 0 ${w * 16} ${h * 16}" shape-rendering="crispEdges" aria-hidden="true"${gris ? ' style="filter:grayscale(1)"' : ''}>${dessins.join('')}</svg>${cadres}</div>`;
+}
+const ILE = ['eeeeeeeeeeeeee', 'ee...eee...eee', 'e..c......c..e', 'e..cccccccc..e', 'ee....cc..f..e', 'e.f..cccc.b.ee', 'ee.cccccccc.ee', 'eeee.......eee'];
+const PLAINE = ['mmmmmmmmmmmmmm', 'm.f..m....b..m', 'm..c.m..f..ddm', 'm..ccccccccddm', 'm.b....f...ddm', 'm..eee....b..m', 'm..eee.f.....m', 'mmmmmmmmmmmmmm'];
+const MARAIS = ['mmmmmmmmmmmmmm', 'm..eeeee...b.m', 'm..ee..e..ee.m', 'm.......f.ee.m', 'mee.eee...e..m', 'm....f..ee...m', 'm.b..ee....f.m', 'mmmmmmmmmmmmmm'];
+const planches = (nom, n, taille, encadre) => `<div class="s-images${encadre ? ' choisies' : ''}">${Array.from({length: n}, (_, i) => `<div>${encadre ? `<small>${i}</small>` : ''}${spriteSVG(Array.isArray(nom) ? nom[i] : nom, taille)}</div>`).join('')}</div>`;
+const TETE_SCENE = onglets([['Scene', 0, 'on'], ['Import']]);
+const TETE_INSP = onglets([['Inspector', 0, 'on'], ['Signals'], ['‹ ›']]);
+const barreAnim = (grille, auto) => `${colonnes(`<b>Animations:</b>${barre([['✚'], ['✂'], ['🗑'], ['▶ᴬ', auto, auto ? 'allume' : ''], ['🔁', 0, 'allume'], ['5 FPS']])}`, `<b>Animation Frames:</b>${barre([['◀'], ['■'], ['▶'], ['📁'], ['▦', grille], ['🗑']])}`)}`;
+const SCHEMAS = {
+  import: () => fenetre('Import', `<div>Project Path:</div>${barre([['C:\\...\\Downloads\\MonJeu.zip', 0, 'champ'], ['<b class="s-ok">✔</b>'], ['Browse']])}
+    <div>Project Installation Path:</div>${barre([['C:\\...\\Documents\\MesJeux\\mon-jeu', 1, 'champ'], ['<b class="s-ok">✔</b>'], ['Browse']])}<div class="s-ok">☑ Edit Now</div>`, [['Cancel'], ['Import', 2]]),
+  jeu: () => `<div class="s-jeu">${plan(ILE, [['passage1', 3, 1], ['passage1', 10, 1], ['passage1', 3, 5], ['passage0', 10, 5], ['heros', 6, 4]], [], {gris: true})}<p>{FEE} : Enfin ! Regarde l'île... Toute grise !</p></div>`,
+  clap: () => `${onglets([['Scene'], ['Project'], ['Debug'], ['Editor'], ['Help'], ['2D', 1, 'on bleu'], ['3D'], ['Script']])}${TETE_SCENE}${arbre([['Node2D', 'Carte'], ['TileMapLayer', 'Sol', 1], ['Area2D', 'Passage', 1, '📶 🎬 📜'], ['Area2D', 'Passage2', 1, '📶 🎬 📜'], ['CharacterBody2D', 'Heros', 1, '<span class="rep s-coin"><span class="num">2</span>🎬</span> 📜'], ['Node', 'Monde', 1, '📜']])}`,
+  triche: () => `${barre([['▶', 2], ['⏸'], ['■'], ['🎬']])}${TETE_INSP}${titreInsp('heros.gd')}${reglage('Vitesse', '300', 1)}${reglage('Label Rubis', 'Assign...')}${titreInsp('CharacterBody2D')}${reglage('Motion Mode', 'Floating')}`,
+  slimes: () => colonnes(TETE_SCENE + arbre([['Node2D', 'Salle1'], ['TileMapLayer', 'Sol', 1], ['Area2D', 'Rubis', 1, '🎬'], ['CharacterBody2D', 'Slime', 1, '🎬'], ['CharacterBody2D', 'Slime2', 1, '🎬', 1, 'sel'], ['CharacterBody2D', 'Heros', 1, '🎬']]), plan(PLAINE, [['passage1', 3, 1], ['heros', 3, 3], ['slime', 9, 4], ['slime', 6, 3], ['rubis', 11, 3], ['rubis', 2, 6], ['rubis', 9, 6]], [[6, 3, 1, 1]], {premier: 2})),
+  tuiles: () => colonnes(TETE_SCENE + arbre([['Node2D', 'Salle1'], ['TileMapLayer', 'Sol', 1, '', 1, 'sel'], ['Area2D', 'Passage', 1, '🎬'], ['CharacterBody2D', 'Heros', 1, '🎬']]), `${plan(PLAINE, [['passage1', 3, 1], ['heros', 3, 3], ['slime', 9, 4]], [[5, 1, 1, 2]], {premier: 3})}${onglets([['TileMap', 0, 'on'], ['TileSet']])}<div class="s-planche">${plan(['.fce', 'mpbd'], [], [[0, 1, 1, 1]], {premier: 2})}</div>`),
+  code: () => onglets([['📜 heros.gd', 0, 'on']]) + editeur([[40, 'func prendre_degats(quantite: int) -> void:'], [41, '    vies -= quantite'], [42, '    print("Aïe ! Vies restantes : ", vies)', 1], [43, '    # Un éclair rouge...'], [44, '    modulate = <b class="s-rouge"></b>Color.RED', 2]]),
+  menu_dossier: () => colonnes(onglets([['FileSystem', 0, 'on'], ['History']]) + fichiers([['📁 res://'], ['📁 art', 1], ['🖼️ heros_marche.png', 2, 1, 'sel'], ['🖼️ passage.png', 2], ['🖼️ rubis.png', 2], ['🖼️ slime.png', 2]]), menu([['Open'], '-', ['Copy Path'], ['Rename...'], ['Duplicate...'], ['Delete'], '-', ['Show in File Manager', 2]])),
+  pixelorama: () => `<div class="s-pxo">${boite('s-outils', PO_TOOLS.slice(7).map(([i, n]) => `<i class="${{Bucket: 'g', Eraser: 'd'}[n] || ''}">${i}</i>`).join(''), 1)}${boite('s-toile', damier(`<div class="s-six">${['heros', 'heros', 'heros_dos', 'heros_dos', 'heros_profil', 'heros_profil'].map(n => spriteSVG(n, 64)).join('')}</div>`), 2)}
+    <div class="s-droite">${boite('s-nuancier', '<b>Color Picker</b><div></div>', 3)}${boite('s-options', '<div class="g"><b>Bucket</b><br>Fill area:<br>Similar area ⌄</div><div class="d"><b>Eraser</b><br>Size: 1 px</div>', 4)}</div></div>`,
+  seau: () => `<div class="s-options"><div class="g"><b>Bucket</b><br>Fill area:${menu([['◉ Similar area'], ['○ Similar colors', 1], ['○ Whole selection']])}Fill with:<br>Selected color ⌄</div><div class="d"><b>Eraser</b><br>Size: 1 px<br>Opacity: 255</div></div>`,
+  couronne: () => `<div class="s-pxo deux"><div class="s-outils"><i>💧</i>${boite('s-paire', '<i class="g">✏️</i><i class="d">🧽</i>', 1)}<i>🪣</i><i>🌓</i></div><div class="s-toile">${damier(`<div class="s-six">${boite('s-tete', `${spriteSVG('heros', 96)}<svg viewBox="0 0 16 16" width="96" height="96" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffd84a" d="M5 0h1v1h1V0h2v1h1V0h1v3H5z"/></svg>`)}${spriteSVG('heros', 96)}<div class="s-cadre rep" style="left:14%;top:-2%;width:22%;height:24%">${repere(2)}</div></div>`)}</div></div>`,
+  sprite2d: () => fenetre('Create New Node', `<div>Search:</div>${boite('s-btn champ', 'Sprite2D', 1)}<div>Matches:</div>${arbre([['Node', 'Node'], ['Node2D', 'Node2D', 1], ['AnimatedSprite2D', 'AnimatedSprite2D', 2], ['Sprite2D', 'Sprite2D', 2, '', 2, 'sel']])}`, [['Cancel'], ['Create', 3]]),
+  chapeau: () => colonnes(damier(`<div class="s-chapeau">${spriteSVG('slime', 80)}${spriteSVG('heros', 80)}</div>`), `${TETE_INSP}${titreInsp('Sprite2D')}${reglage('Texture', spriteSVG('slime', 24).repeat(2), 1)}${titreInsp('⌄ Animation')}${reglage('Hframes', '2', 2)}${reglage('Vframes', '1')}${titreInsp('⌄ Transform')}${reglage('Position', 'x 0 px<br>y -20 px', 3)}`),
+  nettete: () => fenetre('Project Settings', `${onglets([['General', 0, 'on'], ['Input Map'], ['Localization'], ['Globals']])}${boite('s-btn champ', 'texture filter', 1)}${colonnes(fichiers([['⌄ Rendering'], ['Textures', 1, 0, 'sel']]), `<b>Canvas Textures</b>${reglage('Default Texture Filter', 'Nearest ⌄', 2)}`)}`, [['Close']]),
+  touches: () => fenetre('Project Settings', `${onglets([['General'], ['Input Map', 1, 'on'], ['Localization'], ['Globals']])}${barre([['Add New Action', 0, 'champ'], ['+ Add']])}${fichiers([['⌄ haut'], ['⌨ W (Physical)', 1, 2], ['⌨ Up (Physical)', 1], ['⌄ bas'], ['⌨ S (Physical)', 1], ['⌨ Down (Physical)', 1], ['› gauche'], ['› droite']])}`, [['Close']]),
+  copie: () => fenetre('Duplicate', `<div>Base path: res://scenes</div><div>Name:</div>${boite('s-btn champ', 'monstre.tscn', 1)}<div class="s-ok">• File name is valid.</div>`, [['Cancel'], ['OK']]),
+  cerveau: () => `${TETE_INSP}<div>⋮</div>${titreInsp('Node')}${reglage('› Process', '')}${reglage('› Editor Description', '')}${reglage('Script', '📜 monstre.gd ⌄', 1)}${barre([['+ Add Metadata']])}`,
+  export_monstre: () => fenetre('Export...', `${onglets([['Image', 0, 'on'], ['Spritesheet']])}${damier(planches('masque', 2, 72))}${reglage('Frames:', 'All frames ⌄')}${reglage('Resize:', '100 %')}${reglage('Path:', '...\\mon-jeu\\art\\monstre.png', 1)}`, [['Cancel'], ['Export', 2]]),
+  planche_vide: () => `${TETE_INSP}${titreInsp('AnimatedSprite2D')}<div class="s-reg"><b>Sprite Frames</b><span>SpriteFrames ${`<span class="rep s-coin"><span class="num">1</span>⌄</span>`}</span></div>${menu([['<small>New</small>'], ['▦ SpriteFrames', 2], '-', ['Quick Load...'], ['Load...'], ['Edit'], ['Clear']])}`,
+  grille: () => `${barreAnim(1, 0)}<div class="s-vide">default</div>${onglets([['Output'], ['Debugger'], ['Audio'], ['SpriteFrames', 0, 'on']])}`,
+  decoupe: () => fenetre('Select Frames', `${colonnes(boite('s-choix', planches('masque', 2, 80, true), 2), boite('', `${reglage('Horizontal', '2')}${reglage('Vertical', '1')}`, 1) + reglage('Size', '16 px') + reglage('', '16 px'))}`, [['Cancel'], ['Add 2 Frame(s)', 3]]),
+  auto: () => `${barreAnim(0, 1)}${damier(planches('masque', 2, 56, true))}${onglets([['Output'], ['Debugger'], ['Audio'], ['SpriteFrames', 0, 'on']])}`,
+  lache: () => plan(MARAIS, [['passage1', 1, 1], ['heros', 1, 3], ['slime', 10, 3], ['slime', 6, 6], ['masque', 7, 5], ['rubis', 6, 2], ['rubis', 12, 1], ['rubis', 12, 6], ['rubis', 1, 5]], [[7, 5, 1, 1]]),
+  nouveau: () => fenetre('New...', `${reglage('Templates:', 'Default ⌄')}${boite('', `${reglage('Width:', '16 px')}${reglage('Height:', '16 px')}`, 1)}${reglage('Project name:', 'untitled')}`, [['Cancel'], ['OK', 2]]),
+  clone: () => colonnes(`<b>Timeline</b>${barre([['👁 Layer 1'], [spriteSVG('rubis_eclat1', 28), 0, 'sel']])}`, menu([['Properties'], ['Clone Frame', 1], ['Move Left'], ['Move Right'], '-', ['New Tag']])),
+  images: () => `<b>Timeline</b>${barre([['＋'], ['－'], ['⏮'], ['◀'], ['▶', 3], ['⏭'], ['☰'], ['🧅', 2], ['6 FPS']])}<div class="s-cols"><div class="s-btn">👁 Layer 1</div>${boite('s-images', [1, 2, 3, 4].map(i => `<div><small>${i}</small>${spriteSVG(`rubis_eclat${i}`, 32)}</div>`).join(''), 1)}</div>`,
+  planche: () => fenetre('Export...', `${onglets([['Image'], ['Spritesheet', 1, 'on']])}${damier(planches(['rubis_eclat1', 'rubis_eclat2', 'rubis_eclat3', 'rubis_eclat4'], 4, 56))}${reglage('Orientation:', 'Rows ⌄', 2)}${reglage('Columns:', '4', 3)}${reglage('Frames:', 'All frames ⌄')}${reglage('Resize:', '100 %')}${reglage('Path:', '...\\mon-jeu\\art\\tresor.png', 4)}`, [['Cancel'], ['Export']]),
+  area2d: () => colonnes(`${TETE_SCENE}<b>Create Root Node:</b><div class="s-pile">${boite('s-btn', '🔵 2D Scene')}${boite('s-btn', '🔴 3D Scene')}${boite('s-btn', '🟢 User Interface')}${boite('s-btn', '＋ Other Node', 1)}</div>`, fenetre('Create New Node', `<div>Search:</div>${boite('s-btn champ', 'Area2D', 2)}${arbre([['Node2D', 'Node2D'], ['Node2D', 'CollisionObject2D', 1], ['Area2D', 'Area2D', 2, '', 3, 'sel']])}`)),
+  rond: () => colonnes(damier(`<div class="s-zone">${spriteSVG('rubis_dore', 72)}</div>`), `${titreInsp('CollisionShape2D')}<div class="s-reg"><b>Shape</b><span>Rectangle ${`<span class="rep s-coin"><span class="num">1</span>⌄</span>`}</span></div>${menu([['<small>New</small>'], ['▭ RectangleShape2D'], ['◯ CircleShape2D', 2], ['⬭ CapsuleShape2D']])}`),
+  etiquette: () => colonnes(`${onglets([['Signals'], ['Groups', 0, 'on'], ['›', 1]])}${barre([['＋', 2], ['Filter Groups', 0, 'champ']])}${fichiers([['🎬 Scene Groups'], ['🌐 Global Groups']])}`, fenetre('Create New Group', `${reglage('Name:', 'tresors', 3)}<div class="s-ok">• Group name is valid.</div>`, [['Cancel'], ['Create']])),
+  attacher: () => fenetre('Attach Node Script', `${reglage('Language:', 'GDScript ⌄')}${reglage('Inherits:', 'Area2D')}${reglage('Template:', '☑ Node: Default ⌄')}${reglage('Path:', 'res://scripts/tresor.gd', 1)}<div class="s-ok">• Script path/name is valid.</div>`, [['Cancel'], ['Create', 2]]),
+  sonnette: () => colonnes(`${onglets([['Signals', 1, 'on'], ['Groups'], ['‹ ›']])}${fichiers([['⌄ Area2D'], ['📶 area_entered', 1], ['📶 area_exited', 1], ['📶 body_entered', 1, 2, 'sel'], ['📶 body_exited', 1]])}`, fenetre('Connect a Signal', `<div>Connect to Script:</div>${arbre([['Area2D', 'Tresor', 0, '📜', 0, 'sel'], ['AnimatedSprite2D', 'AnimatedSprite2D', 1], ['CollisionShape2D', 'CollisionShape2D', 1]])}<div>Receiver Method:</div>${boite('s-btn champ', '_on_body_entered')}`, [['Cancel'], ['Connect', 3]])),
+  grille16: () => fenetre('Preferences', colonnes(fichiers([['Startup'], ['Language'], ['Interface'], ['Canvas', 0, 1, 'sel'], ['Timeline'], ['Tools']]), `${titreInsp('Grid')}${reglage('Grid type:', 'Rectangular ⌄')}${boite('', `${reglage('Grid size:', 'Width: 16 px')}${reglage('', 'Height: 16 px')}`, 2)}${reglage('Grid offset:', 'X: 0 px')}`), [['Close']]),
+  solide: () => `${onglets([['TileMap'], ['TileSet', 0, 'on']])}${colonnes(`${barre([['🔧 Setup'], ['Select'], ['🖌 Paint', 1, 'on']])}<b>Paint Properties:</b>${boite('s-btn champ', 'Physics Layer 0 ⌄', 2)}${barre([['⛶'], ['＋'], ['✎'], ['✕'], ['⋮', 3]])}<div class="s-forme"></div>`, `<b>Base Tiles</b>${plan(['.fce', 'mpbd'], [], [[3, 0, 1, 1]], {premier: 4}).replace('</svg>', '<g fill="#0a9ec8" fill-opacity=".55"><rect x="48" width="16" height="16"/><rect y="16" width="48" height="16"/></g></svg>')}`)}`,
+  effacer: () => colonnes(`${boite('s-btn champ', 'Physics Layer 0 ⌄')}${barre([['⛶'], ['＋'], ['✎'], ['✕'], ['⋮', 1, 'on']])}<div class="s-forme"></div>`, menu([['Reset to default tile shape'], ['Clear', 2], '-', ['Rotate Right'], ['Rotate Left'], ['Flip Horizontally'], ['Flip Vertically']])),
+  cle: () => colonnes(arbre([['Node2D', 'MaSalle'], ['TileMapLayer', 'Sol', 1], ['CharacterBody2D', 'Heros', 1, '🎬'], ['Node', 'Quete', 1, '📜', 0, 'sel']]), `${TETE_INSP}${titreInsp('quete.gd')}${reglage('Cle', 'ma_salle', 1)}`),
+  passage: () => colonnes(plan(ILE, [['passage1', 3, 1], ['passage1', 10, 1], ['passage1', 3, 5], ['passage0', 10, 5], ['heros', 6, 4]], [[10, 5, 1, 1]]), `${TETE_INSP}${titreInsp('passage.gd')}${reglage('Vers', 'ma_salle.tscn 📁', 2)}${reglage('Nom', 'Le Volcan', 3)}${reglage('Salles a Finir', '0', 4)}`),
+  histoire: () => onglets([['📜 histoire.gd', 0, 'on']]) + editeur([[5, 'const TEXTES = {'], [6, '    "debut": ['], [7, '        "Lumi : Enfin ! Regarde l\'île...",', 1], [8, '        "Lumi : Un inconnu a éparpillé...",'], [10, '    ],'], [11, '    "plaine_debut": [']])
+};
+M.schema = (nom, notes = []) => {
+  const pxo = ['pixelorama', 'seau', 'couronne', 'export_monstre', 'nouveau', 'clone', 'images', 'planche', 'grille16'].includes(nom);
+  return `<div class="mock"><div class="cap"><span>✏️ ${nom === 'jeu' ? 'Ton jeu' : pxo ? 'Pixelorama 1.2' : 'Godot 4.8'} — schéma</span></div><div class="sch${pxo ? ' pxo' : ''}" data-schema="${nom}">${SCHEMAS[nom]()}</div>${legend({notes})}</div>`;
+};
+
 /* ===== MONDE 1 : Les Plaines de l'Aube ===== */
 const W1 = {
   id: 1, nom: "Les Plaines de l'Aube", court: 'Plaines', ico: 'heros', boss: 'Sire Gélatine', bossIco: 'slime',
@@ -2556,12 +2725,14 @@ const W1 = {
         ${tip('Pendant que ça télécharge, <a href="#prologue">retourne embêter les slimes</a> ! Et si Godot s\'ouvre en français, choisis <b>English</b> dans les réglages, en haut à droite : il ressemblera à ce guide. Ici, chaque mot souligné en pointillés se traduit d\'un clic. Essaie : ' + E('Play', 'Jouer') + '.')}`},
       {t: 'Ouvre ton jeu', h: `<p>Voilà ton jeu. Si tu as redessiné ton héros dans la séance 0, il est déjà dedans !</p>${boutonDepart()}
         ${ol(['Dans Godot, clique sur ' + E('Import', 'Importer') + '.', 'Va dans <b>Téléchargements</b> et double-clique sur <code>MonJeu.zip</code>. Pas besoin de l\'extraire.', 'À côté de ' + E('Project Installation Path', 'Dossier d\'installation du projet') + ', clique sur ' + E('Browse', 'Parcourir') + ' et choisis <code>Documents\\MesJeux</code>.', 'Clique sur ' + E('Import', 'Importer') + '. Godot s\'ouvre sur ton jeu.'])}
-        ${M.dialog({title: 'Import Existing Project', rows: [['Project Path:', '.../Downloads/MonJeu.zip'], ['Create Folder:', '☑ On'], ['Project Installation Path:', '.../Documents/MesJeux/mon-jeu', true], ['Edit Now:', '☑ On']], buttons: ['Cancel', 'Import'], hlBtn: 1})}`},
-      {t: 'Joue !', h: `${ol(['Appuie sur ' + K('F5') + '. Si Godot montre la 3D, ne t\'inquiète pas : le jeu, lui, est en 2D.', 'Clique dans le jeu. ' + K('Entrée') + ' fait avancer les bulles.', 'Bouge avec les flèches ou ZQSD, et entre dans <b>La Plaine</b>.', 'Ramasse tous les rubis. Regarde bien le décor pendant ce temps-là... 🎨'])}
+        ${M.schema('import', ['Chez toi, le chemin commence par <code>C:</code>. L\'important, c\'est qu\'il finisse par <code>MesJeux</code>, ou <code>MesJeux\\mon-jeu</code>.', 'Quand les deux coches sont vertes, c\'est parti !'])}`},
+      {t: 'Joue !', h: `${M.schema('jeu')}
+        ${ol(['Appuie sur ' + K('F5') + '. Si Godot montre la 3D, ne t\'inquiète pas : le jeu, lui, est en 2D.', 'Clique dans le jeu. ' + K('Entrée') + ' fait avancer les bulles.', 'Bouge avec les flèches ou ZQSD, et entre dans <b>La Plaine</b>.', 'Ramasse tous les rubis. Regarde bien le décor pendant ce temps-là... 🎨'])}
         <p>Un slime te touche ? Le héros devient tout rouge. Au bout de trois fois, la salle recommence. Joue autant que tu veux : il y a trois salles, et un passage bizarre.</p>
         <p>Pour arrêter le jeu : ${K('F8')}.</p>`},
       {t: 'Triche !', h: `${ol(['Clique sur <b>2D</b>, tout en haut, pour voir l\'île. La molette zoome.', 'À gauche, dans le dock ' + E('Scene', 'Scène') + ', clique sur la petite icône 🎬 à côté de <code>Heros</code> : sa scène s\'ouvre.', 'Clique sur <code>Heros</code>. À droite, dans l\'' + E('Inspector', 'Inspecteur') + ', change <b>Vitesse</b> : 80 devient <b>300</b>.', K('Ctrl', 'S') + ' pour sauvegarder, ' + K('F5') + ' pour jouer. Accroche-toi !'])}
-        ${M.godot({tree: [['CharacterBody2D', 'Heros', 0, 'sel script'], ['AnimatedSprite2D', 'AnimatedSprite2D', 1], ['CollisionShape2D', 'CollisionShape2D', 1]], sceneTab: 'heros', insp: {type: 'CharacterBody2D', name: 'Heros', props: [['#', 'heros.gd'], ['Vitesse', '300', true], ['#', 'CharacterBody2D'], ['Motion Mode', 'Floating']]}, hl: ['scene', 'inspector', 'play'], notes: ['Les morceaux du héros. On les démontera bientôt.', 'Ses réglages. C\'est ici qu\'on triche.', 'Le bouton ▶ lance le jeu, comme ' + K('F5') + '.']})}
+        ${M.schema('clap', ['Le bouton <b>2D</b>.', 'Le petit 🎬 de <code>Heros</code>. Il ouvre sa scène.'])}
+        ${M.schema('triche', ['C\'est ici qu\'on triche.', 'Le bouton ▶ lance le jeu, comme ' + K('F5') + '.'])}
         ${tip('Tu as fait une bêtise ? ' + K('Ctrl', 'Z') + ' annule. Tu peux tout essayer : au pire, tu reprends un jeu de départ tout neuf.')}`}
     ],
     defi: {t: 'Le slime turbo', h: '<p>Le slime a aussi des réglages : <b>Vitesse</b> et <b>Distance</b>. Rends-le tellement rapide que la Plaine devient presque impossible à traverser. Presque.</p>', indice: 'Dans le dock ' + E('FileSystem', 'Système de fichiers') + ', ouvre <code>scenes</code> puis double-clique sur <code>salle_1.tscn</code>. Clique sur <code>Slime</code>, puis essaie Vitesse = 200 et Distance = 120. Trop dur ? Baisse un seul des deux nombres à la fois.', solution: 'Pas de solution unique. Vérifier que les nombres sont changés sur le node Slime de la salle, et que la scène est sauvegardée (Ctrl + S).'},
@@ -2574,15 +2745,17 @@ const W1 = {
     objectifs: ['Copier et déplacer des éléments', 'Peindre des murs, de l\'eau et des chemins', 'Modifier une ligne de code sans rien casser'],
     etapes: [
       {t: 'Une armée de slimes', h: `${ol(['Dans le dock ' + E('FileSystem', 'Système de fichiers') + ', ouvre <code>scenes</code>, puis double-clique sur <code>salle_1.tscn</code> : c\'est la Plaine. Clique sur <b>2D</b>.', 'Clique sur <code>Slime</code> dans le dock ' + E('Scene', 'Scène') + ' et appuie sur ' + K('Ctrl', 'D') + '. Un <code>Slime2</code> apparaît, pile au-dessus du premier.', 'Attrape-le à la souris dans la salle et pose-le ailleurs.', 'Recommence autant que tu veux, puis ' + K('F6') + ' : cette touche lance <b>seulement</b> la salle ouverte. Pratique !'])}
-        <div class="center">${[24, 40, 64, 32, 48].map(t => spriteSVG('slime', t)).join(' ')}</div>
+        ${M.schema('slimes', ['La copie est choisie : elle est en gris clair dans la liste.', 'Une fois déplacé, <code>Slime2</code> vit sa propre vie.'])}
         ${tip('Chaque copie a ses propres réglages. Fais-en un géant tout lent, et un minuscule très rapide.')}`},
       {t: 'Repeins le décor', h: `${ol(['Clique sur <code>Sol</code>. En bas, l\'onglet ' + E('TileMap', 'Carte de tuiles') + ' s\'ouvre avec les 8 carreaux du décor : on les appelle des <b>tuiles</b>.', 'Clique sur la tuile du mur, puis peins dans la salle. Le <b>clic droit</b> efface.', 'Essaie l\'eau, les colonnes et les buissons : eux aussi bloquent le passage.', K('F6') + ' : tes murs sont déjà solides.'])}
+        ${M.schema('tuiles', ['Clique d\'abord sur <code>Sol</code>.', 'Ensuite, choisis une tuile. Ici, le mur.', 'Puis peins !'])}
         ${warn('Plus rien ne se peint ? Vérifie que <code>Sol</code> est bien sélectionné à gauche.')}`},
       {t: 'Ta première ligne de code', h: `<p>À côté de <code>Heros</code>, clique sur le petit parchemin 📜. Voilà le vrai code de ton héros. Va tout en bas et trouve ces lignes :</p>${code(`
     print("Aïe ! Vies restantes : ", vies)
     # Un éclair rouge, puis le héros reprend ses couleurs.
     modulate = Color.RED
 `, 'GDScript', 'dans heros.gd')}
+        ${M.schema('code', ['Ton cri de douleur se change ici.', 'Et la couleur, ici. Le petit carré montre laquelle.'])}
         ${ol(['Remplace <code>Aïe !</code> par ton propre cri de douleur. Garde bien les guillemets.', 'Remplace <code>Color.RED</code> par <code>Color.GREEN</code>, <code>Color.BLUE</code> ou <code>Color.HOT_PINK</code>.', K('F5') + ', et va te faire toucher exprès par un slime. Ton message s\'affiche en bas, dans le panneau ' + E('Output', 'Sortie') + '.'])}
         ${info('Une ligne rouge dans le code veut dire que Godot n\'a pas compris. Le plus souvent, il manque un guillemet ou une parenthèse. ' + K('Ctrl', 'Z') + ' et on recommence.')}`},
       {t: 'Le slime apprend la diagonale', h: `<p>Ouvre le parchemin du <code>Slime</code> et cherche cette ligne :</p>${code('    velocity = Vector2(sens * vitesse, 0)', 'GDScript', 'dans slime.gd')}
@@ -2602,12 +2775,16 @@ const W1 = {
       {t: 'Installer le Pinceau', h: `${ol(['Va sur <code>orama-interactive.itch.io/pixelorama</code> et clique sur ' + E('Download Now', 'Télécharger maintenant') + '. La page propose un don : tu peux cliquer sur ' + E('No thanks, just take me to the downloads', 'Non merci, emmenez-moi juste aux téléchargements') + '.', 'Télécharge <code>Pixelorama-Windows-64bit.zip</code> et extrais-le dans <code>MesJeux\\Outils</code>, comme pour Godot.', 'Lance <code>Pixelorama.exe</code>, ferme la fenêtre d\'accueil et épingle-le à la barre des tâches.'])}
         ${tip('Pour le mettre en anglais, comme dans ce guide : <b>Édition</b> → <b>Préférences</b> → <b>Langue</b> → <b>English</b>.')}`},
       {t: 'Ouvre ton héros', h: `${ol(['Dans Godot, dock ' + E('FileSystem', 'Système de fichiers') + ' : ouvre <code>art</code>, puis clic droit sur <code>heros_marche.png</code> → ' + E('Show in File Manager', 'Afficher dans le gestionnaire de fichiers') + '.', 'Attrape le fichier <code>heros_marche.png</code> et lâche-le dans la fenêtre de Pixelorama.'])}
+        ${M.schema('menu_dossier', ['Clic droit sur le fichier.', 'Tout en bas du menu.'])}
+        ${info('Pixelorama demande « Please Confirm » ? Laisse <b>New project</b> et clique sur <b>OK</b>.')}
         <p>Six petits héros ! Deux de face, deux de dos et deux de profil. En les affichant l'un après l'autre, le jeu donne l'impression qu'il marche.</p>
-        ${M.pixelorama({art: 'heros', hl: ['tools', 'canvas', 'color', 'options'], notes: ['Les ' + E('Tools', 'Outils') + '. Chaque bouton de la souris a le sien : bleu pour le gauche, orange pour le droit.', 'La ' + E('Canvas', 'Toile') + '. Le damier veut dire « transparent ». La molette zoome.', 'Le ' + E('Color Picker', 'Sélecteur de couleur') + '.', 'Les ' + E('Tool Options', 'Options de l\'outil') + '.']})}`},
+        ${M.schema('pixelorama', ['Les ' + E('Tools', 'Outils') + '. Chaque bouton de la souris a le sien : bleu pour le gauche, orange pour le droit.', 'La ' + E('Canvas', 'Toile') + '. Le damier veut dire « transparent ». La molette zoome.', 'Le ' + E('Color Picker', 'Sélecteur de couleur') + '.', 'Les ' + E('Tool Options', 'Options de l\'outil') + '.'])}`},
       {t: 'Une nouvelle couleur partout', h: `${ol(['Prends le ' + E('Bucket', 'Seau') + ' (' + K('B') + ').', 'Dans ses options, règle ' + E('Fill area', 'Zone à remplir') + ' sur <b>' + E('Similar colors', 'Couleurs semblables') + '</b>.', 'Choisis une couleur, puis clique sur l\'écharpe d\'un seul héros. Les six changent d\'un coup !', 'Appuie sur ' + K('Ctrl', 'E') + ' : l\'image est enregistrée.', 'Retourne dans Godot et appuie sur ' + K('F5') + '. 😎'])}
+        ${M.schema('seau', ['Avec ce réglage, un seul clic change les six héros.'])}
         ${info('Les parties à l\'ombre ont une couleur un peu plus foncée : clique aussi dessus, avec une version sombre de ta nouvelle couleur.')}`},
       {t: 'Ajoute ta touche', h: `<p>Prends le ${E('Pencil', 'Crayon')} (${K('P')}) avec le clic gauche et la ${E('Eraser', 'Gomme')} (${K('E')}) avec le clic droit. Ajoute une couronne, des cornes, une moustache ou une capuche.</p>
         ${ol(['Dessine la même chose sur les six héros. Sinon, l\'accessoire clignote quand il marche... ce qui peut être drôle aussi.', K('Ctrl', 'E') + ' dans Pixelorama, puis ' + K('F5') + ' dans Godot. Recommence jusqu\'à ce que ça te plaise.', 'Une erreur ? ' + K('Ctrl', 'Z') + '.'])}
+        ${M.schema('couronne', ['Le crayon et la gomme, juste en dessous.', 'Un début de couronne. Il en reste cinq !'])}
         ${tip('La même méthode marche avec <code>slime.png</code>. Un slime rose à lunettes, par exemple.')}`}
     ],
     defi: {t: 'Le jumeau maléfique', h: '<p>Transforme le slime en version maléfique du héros : mêmes couleurs, mais avec un air vraiment méchant.</p>', indice: 'Ouvre <code>art/slime.png</code>. Prends les couleurs du héros avec la pipette (' + E('Color Picker', 'Pipette') + '), puis remplis avec le seau. Pour l\'air méchant, des sourcils en V de deux pixels suffisent.', solution: 'Vérifier que l\'image garde sa taille (32 × 16) : sinon, les images de l\'animation sont mal découpées. Enregistrer avec Ctrl + E.'},
@@ -2625,12 +2802,14 @@ const W1 = {
         <p>Un groupe de nodes enregistré ensemble s'appelle une ${G('scène', 'scene')}. Chaque salle contient la scène du héros et celle du slime, comme des poupées russes.</p>
         ${tip('Pour voir les parties solides pendant le jeu : menu ' + E('Debug', 'Débogage') + ' → coche ' + E('Visible Collision Shapes', 'Formes de collision visibles') + ', puis ' + K('F5') + '.')}`},
       {t: 'Pose-lui un slime sur la tête', h: `${ol(['Sélectionne <code>Heros</code>, puis appuie sur ' + K('Ctrl', 'A') + '. Cherche <b>Sprite2D</b> et double-clique dessus : c\'est un node qui montre une image.', 'Renomme-le <code>Chapeau</code> (double-clic lent sur son nom, ou ' + K('F2') + ').', 'Depuis le dock ' + E('FileSystem', 'Système de fichiers') + ', glisse <code>art/slime.png</code> dans la case ' + E('Texture', 'Texture') + ' de l\'' + E('Inspector', 'Inspecteur') + '.', 'Deux slimes ? Normal, l\'image en contient deux. Déplie ' + E('Animation', 'Animation') + ' et mets ' + E('Hframes', 'Images en largeur') + ' à <b>2</b>.', 'Déplie ' + E('Transform', 'Transformation') + ' et règle ' + E('Position', 'Position') + ' : x = <b>0</b>, y = <b>-20</b>. Puis ' + K('F5') + ' !'])}
-        <div class="center"><span style="display:inline-grid;justify-items:center">${spriteSVG('slime', 64)}${spriteSVG('heros', 96)}</span></div>`},
+        ${M.schema('sprite2d', ['Écris le nom du node.', 'Choisis-le dans la liste.', 'Et voilà.'])}
+        ${M.schema('chapeau', ['Glisse l\'image ici.', 'Deux images en largeur.', 'Son adresse. Moins 20, c\'est au-dessus de la tête.'])}`},
       {t: 'x et y, l\'adresse de chaque chose', h: `<p>Tu viens d'écrire une adresse. Deux nombres suffisent :</p>${ul(['<b style="color:var(--bad)">x</b> : combien de pixels vers la <b>droite</b>. Négatif, c\'est vers la gauche.', '<b style="color:var(--vert)">y</b> : combien de pixels vers le <b>bas</b>. Négatif, c\'est vers le haut. Voilà pourquoi le chapeau est à -20 !'])}
         ${demo('xy')}
         ${warn('Au collège, y monte vers le haut. Dans presque tous les jeux vidéo, <b>y descend</b> : les écrans se dessinent ligne par ligne, de haut en bas, comme on lit un livre.')}`},
       {t: 'Les réglages que j\'ai déjà faits pour toi', h: `<p>Regarde un instant : menu ${E('Project', 'Projet')} → ${E('Project Settings...', 'Paramètres du projet...')}. En haut à droite, active ${E('Advanced Settings', 'Paramètres avancés')}.</p>
         ${tbl(['Cherche', 'Réglage', 'À quoi ça sert'], [['<code>texture filter</code>', E('Default Texture Filter', 'Filtre de texture par défaut') + ' = <b>Nearest</b>', 'Des pixels bien nets. Essaie <b>Linear</b> : beurk, tout est flou !'], ['<code>viewport</code>', '320 × 180', 'La taille de ton jeu : 20 tuiles de large.'], ['<code>stretch</code>', E('Mode', 'Mode') + ' = <b>viewport</b>', 'Le petit jeu est agrandi pour remplir la fenêtre.']])}
+        ${M.schema('nettete', ['La recherche.', 'Clique sur <b>Textures</b>, à gauche, si tu ne vois pas cette ligne.'])}
         <p>Si tu as essayé Linear, remets <b>Nearest</b> avant de fermer.</p>`}
     ],
     defi: {t: 'La tour de slimes', h: '<p>Un slime sur la tête, c\'est bien. <b>Trois slimes empilés</b>, c\'est mieux. Bonus : le plus haut est minuscule.</p>', indice: 'Copie <code>Chapeau</code> avec ' + K('Ctrl', 'D') + ', puis enlève encore environ 12 à y pour chaque étage : -20, -32, -44. Pour la taille, c\'est ' + E('Scale', 'Échelle') + '.', solution: 'Trois Sprite2D enfants de Heros, avec Hframes = 2 et des y de -20, -32 et -44 environ. Le dernier avec Scale = 0,5.'},
@@ -2658,7 +2837,7 @@ func _physics_process(_delta: float) -> void:
         <p>Quand tu as bien ri, remets la ligne d'origine : <code>velocity = direction * vitesse</code>.</p>
         ${math('<code>get_vector</code> donne deux nombres entre −1 et 1. Vers la droite, c\'est (1 ; 0). Vers le haut, c\'est (0 ; −1). Le signe moins retourne la flèche, voilà pourquoi tout s\'inverse.')}`},
       {t: 'Les touches du jeu', h: `<p>D'où viennent <code>"gauche"</code> et <code>"haut"</code> ? Menu ${E('Project', 'Projet')} → ${E('Project Settings...', 'Paramètres du projet...')} → onglet ${E('Input Map', 'Contrôles')}. Chaque <b>action</b> a une liste de touches.</p>
-        ${M.dialog({title: 'Project Settings (project.godot)', rows: [['#tabs', ['General', 'Input Map', 'Localization', 'Globals', 'Addons'], 1], ['#html', '<div style="display:flex;gap:4px;margin-bottom:4px"><span style="flex:1;background:#1c1f26;padding:2px 6px;border-radius:3px">Add New Action</span><span style="background:#3c4352;padding:2px 8px;border-radius:3px">+ Add</span></div>'], ['#list', ['▾ haut <span style="float:right">＋ 🗑</span>', '    ⌨ W (Physical)', '    ⌨ Up (Physical)', '▸ bas', '▸ gauche', '▸ droite'], 0]], buttons: ['Close']})}
+        ${M.schema('touches', ['L\'onglet des touches.', 'Le Z de ton clavier.'])}
         ${warn('« W (Physical) » pour ton Z ? C\'est <b>normal</b> ! Godot retient la <b>place</b> de la touche sur un clavier anglais, où le Z s\'appelle W. Ton jeu marchera donc sur tous les claviers.')}`},
       {t: 'Comment il choisit ses images', h: `<p>Plus bas, la fonction <code>mettre_a_jour_animation</code> prend des décisions avec <code>if</code> (« si ») et <code>else</code> (« sinon ») :</p>${code(`
     if abs(direction.x) > abs(direction.y):
@@ -2685,12 +2864,18 @@ func _physics_process(_delta: float) -> void:
     objectifs: ['Copier une scène et un script', 'Créer une animation à partir d\'une planche', 'Donner un comportement à un ennemi'],
     etapes: [
       {t: 'Copie le slime', h: `${ol(['Dans le dock ' + E('FileSystem', 'Système de fichiers') + ', clic droit sur <code>scenes/slime.tscn</code> → ' + E('Duplicate...', 'Dupliquer...') + '. Nomme la copie <code>monstre.tscn</code>.', 'Fais pareil avec <code>scripts/slime.gd</code> → <code>monstre.gd</code>.', 'Ouvre <code>monstre.tscn</code> (double-clic) et renomme le premier node en <code>Monstre</code>.', 'Dans l\'' + E('Inspector', 'Inspecteur') + ', tout en bas, glisse <code>monstre.gd</code> dans la case ' + E('Script', 'Script') + '. Sauvegarde.'])}
+        ${M.schema('copie', ['Change le nom, mais garde <code>.tscn</code> à la fin.'])}
+        ${M.schema('cerveau', ['Le nouveau cerveau de ton monstre.'])}
         ${info('Pourquoi copier aussi le script ? Sinon, le monstre et le slime auraient le même cerveau, et changer l\'un changerait l\'autre.')}`},
       {t: 'Donne-lui une tête', h: `${ol(['Ouvre <code>art/slime.png</code> dans Pixelorama, comme à la séance 3.', 'Dessine ton monstre par-dessus : un œil géant, des tentacules, une chaussette hantée... Il a <b>deux images</b>, côte à côte : change un petit détail entre les deux, et il bougera.', 'Cette fois, on veut un <b>nouveau</b> fichier : ' + K('Ctrl', 'Maj', 'E') + ', remplace le nom par <code>monstre.png</code>, puis ' + E('Export', 'Exporter') + '.'])}
         <div class="center">${['scarabee', 'masque', 'robot', 'crane'].map(n => spriteSVG(n, 56)).join(' ')}</div>
+        ${M.schema('export_monstre', ['Le nouveau nom : <code>monstre.png</code>.', 'Et on enregistre.'])}
         ${tip('Une bonne silhouette se reconnaît même toute noire. Des pointes font peur, des ronds font rire.')}`},
       {t: 'Branche les images', h: `${ol(['Dans <code>monstre.tscn</code>, sélectionne <code>AnimatedSprite2D</code>.', 'Dans l\'' + E('Inspector', 'Inspecteur') + ', à droite de ' + E('Sprite Frames', 'Images du sprite') + ', clique sur la petite flèche <b>⌄</b>, puis sur <b>SpriteFrames</b> sous le mot New. Les images du slime disparaissent, et un panneau vide s\'ouvre en bas. (Pas de panneau ? Clique sur la case <b>SpriteFrames</b>.)', 'Clique sur ' + E('Add Frames from Sprite Sheet', 'Ajouter des images depuis une planche') + ' (la grille ▦) et choisis <code>art/monstre.png</code>.', 'Règle ' + E('Horizontal', 'Horizontal') + ' = <b>2</b> et ' + E('Vertical', 'Vertical') + ' = <b>1</b>, clique sur les deux images, puis sur ' + E('Add 2 Frame(s)', 'Ajouter 2 images') + '.', 'Active ' + E('Autoplay on Load', 'Lecture auto au chargement') + ' (le bouton ▶ entouré d\'un A, à côté de la corbeille).'])}
-        ${M.godot({tree: [['CharacterBody2D', 'Monstre', 0, 'script'], ['AnimatedSprite2D', 'AnimatedSprite2D', 1, 'sel'], ['CollisionShape2D', 'CollisionShape2D', 1], ['Area2D', 'ZoneDegats', 1, 'sig'], ['CollisionShape2D', 'CollisionShape2D', 2]], sceneTab: 'monstre', view: `<div style="position:absolute;left:50px;top:30px">${spriteSVG('masque', 20)}</div>`, zoom: '600 %', hl: ['scene'], notes: ['Le monstre a gardé les morceaux du slime. <code>ZoneDegats</code> est la zone qui fait mal.']})}`},
+        ${M.schema('planche_vide', ['La petite flèche.', 'Celui du haut, sous le mot New.'])}
+        ${M.schema('grille', ['La grille ▦ ouvre ta planche.'])}
+        ${M.schema('decoupe', ['Deux images en largeur, une en hauteur.', 'Clique sur chaque image : elle s\'entoure de bleu.', 'Le bouton compte tes images.'])}
+        ${M.schema('auto', ['Le ▶ entouré d\'un A. Bleu, il est allumé.'])}`},
       {t: 'Choisis son cerveau', h: `<p>Pour l'instant, il pense comme un slime : aller, demi-tour, retour.</p>${demo('patrouille')}
         <p>Ouvre <code>monstre.gd</code> et remplace <b>toute</b> la fonction <code>_physics_process</code> par un de ces cerveaux :</p>${code(`
 # LE CHASSEUR : il fonce vers le héros
@@ -2706,7 +2891,8 @@ func _physics_process(_delta: float) -> void:
     position = depart + Vector2(cos(temps), sin(temps)) * distance
 `, 'GDScript', 'scripts/monstre.gd')}
         <p>Envie d'un trouillard ? Prends le chasseur et ajoute un signe moins : <code>velocity = -position.direction_to(...</code></p>`},
-      {t: 'Lâche-le !', h: `${ol(['Ouvre une salle, par exemple <code>salle_2.tscn</code>.', 'Glisse <code>scenes/monstre.tscn</code> depuis le dock ' + E('FileSystem', 'Système de fichiers') + ' jusque dans la salle, loin du passage.', K('F6') + '... et cours !', 'Trop fort ? Baisse sa <b>Vitesse</b> dans l\'' + E('Inspector', 'Inspecteur') + '. Un bon monstre fait peur, mais on peut lui échapper.'])}`}
+      {t: 'Lâche-le !', h: `${ol(['Ouvre une salle, par exemple <code>salle_2.tscn</code>.', 'Glisse <code>scenes/monstre.tscn</code> depuis le dock ' + E('FileSystem', 'Système de fichiers') + ' jusque dans la salle, loin du passage.', K('F6') + '... et cours !', 'Trop fort ? Baisse sa <b>Vitesse</b> dans l\'' + E('Inspector', 'Inspecteur') + '. Un bon monstre fait peur, mais on peut lui échapper.'])}
+        ${M.schema('lache', ['Le voilà chez lui.'])}`}
     ],
     defi: {t: 'Le monstre à deux humeurs', h: '<p>Il dort tant que le héros est loin. Si le héros approche à moins de <b>60 pixels</b>, il se réveille et le poursuit !</p>', indice: 'La distance entre les deux, c\'est <code>position.distance_to(heros.position)</code>. Mets la poursuite dans un <code>if</code>, et <code>velocity = Vector2.ZERO</code> dans le <code>else</code>.', solution: code(`
 func _physics_process(_delta: float) -> void:
@@ -2725,14 +2911,20 @@ func _physics_process(_delta: float) -> void:
     objectifs: ['Dessiner et animer un sprite de zéro', 'Construire une scène avec un Area2D', 'Brancher un signal'],
     etapes: [
       {t: 'Dessine-le', h: `${ol(['Dans Pixelorama : ' + K('Ctrl', 'N') + ', ' + E('Width', 'Largeur') + ' = <b>16</b> et ' + E('Height', 'Hauteur') + ' = <b>16</b>.', 'Commence par le contour, en couleur très foncée. Ferme-le bien : sinon, le ' + E('Bucket', 'Seau') + ' déborde partout.', 'Remplis, puis ajoute une ombre en bas à droite et un éclat blanc en haut à gauche.'])}
+        ${M.schema('nouveau', ['Un petit carré de 16 pixels.', 'Au travail !'])}
         ${fig(`<svg viewBox="0 0 300 116" width="300" style="font-family:Pixelify,sans-serif"><rect width="300" height="116" fill="#fffdf4"/>${['rubis_etape1', 'rubis_etape2', 'rubis_dore'].map((nom, i) => `<g transform="translate(${10 + i * 96},8)">${spriteSVG(nom, 80).replace('<svg', '<svg x="4" y="0"')}<text x="44" y="100" text-anchor="middle" font-size="12">${['1. contour', '2. couleurs', '3. lumière'][i]}</text></g>`).join('')}</svg>`, 'La lumière vient toujours du même côté : en haut à gauche')}
         ${tip('Sauvegarde aussi ton dessin de travail avec ' + K('Ctrl', 'S') + ' (<code>tresor.pxo</code>) : il garde les calques et les images.')}`},
       {t: 'Fais-le briller', h: `<p>On va faire <b>4 images</b> où l'éclat se déplace.</p>${ol(['Dans la ' + E('Timeline', 'Ligne de temps') + ', clic droit sur l\'image 1 → ' + E('Clone Frame', 'Cloner l\'image') + '. Fais-le 3 fois.', 'Sur chaque image, déplace l\'éclat d\'un pixel. Sur la dernière, efface-le.', 'Active la ' + E('Onion Skinning', 'Pelure d\'oignon') + ' 🧅 pour voir l\'image d\'avant en transparence, puis ▶ pour admirer.'])}
         <div class="center">${[1, 2, 3, 4].map(i => spriteSVG(`rubis_eclat${i}`, 56)).join(' ')}</div>
+        ${M.schema('clone', ['Trois fois, et tu as quatre images.'])}
+        ${M.schema('images', ['Tes quatre images.', 'La pelure d\'oignon.', 'Le bouton pour admirer.'])}
         <p>Pour l'enregistrer : ${K('Ctrl', 'Maj', 'E')}, onglet ${E('Spritesheet', 'Planche de sprites')}. Avec ${E('Browse', 'Parcourir')}, va dans le dossier <code>art</code> de ton jeu, et nomme l'image <code>tresor.png</code>.</p>
-        ${M.dialog({app: 'pxo', title: 'Export...', rows: [['#tabs', ['Image', 'Spritesheet'], 1], ['Frames:', 'All frames'], ['Orientation:', 'Rows', true], ['Columns:', '4', true], ['Resize:', '100 %'], ['Path:', '.../MesJeux/mon-jeu/art/tresor.png', true]], buttons: ['Cancel', 'Export'], hlBtn: 1})}
+        ${M.schema('planche', ['Le bon onglet.', 'Une ligne d\'images.', 'Quatre images dans la ligne.', 'Dans le dossier <code>art</code> de ton jeu.'])}
         ${warn('À retenir pour toutes tes planches : <b>Orientation = Rows</b>, et <b>Columns</b> = le nombre d\'images par ligne. Garde 100 % : c\'est Godot qui agrandit.')}`},
       {t: 'Construis sa scène', h: `${ol(['Dans Godot : ' + E('Scene', 'Scène') + ' → ' + E('New Scene', 'Nouvelle scène') + ', puis ' + E('Other Node', 'Autre node') + ' : cherche <b>Area2D</b>. Renomme-le <code>Tresor</code>.', 'Ajoute un enfant <b>AnimatedSprite2D</b> avec tes 4 images, comme pour le monstre (' + E('Horizontal', 'Horizontal') + ' = <b>4</b>, ' + E('Vertical', 'Vertical') + ' = <b>1</b>, et ' + E('Autoplay on Load', 'Lecture auto au chargement') + ').', 'Ajoute à <code>Tresor</code> un enfant <b>CollisionShape2D</b>. À droite de ' + E('Shape', 'Forme') + ', clique sur la petite flèche <b>⌄</b>, choisis <b>CircleShape2D</b> et règle le rond autour du dessin.', 'Sélectionne <code>Tresor</code>, onglet ' + E('Groups', 'Groupes') + ' à droite (tu ne le vois pas ? Clique sur la petite flèche <b>›</b> à côté des onglets), puis <b>+</b> : écris <code>tresors</code>. Grâce à cette étiquette, la salle attendra qu\'on le ramasse.', 'Sauvegarde : <code>scenes/tresor.tscn</code>.'])}
+        ${M.schema('area2d', ['Le bouton du premier node.', 'Cherche son nom.', 'Double-clique dessus.'])}
+        ${M.schema('rond', ['La petite flèche.', 'Le rond.'])}
+        ${M.schema('etiquette', ['La flèche qui fait apparaître l\'onglet ' + E('Groups', 'Groupes') + '.', 'Le bouton + ajoute une étiquette.', 'Écris bien <code>tresors</code>, avec un s, puis ' + E('Create', 'Créer') + '.'])}
         ${info('Un ' + G('Area2D', 'area2d') + ' est une <b>zone invisible</b> qui détecte ce qui entre, sans bloquer le passage. Parfait pour les trésors, les pièges et les portes.')}`},
       {t: 'Branche la sonnette', h: `<p>Un ${G('signal', 'signal')}, c'est une sonnette : quand quelqu'un entre dans la zone, elle sonne et une fonction répond.</p>
         ${ol(['Clic droit sur <code>Tresor</code> → ' + E('Attach Script', 'Attacher un script') + ', chemin <code>res://scripts/tresor.gd</code>, puis ' + E('Create', 'Créer') + '.', 'À droite, onglet ' + E('Signals', 'Signaux') + ' : double-clique sur <code>body_entered</code>, puis ' + E('Connect', 'Connecter') + '.', 'Complète le script pour obtenir ceci :'])}
@@ -2746,7 +2938,8 @@ func _on_body_entered(body: Node2D) -> void:
             body.ramasser_rubis()
         queue_free()   # le trésor disparaît
 `, 'GDScript', 'scripts/tresor.gd')}
-        ${M.godot({tree: [['Area2D', 'Tresor', 0, 'sel script'], ['AnimatedSprite2D', 'AnimatedSprite2D', 1], ['CollisionShape2D', 'CollisionShape2D', 1]], sceneTab: 'tresor', rightTab: 'Signals', signals: [['#', 'Area2D'], ['area_entered(area: Area2D)'], ['area_exited(area: Area2D)'], ['body_entered(body: Node2D)', true], ['body_exited(body: Node2D)']], hl: ['inspector'], notes: ['Les « sonnettes » du trésor. <code>body_entered</code> sonne quand un corps, comme le héros, entre dans la zone.']})}
+        ${M.schema('attacher', ['Remplace <code>scenes</code> par <code>scripts</code>.', 'Le script est né.'])}
+        ${M.schema('sonnette', ['L\'onglet des sonnettes.', '<code>body_entered</code> sonne quand un corps, comme le héros, entre dans la zone.', 'On branche !'])}
         <p>Glisse <code>tresor.tscn</code> dans une salle, puis ${K('F6')}. Tu viens d'ajouter au jeu quelque chose qui n'existait pas. 💎</p>`}
     ],
     defi: {t: 'Le trésor réglable', h: '<p>Un petit trésor vaut 2, un énorme vaut 50. Fais en sorte que sa valeur se règle dans l\'' + E('Inspector', 'Inspecteur') + ', trésor par trésor.</p>', indice: 'En haut du script, ajoute <code>@export var valeur: int = 5</code>. Une nouvelle case apparaît dans l\'Inspector. Dans la boucle, remplace le 5 par <code>valeur</code>.', solution: code(`
@@ -2768,11 +2961,14 @@ func _on_body_entered(body: Node2D) -> void:
     objectifs: ['Dessiner des tuiles', 'Choisir ce qui bloque et ce qui laisse passer', 'Donner une ambiance au jeu'],
     etapes: [
       {t: 'Une image pour tout un monde', h: `${ol(['Ouvre <code>art/tuiles_plaine.png</code> dans Pixelorama. Huit tuiles de 16 × 16 : herbe, fleurs, chemin et eau en haut ; mur, colonne, buisson et dalles en bas.', 'Affiche les cases : ' + E('View', 'Affichage') + ' → ' + E('Show Grid', 'Afficher la grille') + '. La taille se règle dans ' + E('Edit', 'Édition') + ' → ' + E('Preferences', 'Préférences') + ' → ' + E('Canvas', 'Toile') + ' : <b>16 × 16</b>.', 'Fais un essai rapide : seau sur ' + E('Similar colors', 'Couleurs semblables') + ', transforme l\'herbe en violet, puis ' + K('Ctrl', 'E') + '.', K('F5') + ' : l\'île est devenue extraterrestre.'])}
+        ${M.schema('grille16', ['La page ' + E('Canvas', 'Toile') + '.', 'Descends jusqu\'à ' + E('Grid size', 'Taille de la grille') + '.'])}
         ${tip('Au départ, tout est gris dans le jeu : ramasse les rubis pour voir revenir <b>tes</b> couleurs.')}`},
       {t: 'Choisis ton ambiance', h: `<p>Redessine les 8 tuiles pour changer d'univers. Garde chaque tuile à sa place : la salle sait seulement « ici, la tuile n° 3 ».</p>
         ${tbl(['Tuile', 'Monde de bonbons', 'Planète', 'Maison hantée'], [['Herbe', 'glaçage rose', 'sable rouge', 'parquet'], ['Eau', 'chocolat fondu', 'lave', 'trou noir'], ['Mur', 'gaufrette', 'cratère', 'tapisserie'], ['Buisson', 'cupcake', 'cristal', 'citrouille']])}
         ${tip('Pour que le sol ne fasse pas de carrés visibles, évite les détails collés aux bords de la tuile.')}`},
       {t: 'Marche sur l\'eau', h: `<p>Ce qui bloque se décide dans Godot, pas dans le dessin. Et si ton héros marchait sur l'eau ?</p>${ol(['Ouvre <code>salle_2.tscn</code> et clique sur <code>Sol</code>.', 'En bas, ouvre l\'onglet ' + E('TileSet', 'Jeu de tuiles') + ' et choisis la planche, puis le mode <b>' + E('Paint', 'Peindre') + '</b>.', 'Dans ' + E('Paint Properties', 'Propriétés à peindre') + ', choisis ' + E('Physics', 'Physique') + ' → ' + E('Physics Layer 0', 'Couche physique 0') + '. Les tuiles solides apparaissent recouvertes de bleu.', 'Juste en dessous, ouvre le petit menu <b>⋮</b> et choisis ' + E('Clear', 'Effacer') + ' : le carré solide disparaît.', 'Clique sur la tuile d\'eau : elle ne bloque plus. Pour la rendre solide à nouveau, prends ' + E('Reset to default tile shape', 'Réinitialiser à la forme de tuile par défaut') + ' dans le même menu, puis clique dessus.', K('F6') + ', et promène-toi sur le marais.'])}
+        ${M.schema('solide', ['Le mode peinture.', 'Ce qu\'on peint : la partie solide.', 'Le petit menu ⋮.', 'La tuile d\'eau. Bleue, elle bloque encore.'])}
+        ${M.schema('effacer', ['Le menu ⋮ ouvert.', 'Celui-ci enlève le carré solide.'])}
         ${info('Chaque salle a son propre réglage. Dans celle-ci, l\'eau ne bloque plus. Dans les autres, elle bloque toujours.')}`}
     ],
     defi: {t: 'Le passage secret', h: '<p>Cache un <b>faux mur</b> dans une salle : il a l\'air solide, mais on passe à travers. Derrière, mets ton trésor.</p>', indice: 'Prends une tuile solide que tu utilises peu, comme la colonne ou le buisson. Dessine-la exactement comme le mur, puis enlève sa collision dans cette salle.', solution: 'Copier le dessin du mur sur la tuile « buisson » (ou « colonne »), Ctrl + E, puis retirer la physique de cette tuile dans l\'onglet TileSet de la salle. Peindre une ou deux tuiles de faux mur devant la cachette.'},
@@ -2785,9 +2981,10 @@ func _on_body_entered(body: Node2D) -> void:
     objectifs: ['Créer une salle complète', 'La relier à la carte du monde', 'Ajouter, déplacer et supprimer des passages'],
     etapes: [
       {t: 'Fais naître une salle', h: `${ol(['Dans le dock ' + E('FileSystem', 'Système de fichiers') + ', clic droit sur <code>scenes/salle_1.tscn</code> → ' + E('Duplicate...', 'Dupliquer...') + ' : <code>ma_salle.tscn</code>. Ouvre-la.', 'Renomme le premier node en <code>MaSalle</code>.', 'Clique sur le node <code>Quete</code> et écris <code>ma_salle</code> dans la case <b>Cle</b>. C\'est son nom dans l\'histoire.', 'Maintenant, efface, repeins et remplis tout comme tu veux : <code>Sol</code>, slimes, monstres, rubis, trésors...'])}
+        ${M.schema('cle', ['Le nom secret de ta salle.'])}
         ${warn('Garde les nodes <code>Sol</code>, <code>Heros</code>, <code>HUD</code>, <code>Quete</code> et <code>Passage</code> : la salle en a besoin. Laisse aussi une case libre sous le passage, c\'est là que le héros arrive.')}`},
-      {t: 'Ouvre le passage', h: `${ol(['Ouvre <code>scenes/carte.tscn</code> : c\'est l\'île.', 'Clique sur le passage <code>???</code> (<code>Passage4</code>).', 'Dans l\'' + E('Inspector', 'Inspecteur') + ', case <b>Vers</b> : clique sur le dossier 📁 et choisis <code>ma_salle.tscn</code>.', 'Change son <b>Nom</b>.', 'Pour l\'essayer tout de suite, mets <b>Salles A Finir</b> à <b>0</b>. ' + K('F5') + ' !'])}
-        ${M.godot({tree: [['Node2D', 'Carte'], ['TileMapLayer', 'Sol', 1], ['Area2D', 'Passage', 1, 'scene'], ['Area2D', 'Passage2', 1, 'scene'], ['Area2D', 'Passage3', 1, 'scene'], ['Area2D', 'Passage4', 1, 'scene sel'], ['CharacterBody2D', 'Heros', 1, 'scene'], ['Node', 'Monde', 1, 'script']], sceneTab: 'carte', insp: {type: 'Area2D', name: 'Passage4', props: [['#', 'passage.gd'], ['Vers', 'ma_salle.tscn', true], ['Nom', 'Le Volcan', true], ['Salles A Finir', '0', true]]}, hl: ['scene', 'inspector'], notes: ['Un passage, c\'est une petite scène posée sur la carte.', 'Trois cases suffisent pour relier une salle.']})}
+      {t: 'Ouvre le passage', h: `${ol(['Ouvre <code>scenes/carte.tscn</code> : c\'est l\'île.', 'Clique sur le passage <code>???</code> (<code>Passage4</code>).', 'Dans l\'' + E('Inspector', 'Inspecteur') + ', case <b>Vers</b> : clique sur le dossier 📁 et choisis <code>ma_salle.tscn</code>.', 'Change son <b>Nom</b>.', 'Pour l\'essayer tout de suite, mets <b>Salles a Finir</b> à <b>0</b>. ' + K('F5') + ' !'])}
+        ${M.schema('passage', ['Le passage <code>???</code>, choisi.', 'Le petit dossier, à droite, ouvre la liste de tes scènes.', 'Son nouveau nom.', 'Zéro : il est ouvert tout de suite.'])}
         ${tip('Remets <b>3</b> quand c\'est prêt : ta salle redeviendra le secret de la fin.')}`},
       {t: 'Encore des salles !', h: `<p>Rien ne t'arrête à quatre.</p>${ol(['<b>Ajouter</b> : copie un passage avec ' + K('Ctrl', 'D') + ', déplace-le sur l\'île, et choisis une autre salle dans <b>Vers</b>.', '<b>Déplacer</b> : attrape un passage à la souris. Garde une case libre juste en dessous.', '<b>Supprimer</b> : sélectionne un passage et appuie sur ' + K('Suppr') + '. La salle existe toujours dans tes fichiers, mais plus personne n\'y va.', 'Repeins aussi l\'île : clique sur <code>Sol</code>, puis ajoute des plages, des ponts, une deuxième île...'])}
         ${info('La carte reprend ses couleurs à mesure que les salles sont finies. Avec 6 salles, chacune en ramène un sixième : le jeu compte tout seul.')}`}
@@ -2807,6 +3004,7 @@ func _on_body_entered(body: Node2D) -> void:
         "{FEE} : Attends, quoi ?",
     ],
 `, 'GDScript', 'dans histoire.gd')}
+        ${M.schema('histoire', ['Les premières bulles du jeu. Ce sont elles que tu remplaces.'])}
         ${warn('Trois règles : chaque phrase est entre <b>guillemets</b>, chaque ligne finit par une <b>virgule</b>, et on n\'efface pas les crochets. Une phrase tient dans la bulle jusqu\'à environ 100 lettres.')}`},
       {t: 'Raconte ta salle', h: `<p>Ta salle de la séance 9 s'appelle <code>ma_salle</code> dans l'histoire. Le jeu cherche donc <code>ma_salle_debut</code> quand on arrive, et <code>ma_salle_fin</code> quand tout est ramassé. Ajoute-les juste avant la dernière accolade <code>}</code> :</p>${code(`
     "ma_salle_debut": [
