@@ -1220,7 +1220,8 @@ function dessinerCarte(P, verrous) {
 const carte = (P, verrous) => image(`carte${verrous.join('-')}`, () => dessinerCarte(P, verrous));
 
 /* ===== Petits outils pour écrire le contenu ===== */
-const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// Les guillemets aussi : le résultat sert parfois dans un attribut.
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 // Terme anglais cliquable -> traduction française
 const E = (en, fr) => `<span class="en" data-tr="${esc(fr)}">${en}</span>`;
 // Lien vers le Bestiaire (glossaire)
@@ -1320,7 +1321,7 @@ DEMOS.vecteur = el => {
   el.innerHTML = `<b>🎮 Démo : la flèche magique (le vecteur direction)</b>
    <div class="row" style="justify-content:center;gap:18px;margin-top:8px">
     <div style="display:grid;grid-template-columns:repeat(3,48px);gap:4px">${['', '⬆', '', '⬅', '⏹', '➡', '', '⬇', ''].map((c, i) => c ? `<button class="btn small" data-d="${i}" style="justify-content:center;height:44px">${c}</button>` : '<span></span>').join('')}</div>
-    <svg viewBox="-60 -60 120 120" width="150" height="150" style="background:#fffdf4;border:3px solid #1d1530;border-radius:8px"><line x1="-60" y1="0" x2="60" y2="0" stroke="#e0344b"/><line x1="0" y1="-60" x2="0" y2="60" stroke="#2fa84f"/><line id="vl" x1="0" y1="0" x2="0" y2="0" stroke="#3d7bff" stroke-width="5" stroke-linecap="round"/><g id="vh" transform="translate(-8,-8)">${spriteSVG('heros', 16).replace('width="16" height="16"', 'width="16" height="16"')}</g></svg></div>
+    <svg viewBox="-60 -60 120 120" width="150" height="150" style="background:#fffdf4;border:3px solid #1d1530;border-radius:8px"><line x1="-60" y1="0" x2="60" y2="0" stroke="#e0344b"/><line x1="0" y1="-60" x2="0" y2="60" stroke="#2fa84f"/><line id="vl" x1="0" y1="0" x2="0" y2="0" stroke="#3d7bff" stroke-width="5" stroke-linecap="round"/><g id="vh" transform="translate(-8,-8)">${spriteSVG('heros', 16)}</g></svg></div>
    <p class="center pix big" id="vt">direction = (0, 0)<br>velocity = (0, 0)</p><p class="muted center" style="font-size:14px">Touche plusieurs fois la même flèche, ou essaie les diagonales en combinant (⬆ puis ➡). velocity = direction × vitesse (80).</p>`;
   let dx = 0, dy = 0;
   const map = {1: [0, -1], 3: [-1, 0], 5: [1, 0], 7: [0, 1], 4: [0, 0]};
@@ -1441,7 +1442,7 @@ function reactionTrafic(nom, v) {
 const champTrafic = (nom, v) => {
   const d = TRAFIC[nom], t = typeof d.v;
   const champ = t === 'boolean' ? `<button type="button" data-trafic="${nom}" class="k-kw" aria-label="${nom}">${v}</button>`
-    : `<input data-trafic="${nom}" value="${esc(v).replace(/"/g, '&quot;')}" ${t === 'number' ? 'class="k-num" inputmode="text" size="6"' : 'class="k-str" maxlength="24" size="8"'} aria-label="${nom}" autocomplete="off" spellcheck="false">`;
+    : `<input data-trafic="${nom}" value="${esc(v)}" ${t === 'number' ? 'class="k-num" inputmode="text" size="6"' : 'class="k-str" maxlength="24" size="8"'} aria-label="${nom}" autocomplete="off" spellcheck="false">`;
   return `<div class="ligne" data-ligne="${nom}"><span class="k-com"># ${d.c}</span><br><span class="k-kw">var</span> ${nom} = ${t === 'string' ? `<span class="k-str">"</span>${champ}<span class="k-str">"</span>` : champ}</div>`;
 };
 const prologueHTML = () => `<div class="pro"><div class="pro-tete"><h1 id="pro-titre"></h1><span id="pro-niv" class="press"></span></div>
@@ -7265,8 +7266,8 @@ function checkBadges() {
   }
 }
 /* ---------- Utilitaires ---------- */
-// Texte saisi par le lecteur : les guillemets aussi, car il sert dans des attributs.
-const nm = s => esc(s || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// Texte saisi par le lecteur.
+const nm = s => esc(s || '');
 function tok(html) {
   return html.replace(/\{PSEUDO\}/g, () => nm(S.pseudo || 'Héros')).replace(/\{FEE\}/g, () => nm(S.fee || 'Lumi')).replace(/\{JEU\}/g, () => nm(S.jeu || 'Mon Jeu'));
 }
@@ -7468,7 +7469,8 @@ PAGES.parent = () => {
 function route() {
   const h = location.hash.slice(1) || 'accueil';
   const [page, arg, sub] = h.split('/');
-  const fn = PAGES[page] || PAGES.accueil;
+  // L'adresse vient du lecteur : on la compare aux pages connues, sans l'employer comme clé.
+  const [, fn] = Object.entries(PAGES).find(([nom]) => nom === page) || [null, PAGES.accueil];
   $('main').innerHTML = tok(fn(arg));
   $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['prologue', 'seance', 'monde', 'quiz'].includes(page) ? 'accueil' : page)));
   const target = page === 'bestiaire' && arg ? (arg.startsWith('cat-') ? document.getElementById(arg) : $('#g-' + arg)) : (sub ? $('#' + sub) : null);

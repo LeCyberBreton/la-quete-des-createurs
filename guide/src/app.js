@@ -105,8 +105,8 @@ function checkBadges() {
   }
 }
 /* ---------- Utilitaires ---------- */
-// Texte saisi par le lecteur : les guillemets aussi, car il sert dans des attributs.
-const nm = s => esc(s || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// Texte saisi par le lecteur.
+const nm = s => esc(s || '');
 function tok(html) {
   return html.replace(/\{PSEUDO\}/g, () => nm(S.pseudo || 'Héros')).replace(/\{FEE\}/g, () => nm(S.fee || 'Lumi')).replace(/\{JEU\}/g, () => nm(S.jeu || 'Mon Jeu'));
 }
@@ -308,7 +308,8 @@ PAGES.parent = () => {
 function route() {
   const h = location.hash.slice(1) || 'accueil';
   const [page, arg, sub] = h.split('/');
-  const fn = PAGES[page] || PAGES.accueil;
+  // L'adresse vient du lecteur : on la compare aux pages connues, sans l'employer comme clé.
+  const [, fn] = Object.entries(PAGES).find(([nom]) => nom === page) || [null, PAGES.accueil];
   $('main').innerHTML = tok(fn(arg));
   $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['prologue', 'seance', 'monde', 'quiz'].includes(page) ? 'accueil' : page)));
   const target = page === 'bestiaire' && arg ? (arg.startsWith('cat-') ? document.getElementById(arg) : $('#g-' + arg)) : (sub ? $('#' + sub) : null);

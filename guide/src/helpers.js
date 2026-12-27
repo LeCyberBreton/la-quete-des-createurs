@@ -1,5 +1,6 @@
 /* ===== Petits outils pour écrire le contenu ===== */
-const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// Les guillemets aussi : le résultat sert parfois dans un attribut.
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 // Terme anglais cliquable -> traduction française
 const E = (en, fr) => `<span class="en" data-tr="${esc(fr)}">${en}</span>`;
 // Lien vers le Bestiaire (glossaire)

@@ -400,6 +400,10 @@ test('a save made before worlds 2 to 7 were redrawn only loses their open ticks'
   assert.deepEqual({ ...loadGuide({ ...old, plan: 3 }).S.steps }, old.steps);
 });
 
+test('escaped text is safe in an attribute too', () => {
+  assert.equal(guide.esc(`<b a="1" b='2'>&`), '&lt;b a=&quot;1&quot; b=&#39;2&#39;&gt;&amp;');
+});
+
 test('names shared between files in biome.jsonc are still declared', () => {
   const list = read('biome.jsonc').match(/"globals": \[([\s\S]*?)\]/)[1];
   const names = [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);

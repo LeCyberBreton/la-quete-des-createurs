@@ -17,7 +17,7 @@ DEMOS.vecteur = el => {
   el.innerHTML = `<b>🎮 Démo : la flèche magique (le vecteur direction)</b>
    <div class="row" style="justify-content:center;gap:18px;margin-top:8px">
     <div style="display:grid;grid-template-columns:repeat(3,48px);gap:4px">${['', '⬆', '', '⬅', '⏹', '➡', '', '⬇', ''].map((c, i) => c ? `<button class="btn small" data-d="${i}" style="justify-content:center;height:44px">${c}</button>` : '<span></span>').join('')}</div>
-    <svg viewBox="-60 -60 120 120" width="150" height="150" style="background:#fffdf4;border:3px solid #1d1530;border-radius:8px"><line x1="-60" y1="0" x2="60" y2="0" stroke="#e0344b"/><line x1="0" y1="-60" x2="0" y2="60" stroke="#2fa84f"/><line id="vl" x1="0" y1="0" x2="0" y2="0" stroke="#3d7bff" stroke-width="5" stroke-linecap="round"/><g id="vh" transform="translate(-8,-8)">${spriteSVG('heros', 16).replace('width="16" height="16"', 'width="16" height="16"')}</g></svg></div>
+    <svg viewBox="-60 -60 120 120" width="150" height="150" style="background:#fffdf4;border:3px solid #1d1530;border-radius:8px"><line x1="-60" y1="0" x2="60" y2="0" stroke="#e0344b"/><line x1="0" y1="-60" x2="0" y2="60" stroke="#2fa84f"/><line id="vl" x1="0" y1="0" x2="0" y2="0" stroke="#3d7bff" stroke-width="5" stroke-linecap="round"/><g id="vh" transform="translate(-8,-8)">${spriteSVG('heros', 16)}</g></svg></div>
    <p class="center pix big" id="vt">direction = (0, 0)<br>velocity = (0, 0)</p><p class="muted center" style="font-size:14px">Touche plusieurs fois la même flèche, ou essaie les diagonales en combinant (⬆ puis ➡). velocity = direction × vitesse (80).</p>`;
   let dx = 0, dy = 0;
   const map = {1: [0, -1], 3: [-1, 0], 5: [1, 0], 7: [0, 1], 4: [0, 0]};

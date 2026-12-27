@@ -79,7 +79,7 @@ function reactionTrafic(nom, v) {
 const champTrafic = (nom, v) => {
   const d = TRAFIC[nom], t = typeof d.v;
   const champ = t === 'boolean' ? `<button type="button" data-trafic="${nom}" class="k-kw" aria-label="${nom}">${v}</button>`
-    : `<input data-trafic="${nom}" value="${esc(v).replace(/"/g, '&quot;')}" ${t === 'number' ? 'class="k-num" inputmode="text" size="6"' : 'class="k-str" maxlength="24" size="8"'} aria-label="${nom}" autocomplete="off" spellcheck="false">`;
+    : `<input data-trafic="${nom}" value="${esc(v)}" ${t === 'number' ? 'class="k-num" inputmode="text" size="6"' : 'class="k-str" maxlength="24" size="8"'} aria-label="${nom}" autocomplete="off" spellcheck="false">`;
   return `<div class="ligne" data-ligne="${nom}"><span class="k-com"># ${d.c}</span><br><span class="k-kw">var</span> ${nom} = ${t === 'string' ? `<span class="k-str">"</span>${champ}<span class="k-str">"</span>` : champ}</div>`;
 };
 const prologueHTML = () => `<div class="pro"><div class="pro-tete"><h1 id="pro-titre"></h1><span id="pro-niv" class="press"></span></div>
