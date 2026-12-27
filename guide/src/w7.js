@@ -421,10 +421,10 @@ func _unhandled_input(event: InputEvent) -> void:
     besoin: 'une connexion Internet (les modèles d\'export pèsent environ 1 Go) et l\'aide d\'un adulte.',
     etapes: [
       {t: 'Télécharge la machine à jeux', h: `<p>Il faut un « modèle d'export » : une version de Godot qui ne sait faire qu'une chose, lancer ton jeu.</p><p>Menu ${E('Editor', 'Éditeur')} → ${E('Manage Export Templates...', 'Gérer les modèles d\'export...')}.</p>
-        ${M.schema('modeles', ['Si tu lis « Offline mode », clique d\'abord ici.', 'Sous <b>Windows</b>, coche cette ligne.', 'Puis lance le téléchargement.'])}
+        ${M.schema('modeles', ['Tu lis « Offline mode » en bas de la fenêtre ? Clique d\'abord sur ' + E('Go Online', 'Passer en ligne') + '.', 'Sous <b>Windows</b>, coche cette ligne.', 'En haut à droite, ce bouton s\'allume : il lance le téléchargement.'])}
         ${info('Ça peut prendre plusieurs minutes. Le bon moment pour un goûter.')}`},
       {t: 'Un jeu pour Windows', h: `<p>Menu ${E('Project', 'Projet')} → ${E('Export...', 'Exporter...')} :</p>
-        ${M.schema('export', ['Bouton ' + E('Add...', 'Ajouter...') + ', puis choisis Windows Desktop.', 'Coche la case : tout le jeu tiendra dans <b>un seul</b> fichier.', 'Écris le nom de ton jeu.', 'Pour l\'étape suivante !'])}`},
+        ${M.schema('export', ['Bouton ' + E('Add...', 'Ajouter...') + ', puis choisis Windows Desktop.', 'Coche ' + E('Embed PCK', 'Intégrer le PCK') + ' : tout le jeu tiendra dans <b>un seul</b> fichier.', 'Fais descendre la liste et écris le nom de ton jeu dans ' + E('Product Name', 'Nom du produit') + '.', 'Pour l\'étape suivante !'])}`},
       {t: 'Fabrique ton .exe', h: `${ol(['Crée un dossier <code>MesJeux\\Export</code>.', 'Clique sur ' + E('Export Project...', 'Exporter le projet...') + ', choisis ce dossier, et écris un nom sans accents.', 'Décoche ' + E('Export With Debug', 'Exporter avec débogage') + ', puis ' + E('Save', 'Enregistrer') + '.'])}
         ${vois('un fichier <code>.exe</code> dans le dossier. Ferme Godot, double-clique dessus... 🎉 C\'est <b>ton</b> jeu !')}`},
       {t: 'Il voyage', h: `<p>Copie-le sur une clé USB et fais-le essayer à ta famille.</p>

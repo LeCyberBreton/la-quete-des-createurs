@@ -5,6 +5,7 @@ extends Area2D
 @export var salles_a_finir: int = 0            # il reste fermé avant
 
 var ferme: bool = false
+var instants: int = 0   # temps de jeu écoulé, les pauses ne comptent pas
 
 
 func _ready() -> void:
@@ -19,8 +20,13 @@ func _ready() -> void:
 		heros.position = position + Vector2(0, 26)
 
 
+func _physics_process(_delta: float) -> void:
+	instants += 1
+
+
 func _on_body_entered(body: Node2D) -> void:
-	if not body.has_method("ramasser_rubis"):
+	# Un héros posé sur la porte dès le départ ne la prend pas : il doit d'abord en sortir.
+	if instants < 10 or not body.has_method("ramasser_rubis"):
 		return
 	if ferme:
 		Aventure.raconter("ferme", true)

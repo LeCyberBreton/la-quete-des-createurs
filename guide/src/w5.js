@@ -215,10 +215,10 @@ func _on_frappe() -> void:
     fee: "Wheeee ! Sur la glace, le héros glisse et a du mal à s'arrêter. Pour savoir si une tuile est glissante, on va écrire une <b>étiquette secrète</b> directement sur les tuiles du TileSet.",
     objectifs: ['Créer une Custom Data Layer dans le TileSet', 'Lire la tuile sous les pieds du héros', 'Programmer l\'inertie avec lerp'],
     etapes: [
-      {t: 'Une étiquette secrète', h: `<p>On va écrire « ça glisse » sur certaines tuiles. Le joueur ne le verra pas, mais ton code, si.</p>${ol(['Dans une salle de givre, clique sur <code>Sol</code>, puis sur son TileSet dans l\'' + E('Inspector', 'Inspecteur') + '.', 'Ouvre ' + E('Custom Data Layers', 'Couches de données personnalisées') + '.'])}
+      {t: 'Une étiquette secrète', h: `<p>On va écrire « ça glisse » sur certaines tuiles. Le joueur ne le verra pas, mais ton code, si.</p>${ol(['Dans une salle de givre, clique sur <code>Sol</code>, puis sur le mot <b>TileSet</b> dans l\'' + E('Inspector', 'Inspecteur') + ' : une grande liste s\'ouvre dessous.', 'Ouvre ' + E('Custom Data Layers', 'Couches de données personnalisées') + '.'])}
         ${M.schema('donnee_tuile', [E('Add Element', 'Ajouter un élément') + '.', 'Son nom : <code>glissant</code>.', 'Son type : <b>bool</b>, c\'est-à-dire oui ou non.'])}`},
       {t: 'Colle-la sur la glace', h: `<p>Dans l'onglet ${E('TileSet', 'Jeu de tuiles')}, en bas, prends le mode ${E('Paint', 'Peindre')} :</p>
-        ${M.schema('peindre_glace', ['Choisis <code>glissant</code>.', 'Coche la case.', 'Clique sur ta tuile de glace.'])}
+        ${M.schema('peindre_glace', ['Ouvre cette liste et choisis <code>glissant</code>, tout en bas, sous Custom Data.', 'Coche la case.', 'Clique sur ta tuile de glace.'])}
         ${tip('Tu peux inventer d\'autres étiquettes : « degats » pour de la lave, « bruit » pour les pas dans la neige...')}`},
       {t: 'Que sentent mes pieds ?', h: `<p>Mets le node <code>Sol</code> de tes salles gelées dans le groupe <code>sol</code>. <b>Seulement</b> celles-là. Puis, dans <code>heros.gd</code> :</p>
         ${code(`
@@ -273,12 +273,12 @@ if brulure and brulure > 0:
       {t: 'Il neige !', h: `<p>Tu ne vas pas dessiner cent flocons. Godot les fabrique : ce sont des <b>particules</b>.</p>${ol(['Dans <code>heros.tscn</code>, ajoute un <b>CPUParticles2D</b> <b>sous la Camera2D</b>. Nomme-le <code>Neige</code>.', 'Mets sa ' + E('Position', 'Position') + ' sur (0, −100) : le haut de l\'écran.'])}
         ${M.schema('neige_1', ['Sous la caméra : il neige partout où tu vas.', 'Le nombre de flocons.', 'Chaque flocon vit 6 secondes.'])}
         ${vois('des petits carrés blancs tombent d\'un seul point. C\'est plutôt une fuite. On les étale !')}`},
-      {t: 'Une vraie chute de neige', h: `${M.schema('neige_2', ['Une forme : Rectangle.', 'La <b>moitié</b> de sa taille : 170 de chaque côté, plus large que l\'écran.', 'Ils tombent tout doucement.', 'Des flocons petits, et d\'autres plus gros.'])}
-        <p>Règle aussi ${E('Direction', 'Direction')} sur (0, 1), donc vers le bas, et ${E('Initial Velocity', 'Vitesse initiale')} entre 10 et 20.</p>
+      {t: 'Une vraie chute de neige', h: `${M.schema('neige_2', ['Dans ' + E('Emission Shape', 'Forme d\'émission') + ', une forme : Rectangle.', 'La <b>moitié</b> de sa taille : 170 de chaque côté, plus large que l\'écran.', 'La gravité, x = 0 et y = 8 : ils tombent tout doucement.', 'Dans ' + E('Scale', 'Échelle') + ', entre 1 et 2 : des flocons petits, et d\'autres plus gros.'])}
+        <p>Règle aussi ${E('Direction', 'Direction')} sur (0, 1), donc vers le bas, et ${E('Initial Velocity', 'Vitesse initiale')} entre 10 (<b>Velocity Min</b>) et 20 (<b>Velocity Max</b>).</p>
         ${vois('lance une salle : la neige tombe sur tout l\'écran. ❄️')}
         ${tip('Il neige aussi dans le désert ? Décoche ' + E('Emitting', 'Émission') + ', et allume-la dans tes salles de givre avec <code>$Heros/Camera2D/Neige.emitting = true</code>.')}`},
       {t: 'Une explosion d\'éclats', h: `<p>Mêmes particules, autre caractère. Crée <code>eclats.tscn</code> : un seul <b>CPUParticles2D</b> nommé <code>Eclats</code>.</p>
-        ${M.schema('eclats', ['Une seule fois, pas en boucle.', '1 : tout part en même temps. Boum !', '180 : dans toutes les directions.'])}
+        ${M.schema('eclats', ['Dans ' + E('Time', 'Temps') + ' : une seule fois, pas en boucle.', '1 : tout part en même temps. Boum !', 'Dans ' + E('Direction', 'Direction') + ', 180 : ils partent de tous les côtés.'])}
         <p>Règle ${E('Amount', 'Quantité')} sur 16, ${E('Lifetime', 'Durée de vie')} sur 0,5 et ${E('Initial Velocity', 'Vitesse initiale')} entre 40 et 80. Son script :</p>
         ${code(`
 extends CPUParticles2D
