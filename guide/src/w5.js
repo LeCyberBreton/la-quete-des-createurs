@@ -73,7 +73,8 @@ func pousser(direction: Vector2) -> void:
 `, 'GDScript', 'scripts/bloc.gd')}
         ${vois('il glisse sur la neige. Pousse-le maintenant contre un mur... Aïe, il passe à travers !')}`},
       {t: 'Le rayon invisible', h: `<p>Avant de bouger, le bloc doit regarder la case suivante. Ajoute-lui un <b>RayCast2D</b> : un ${G('rayon', 'raycast')} invisible, qui dit s'il touche quelque chose.</p>
-        ${M.schema('jeu_rayon', ['Le bloc.', 'Le rayon regarde ici : la place est prise, il ne bouge pas.'])}
+        ${M.schema('jeu_rayon', ['Le bloc que tu pousses. Le trait rouge, c\'est son rayon.', 'Il touche un autre bloc : la place est prise, il ne bouge pas.'])}
+        ${tip('Un rayon est invisible pour les joueurs. Pour le voir comme ici, coche ' + E('Visible Collision Shapes', 'Formes de collision visibles') + ' dans le menu ' + E('Debug', 'Débogage') + ', puis lance le jeu.')}
         ${code(`
 @onready var rayon: RayCast2D = $RayCast2D
 

@@ -123,9 +123,11 @@ func remplir(o: Objet, nombre: int) -> void:
     text = str(nombre) if nombre > 1 else ""
     tooltip_text = o.nom
 `, 'GDScript', 'scripts/case.gd')}
+        <p>Le nombre s'écrira sur le dessin. Pour qu'il se voie bien, ouvre ${E('Theme Overrides', 'Surcharges du thème')} : ${E('Font Outline Color', 'Couleur de contour de police')} en noir, dans ${E('Colors', 'Couleurs')}, et ${E('Outline Size', 'Taille du contour')} sur 4, dans ${E('Constants', 'Constantes')}.</p>
         ${info('On donne une carte à la case, et elle s\'habille toute seule.')}`},
       {t: 'Le sac', h: `<p>Crée <code>inventaire.tscn</code> :</p>
-        ${M.schema('sac_arbre', ['Un CanvasLayer, avec ' + E('Layer', 'Couche') + ' = 6 et ' + E('Process Mode', 'Mode de traitement') + ' = Always, comme le menu pause.', 'Une <b>GridContainer</b> : elle range les cases toute seule.', 'Un Label, pour décrire l\'objet.', 'Six cases par ligne.'])}`},
+        ${M.schema('sac_arbre', ['Un CanvasLayer, avec ' + E('Layer', 'Couche') + ' = 6 et ' + E('Process Mode', 'Mode de traitement') + ' = Always, comme le menu pause.', 'Une <b>GridContainer</b> : elle range les cases toute seule.', 'Un Label, pour décrire l\'objet.', 'Six cases par ligne.'])}
+        <p>Étire le Panel : environ <b>200 × 120</b>, au milieu de l'écran. La grille va en haut, et le Label juste en dessous.</p>`},
       {t: 'Ouvre-toi !', h: `<p>Crée l'action <code>inventaire</code> avec la touche <b>I</b>. Puis le script du sac :</p>
         ${code(`
 extends CanvasLayer
@@ -166,7 +168,7 @@ func remplir() -> void:
         c.remplir(o, Global.inventaire[id])
 `, 'GDScript', 'scripts/inventaire.gd')}
         <p>Pour essayer, triche un peu : dans le <code>_ready()</code> de ta salle, ajoute <code>Global.ajouter_objet("larme_givre", 3)</code>.</p>
-        ${M.schema('jeu_sac', ['Trois larmes de givre.', 'Le reste du sac attend.'])}
+        ${M.schema('jeu_sac', ['Trois larmes de givre. Le sac n\'a que cette case : elles apparaissent avec les objets.', 'Le Label <code>Details</code> attend que tu cliques.'])}
         ${vois('tes larmes sont dans le sac, avec ton dessin. Garde la ligne de triche pour l\'instant !')}`},
       {t: 'Clique pour tout savoir', h: `<p>À la fin de la boucle de <code>remplir</code>, ajoute :</p>
         ${code(`
@@ -217,7 +219,7 @@ func _ready() -> void:
     t.tween_property($Sprite2D, "position:y", 0.0, 0.6)
 `, 'GDScript', 'scripts/recoltable.gd')}
         ${vois('ils flottent doucement. On a tout de suite envie de les attraper.')}`},
-      {t: '« +1 Larme de givre »', h: `<p>Crée <code>texte_flottant.tscn</code> : un seul <b>Label</b>, en petit, avec un contour noir. Il monte, il s'efface, il disparaît :</p>
+      {t: '« +1 Larme de givre »', h: `<p>Crée <code>texte_flottant.tscn</code> : un seul <b>Label</b>, avec un contour noir. Il monte, il s'efface, il disparaît :</p>
         ${code(`
 extends Label
 
@@ -319,7 +321,8 @@ func fabriquer(r: Recette) -> bool:
 `, 'GDScript', 'global.gd')}
         ${info('<code>return false</code> arrête tout, tout de suite. Si la boucle va jusqu\'au bout, c\'est qu\'il ne manque rien.')}`},
       {t: 'La fenêtre de la forge', h: `<p>Crée <code>etabli_menu.tscn</code> :</p>
-        ${M.schema('menu_etabli', ['Le CanvasLayer, en mode Always. Cache-le avec l\'œil.', 'Une <b>VBoxContainer</b> : les recettes s\'y empileront.', 'Un bouton pour partir. Connecte son signal <code>pressed</code>.', 'Un son de marteau.'])}
+        ${M.schema('menu_etabli', ['Le CanvasLayer, en mode Always, avec ' + E('Layer', 'Couche') + ' = 6. Cache-le avec l\'œil.', 'Une <b>VBoxContainer</b> : les recettes s\'y empileront.', 'Un bouton pour partir. Connecte son signal <code>pressed</code>.', 'Un son de marteau.'])}
+        <p>Le Panel prend tout l'écran : clique dessus, puis sur le rond vert → ${E('Full Rect', 'Rectangle complet')}. Étire <code>Liste</code> en haut, presque aussi large que l'écran, et pose <code>Fermer</code> tout en bas.</p>
         ${code(`
 extends CanvasLayer
 
@@ -380,7 +383,7 @@ func _on_fabriquer(r: Recette) -> void:
 `, 'GDScript', 'scripts/etabli_menu.gd')}
         <p>Dans <code>etabli.tscn</code>, clique sur <code>EtabliMenu</code> et glisse ta recette dans la liste ${E('Recettes', 'Recettes')}.</p>
         ${vois('ramasse 2 larmes et 1 pierre, puis clique. CLANG ! L\'épée est dans ton sac. ⚔️')}`},
-      {t: 'Il manque quoi ?', h: `<p>Un bouton gris, d'accord, mais pourquoi ? Écris la recette dessus :</p>
+      {t: 'Il manque quoi ?', h: `<p>Un bouton gris, d'accord, mais pourquoi ? Écris dessus ce qu'il faut apporter :</p>
         ${code(`
 func texte_ingredients(r: Recette) -> String:
     var morceaux: Array[String] = []
@@ -388,11 +391,12 @@ func texte_ingredients(r: Recette) -> String:
         morceaux.append(str(r.ingredients[id]) + " " + Global.objet(id).nom)
     return ", ".join(morceaux)
 `, 'GDScript', 'scripts/etabli_menu.gd')}
-        <p>Et dans <code>remplir</code>, change la ligne du texte :</p>
+        <p>Et dans <code>remplir</code>, remplace la ligne du texte par ces deux-là. L'image montre déjà ce qu'on fabrique :</p>
         ${code(`
-        b.text = r.resultat.nom + "  ←  " + texte_ingredients(r)
+        b.text = texte_ingredients(r)
+        b.tooltip_text = r.resultat.nom   # le nom, quand la souris passe dessus
 `, 'GDScript', 'scripts/etabli_menu.gd')}
-        ${M.schema('jeu_forge', ['Tu as tout : le bouton s\'allume.', 'Il manque des herbes : il reste gris.'])}
+        ${M.schema('jeu_forge', ['Pour l\'épée, tu as tout : le bouton s\'allume.', 'Pour la potion, il manque des herbes : il reste gris.'])}
         ${vois('on sait enfin quoi chercher.')}`},
       {t: 'Ton livre de recettes', h: `<p>Quelques idées, à changer comme tu veux :</p>
         ${tbl(['Tu mets', 'Tu obtiens'], [['3 pierres de racine + 1 herbe de lune', '🛡️ Armure d\'écailles'], ['2 souffles captifs + 1 plume d\'orage', '📿 Amulette de vitesse'], ['2 herbes de lune', '🧪 2 potions']])}
@@ -728,7 +732,8 @@ func fusionner(a: Sort, b: Sort) -> Sort:
     return SORTS[id_nouveau]
 `, 'GDScript', 'global.gd')}`},
       {t: 'La fenêtre du cercle', h: `<p>Crée <code>cercle_fusion.tscn</code> :</p>
-        ${M.schema('cercle_arbre', ['Le CanvasLayer, en mode Always et caché.', 'Deux <b>OptionButton</b> : des listes où choisir.', 'Le bouton magique, et celui pour partir. Connecte leurs signaux <code>pressed</code>.', 'Le Label du résultat.', 'Des particules et un son.'])}
+        ${M.schema('cercle_arbre', ['Le CanvasLayer, en mode Always et caché, avec ' + E('Layer', 'Couche') + ' = 6.', 'Deux <b>OptionButton</b> : des listes où choisir.', 'Le bouton magique, et celui pour partir. Connecte leurs signaux <code>pressed</code>.', 'Le Label du résultat.', 'Des particules et un son.'])}
+        <p>Étire le Panel : environ <b>240 × 130</b>. Les deux listes vont en haut, côte à côte, le résultat au milieu, et les deux boutons en bas.</p>
         ${code(`
 extends CanvasLayer
 

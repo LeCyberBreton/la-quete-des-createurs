@@ -141,7 +141,7 @@ code{font-family:ui-monospace,Consolas,monospace;background:var(--soft);padding:
 /* Pixelorama */
 /* Schémas des séances */
 .sch{padding:16px 18px;background:#2a2f38;color:#d4d8e0;font:13px/1.4 "Segoe UI",system-ui,sans-serif;display:grid;gap:7px;user-select:none}
-.sch>*,.sch .s-cols>*{min-width:0}
+.sch>*{min-width:0}
 .sch.vraie{padding:14px 10px 10px 18px;background:#14151a}
 .s-vues{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:flex-start}
 .s-vue{position:relative;max-width:100%;line-height:0}
@@ -158,66 +158,28 @@ code{font-family:ui-monospace,Consolas,monospace;background:var(--soft);padding:
 .s-btn.champ{background:#1c1f26;border:1px solid #59606f;flex:1 1 150px;justify-content:start;overflow-wrap:anywhere;min-width:0}
 .s-btn.on,.s-btn.sel{background:#3b5d8f}
 .s-btn.allume{background:#2f7fe0;color:#fff}
-.s-ligne{white-space:pre;width:max-content;padding:0 6px}
-.s-ligne i{color:#7b8396;font-style:normal;display:inline-block;width:26px}
-.s-fen{background:#323844;border:1px solid #0b0c0f;border-radius:5px;width:100%;max-width:520px;justify-self:center}
-.s-titre{background:#1c1f26;padding:5px 10px;display:flex;justify-content:space-between;border-radius:5px 5px 0 0}
-.s-damier{background:repeating-conic-gradient(#8d8d99 0 25%,#7d7d89 0 50%) 0 0/16px 16px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;padding:12px;border-radius:3px}
 .s-vide{background:#15171c;min-height:56px;padding:6px 10px}
 .s-plan{position:relative;line-height:0}
 .s-plan svg{width:100%;height:auto;display:block}
 .sch .s-cadre{position:absolute;outline-offset:0}
 .s-vue .s-cadre>.num{top:-11px;left:-13px}
 .s-cadre .num{line-height:1}
-.s-jeu{position:relative;max-width:460px;width:100%;justify-self:center}
-.s-jeu p{position:absolute;left:2%;right:2%;bottom:3%;margin:0;background:#110b2b;border:2px solid #ffd84a;color:#fff;padding:6px 10px;font-family:Pixelify,sans-serif;font-size:15px;font-variant-ligatures:none}
 .s-pile{display:grid;gap:4px}
 .s-chaine{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;justify-content:center;padding:6px 0}
 .s-carte{padding:8px 14px;border-radius:6px;color:#fff;text-align:center;line-height:1.35}
-.s-dessus{position:absolute;inset:0;padding:12px 16px;display:grid;gap:8px;align-content:start;justify-items:start;color:#fff;font:15px Pixelify,sans-serif}
-.s-ligne-hud{padding:2px 6px;background:#0008;border-radius:4px}
-.s-ligne-hud svg{vertical-align:middle}
 .s-quatre{display:grid;grid-auto-rows:1fr;grid-template-columns:1fr 1fr;gap:4px;max-width:520px;width:100%;justify-self:center}
 .s-quatre .s-vide{background:#4a4335}
 .s-quatre .rep>.num{left:4px;top:4px}
-.s-centre{position:relative;width:192px;height:192px;display:grid;place-items:center;border:2px solid #fff;line-height:0}
-.s-centre>.s-marge{position:absolute;left:0;top:44px;width:46px;height:102px;background:#4fd0f055}
 .s-blanc{display:inline-block;filter:brightness(4) grayscale(.6)}
 .s-part{display:flex;gap:6px}
 .s-part>div{min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;border-radius:4px;white-space:nowrap}
-.sch .s-bulle{position:absolute;left:4%;right:4%;bottom:6%;background:#110b2b;border:2px solid #ffd84a;padding:10px 14px;font-variant-ligatures:none}
-.s-bulle>.rep:not(.num){width:max-content;padding:0 6px;max-width:100%}
 .s-sac{gap:14px 26px}
-.s-inline{display:inline-block;padding:0 4px;margin-left:10px}
-.s-nuit{background:#120a2a;padding:18px;gap:18px 26px}
-.s-faux{background:#5a2aa0;border:2px solid #62e6ff;color:#fff;padding:4px 18px;text-align:center;font:15px Pixelify,sans-serif}
-.s-titre-jeu{background:linear-gradient(#1a0d38,#5a2aa0);padding:26px 16px;display:grid;gap:20px;justify-items:center}
-.s-nom{color:#ffd84a;font:28px Pixelify,sans-serif;padding:0 10px;max-width:100%;overflow-wrap:anywhere;text-align:center}
-.s-voile,.s-centre-ecran{position:absolute!important;inset:0}
-.s-voile{background:#000a}
-.s-centre-ecran{display:grid;place-items:center;color:#fff;text-align:center;font:18px Pixelify,sans-serif}
-.s-centre-ecran .s-pile{padding:8px}
-.s-option{display:flex;gap:14px;align-items:center;justify-content:space-between;min-width:210px;color:#fff;padding:4px 10px;font:16px Pixelify,sans-serif}
-.s-option i{width:90px;height:8px;border:1px solid #fff;background:linear-gradient(90deg,#62e6ff var(--v),#1a0d38 0)}
-.s-option b{color:#4fd65a}
 .s-etage{display:flex;justify-content:space-between;align-items:center;color:#fff;padding:4px 16px;min-height:34px;border-radius:4px;width:min(320px,100%);justify-self:center}
 .s-secoue{transform:rotate(-2deg)}
-.s-fen{width:100%;box-sizing:border-box;padding:8px;display:grid;gap:5px;line-height:1.2;justify-items:start;background:#2c1554f2;border:2px solid #b07aff;border-radius:4px}
-.s-fen .s-faux{padding:3px 10px}
-.s-eteint{opacity:.55}
-.s-grille{display:grid;grid-template-columns:repeat(6,34px);gap:4px}
 .sch .s-case{position:relative;display:grid;place-items:center;height:34px;background:#3a3358;border:1px solid #8a70d0;box-sizing:border-box;font-size:22px}
 .s-case>i{position:absolute;right:2px;bottom:0;font:14px/1 Pixelify,sans-serif;color:#fff}
 .s-ombre{padding:10px;background:#c9c9d8;border-radius:6px}
 .s-ombre>svg{filter:brightness(0)}
-.s-envol{position:absolute;left:50%;top:14%;transform:translateX(-50%);width:max-content;text-shadow:1px 1px #000,-1px -1px #000}
-.sch .s-heros{position:absolute;left:42.5%;top:36%;width:8%;height:16%}
-.sch .s-runes{position:absolute;left:50%;top:36%;width:19%}
-.s-runes svg{width:100%;display:block}
-.s-attaque{display:block;transform:translateY(-8px) scale(1.1);filter:drop-shadow(0 0 8px #b07aff)}
-.s-fatigue{display:block;transform:translateY(8px) scaleY(.8);filter:hue-rotate(180deg) brightness(.75)}
-.s-titre-etoile{display:grid;gap:12px;justify-items:center;padding:16px;background:linear-gradient(#2b1a5c,#7a3a8a)}
-@media(max-width:560px){.s-pxo:not(.deux){grid-template-columns:auto minmax(0,1fr)}.s-droite{grid-column:1/3}}
 /* boîte de dialogue logicielle */
 /* schémas */
 .schema{background:var(--card);border:3px solid var(--line);border-radius:6px;margin:12px 0;padding:8px;text-align:center}
