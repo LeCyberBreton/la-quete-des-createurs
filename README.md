@@ -102,6 +102,8 @@ Copyright (C) 2026 LeCyberBreton.
   sans condition ni mention.
 - Polices Pixelify Sans et Press Start 2P : SIL Open Font License 1.1
   ([textes et auteurs](LICENSES/)).
+- Captures d'écran de Godot et de Pixelorama : logiciels sous
+  [licence MIT](LICENSES/MIT.txt).
 
 Ce guide est un projet indépendant, sans lien officiel avec Godot ni
 Pixelorama.

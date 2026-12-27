@@ -67,8 +67,12 @@ ni vérification d'âge à recueillir.
   Press Start 2P, dont le nom est réservé.
 - **GUI-043** Le fichier HTML circule seul : il DOIT contenir en tête les
   mentions de droit d'auteur, les licences et l'adresse des sources.
-- **GUI-044** Le guide NE DOIT contenir ni logo ni capture d'écran d'un
-  logiciel tiers. Les marques sont citées seulement pour désigner leur produit.
+- **GUI-044** Le guide PEUT montrer des captures d'écran de Godot et de
+  Pixelorama, deux logiciels sous licence MIT. Chaque capture DOIT venir de la
+  version citée dans le guide, être limitée à la partie utile et ne montrer ni
+  logo ni donnée personnelle. Le fichier HTML DOIT porter les mentions de
+  licence des deux logiciels. Toute autre capture d'un logiciel tiers reste
+  interdite. Les marques sont citées seulement pour désigner leur produit.
 - **GUI-045** Les exemples de code montrés aux lecteurs, solutions et points de
   contrôle compris, sont sous [CC0 1.0](../../LICENSES/CC0-1.0.txt) : chacun
   peut les reprendre dans son jeu, sans condition ni mention.

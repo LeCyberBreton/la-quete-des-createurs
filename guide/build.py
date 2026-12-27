@@ -20,6 +20,13 @@ licence = (src.parent.parent/'LICENSES'/'OFL-1.1-press-start-2p.txt').read_text(
 files['art/police-licence.txt'] = re.sub(r' \([^()\s]+@[^()\s]+\)', '', licence, count=1)
 js = f"const DEPART = {json.dumps(files, ensure_ascii=False)};\n"
 js += f"const DEPART_POLICE = '{b64('press.woff2')}';\n"
+# The screenshots, with the numbered frames drawn over them (GUI-044).
+shots = src.parent/'captures'
+marks = json.loads((shots/'reperes.json').read_text(encoding='utf-8'))
+for name, views in marks.items():
+    for i, view in enumerate(views, 1):
+        view['src'] = b64(shots/f'{name}-{i}.webp')
+js += f"const CAPTURES = {json.dumps(marks, separators=(',', ':'))};\n"
 js += '\n'.join((src/f).read_text(encoding='utf-8') for f in order)
 worlds = [w for w in ['W1','W2','W3','W4','W5','W6','W7','WB'] if f"const {w} =" in js]
 js += f"\nconst WORLDS = [{','.join(worlds)}];\n"
@@ -33,6 +40,9 @@ js += (src/'app.js').read_text(encoding='utf-8')
 # The page is shared on its own: it must carry its licenses, fonts included (GUI-043).
 ofl = (src.parent.parent/'LICENSES'/'OFL-1.1-pixelify-sans.txt').read_text(encoding='utf-8')
 ofl = ofl[ofl.index('SIL OPEN FONT LICENSE Version 1.1'):].strip()
+# The screenshots show two MIT programs: their notices travel with the page (GUI-044).
+mit = (src.parent.parent/'LICENSES'/'MIT.txt').read_text(encoding='utf-8')
+mit = mit[mit.index('Permission is hereby granted'):].strip()
 notice = f'''<!--
 La Quête des Créateurs. Copyright (C) 2026 LeCyberBreton
 Sources et licences : https://github.com/LeCyberBreton/la-quete-des-createurs
@@ -42,6 +52,13 @@ https://creativecommons.org/licenses/by-sa/4.0/
 Exemples de code montrés dans les séances : CC0 1.0, réutilisables sans condition.
 https://creativecommons.org/publicdomain/zero/1.0/
 Projet indépendant, sans lien officiel avec Godot ni Pixelorama.
+
+Captures d'écran de Godot 4.8 et de Pixelorama 1.2, sous licence MIT (texte ci-dessous) :
+- Godot Engine : Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
+  Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+- Pixelorama : Copyright (c) 2019-present Orama Interactive and contributors
+
+{mit}
 
 Polices intégrées, sous licence SIL Open Font License 1.1 (texte ci-dessous) :
 - Pixelify Sans : Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)

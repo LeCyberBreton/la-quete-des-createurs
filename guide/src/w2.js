@@ -24,6 +24,7 @@ const W2 = {
         ${M.schema('idee_ecrans', ['L\'écran que tu avais : 20 × 11 tuiles.', 'La même taille, à droite.', 'La même taille, en dessous.', 'Et le dernier coin.'])}
         ${vois('lance la salle seule avec ' + K('F6') + ' et marche vers la droite. Oups, le héros sort de l\'image ! Il lui faut une caméra.')}`},
       {t: 'La caméra qui suit', h: `${ol(['Ouvre <code>heros.tscn</code> et clique sur <code>Heros</code>.', 'Ajoute-lui un enfant (' + K('Ctrl', 'A') + ') : <b>Camera2D</b>.', 'Sauvegarde, puis relance <code>desert_1</code> avec ' + K('F6') + '.'])}
+        ${warn('Tu avais déjà posé une <code>Camera2D</code> dans une salle ? Supprime-la : une seule caméra suffit, celle du héros.')}
         ${M.schema('camera', ['La caméra, rangée sous le héros. C\'est tout !'])}
         ${vois('le héros reste au milieu, et c\'est le désert qui défile. 🎥')}
         ${info('Un node enfant suit toujours son parent. Si le héros avance, sa caméra avance aussi.')}`},
@@ -31,7 +32,7 @@ const W2 = {
         ${M.schema('lissage', ['Coche la case.', 'La vitesse : écris 6.'])}
         ${vois('la caméra glisse derrière le héros, comme un drone.')}
         ${tip('Essaie 2 (elle flotte), puis 15 (elle est pressée). Garde ce qui te plaît.')}`},
-      {t: 'Cache le vide', h: `<p>Va dans le coin en haut à gauche : la caméra montre du gris. On lui interdit d'aller plus loin.</p>${ol(['Clique sur <code>Camera2D</code> et ouvre ' + E('Limit', 'Limite') + '.', 'Écris 0 dans ' + E('Left', 'Gauche') + ' et dans ' + E('Top', 'Haut') + '.'])}
+      {t: 'Cache le vide', h: `<p>Va dans le coin en haut à gauche : la caméra montre du gris. On lui interdit d'aller plus loin.</p>${ol(['Clique sur <code>Camera2D</code> et ouvre ' + E('Limit', 'Limite') + '.', 'À la place des énormes nombres, écris 0 dans ' + E('Left', 'Gauche') + ' et dans ' + E('Top', 'Haut') + '.'])}
         ${M.schema('limites', ['Pas plus à gauche que 0.', 'Pas plus haut que 0.'])}
         ${vois('en haut à gauche, plus de gris ! En bas à droite, il y en a encore : chaque salle a une taille différente, alors on va demander à Godot de la mesurer.')}`},
       {t: 'Godot mesure la salle', h: `<p>Attache un script au premier node de <code>desert_1</code>. Nom : <code>scripts/salle.gd</code>.</p>
@@ -84,14 +85,14 @@ func _on_body_exited(body: Node2D) -> void:
     fee: "Le désert a ses propres couleurs : ocre, ambre, orange brûlé, et des ombres violettes. Aujourd'hui, tu deviens un vrai artiste avec les <b>calques</b> : comme des feuilles transparentes empilées.",
     objectifs: ['Comprendre et utiliser les calques (' + E('layers', 'calques') + ')', 'Utiliser l\'outil ' + E('Shading', 'Ombrage'), 'Créer un tileset de désert et une créature mythique'],
     etapes: [
-      {t: 'Des feuilles transparentes', h: `<p>Un calque, c'est une feuille transparente posée sur ton dessin. Si tu rates ce qu'il y a dessus, le dessin du dessous n'a rien.</p>${ol(['Dans Pixelorama, crée un dessin de <b>16 × 16</b> et remplis-le de sable avec le seau.', 'Dans la ' + E('Timeline', 'Ligne de temps') + ', ajoute un calque avec <b>＋</b>.', 'Renomme-le « Détails » (double-clic sur son nom) et dessine un petit scarabée dessus.'])}
-        ${M.schema('px_calques', ['Ajouter un calque.', 'Celui du haut est dessiné devant. Clique dessus pour travailler sur lui.', 'Celui du bas est derrière.'])}
+      {t: 'Des feuilles transparentes', h: `<p>Un calque, c'est une feuille transparente posée sur ton dessin. Si tu rates ce qu'il y a dessus, le dessin du dessous n'a rien.</p>${ol(['Dans Pixelorama, crée un dessin de <b>16 × 16</b> et remplis-le de sable avec le seau.', 'Dans la ' + E('Timeline', 'Ligne de temps') + ', ajoute un calque avec le premier bouton, la petite feuille avec un +.', 'Renomme-le « Détails » (double-clic sur son nom) et dessine un petit scarabée dessus.'])}
+        ${M.schema('px_calques', ['Ajouter un calque. La petite flèche à côté propose d\'autres sortes : pas besoin.', 'Celui du haut est dessiné devant. Clique dessus pour travailler sur lui.', 'Celui du bas est derrière.'])}
         ${vois('clique sur l\'œil 👁 des Détails : ton scarabée disparaît, le sable reste. Reclique : il revient.')}`},
-      {t: 'Les couleurs du désert', h: `${ol(['Dans le panneau ' + E('Palettes', 'Palettes') + ', crée une palette et appelle-la « Désert ».', 'Choisis une couleur, puis range-la avec <b>＋</b>.', 'Recommence avec les autres. Leurs codes : <code>#5a2a3a</code>, <code>#8a5cd0</code>, <code>#c25e14</code>, <code>#e0a050</code>, <code>#f0c070</code>, <code>#ffe0a0</code>, <code>#fff4c0</code>.'])}
+      {t: 'Les couleurs du désert', h: `${ol(['Dans le panneau ' + E('Palettes', 'Palettes') + ', clique sur la palette avec un +. Écris « Désert » dans ' + E('Name', 'Nom') + ', puis <b>OK</b>.', 'Choisis une couleur, puis range-la avec <b>＋</b>.', 'Recommence avec les autres. Leurs codes : <code>#5a2a3a</code>, <code>#8a5cd0</code>, <code>#c25e14</code>, <code>#e0a050</code>, <code>#f0c070</code>, <code>#ffe0a0</code>, <code>#fff4c0</code>.'])}
         ${M.schema('px_palette', ['Créer une nouvelle palette.', 'Y ranger la couleur choisie.'])}
         ${info('Secret d\'artiste : l\'ombre du sable n\'est pas grise. Elle est violette ou rouge foncé !')}`},
       {t: 'Des dunes en trois coups de brosse', h: `<p>L'outil ${E('Shading', 'Ombrage')} (${K('U')}) éclaircit ou assombrit les pixels que tu touches. En mode <b>Color Replace</b>, il passe d'une couleur de ta palette à la suivante.</p>
-        ${M.schema('px_ombrage', ['Le mode à choisir.'])}
+        ${M.schema('px_ombrage', ['Le mode à choisir.', 'Puis clique sur ton sable dans la palette. Sans ça, l\'outil attend.'])}
         ${vois('passe l\'outil sur ton sable : le haut des dunes brille, le bas s\'assombrit.')}`},
       {t: 'Deux tuiles, et c\'est parti', h: `<p>On commence petit, pour voir le désert dans le jeu tout de suite.</p>${ol(['Crée une toile de <b>64 × 32</b>, avec la grille de 16 × 16.', 'Remplis <b>toute</b> la toile de sable : tes huit cases sont déjà prêtes.', 'Dans la deuxième case, dessine une pierre de pyramide.', 'Exporte dans <code>art</code> : <code>tuiles_desert.png</code>.'])}
         ${tip('Pas besoin d\'un chef-d\'œuvre aujourd\'hui. Quand l\'image changera, le jeu changera aussi.')}`},

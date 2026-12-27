@@ -34,14 +34,15 @@ const W4 = {
     etapes: [
       {t: 'Choisis ton écriture', h: `${ol(['Avec un adulte, va sur <b>Google Fonts</b> et cherche « pixel ». Par exemple : <b>Pixelify Sans</b>, ou <b>Press Start 2P</b>.', 'Télécharge le fichier <code>.ttf</code>.', 'Dans Godot, crée un dossier <code>polices</code> et glisse-le dedans.'])}<p class="center" style="font-family:Pixelify;font-size:26px">Pixelify Sans</p><p class="center" style="font-family:Press;font-size:18px">Press Start 2P</p>${warn('Gratuit ne veut pas toujours dire « libre ». Ces deux-là ont une licence OFL : tu peux les mettre dans ton jeu.')}`},
       {t: 'Des lettres bien nettes', h: `<p>Godot adoucit les lettres. Pour du pixel art, c'est flou, et c'est moche. Clique sur ta police, puis va dans l'onglet ${E('Import', 'Importer')} :</p>
-        ${M.schema('import_police', [E('Antialiasing', 'Anticrénelage') + ' : None.', E('Hinting', 'Optimisation') + ' : None.', E('Subpixel Positioning', 'Positionnement sous-pixel') + ' : Disabled.', 'Valide.'])}
+        ${M.schema('import_police', [E('Antialiasing', 'Anticrénelage') + ' : None.', E('Hinting', 'Optimisation') + ' : None.', E('Subpixel Positioning', 'Positionnement sous-pixel') + ' : Disabled.', 'Clique sur ' + E('Reimport', 'Réimporter') + ', sinon rien ne change.'])}
+        ${tip('Il te manque une case ? Fais descendre la liste avec la molette.')}
         ${info('Une police pixel a une taille préférée, souvent 8 ou 16. Garde-la, ou double-la.')}`},
       {t: 'Une tenue pour tout le jeu', h: `<p>Un <b>thème</b> habille tous tes textes et tes boutons d'un coup.</p>${ol(['Clic droit sur <code>polices</code> → ' + E('Create New', 'Créer nouveau') + ' → ' + E('Resource...', 'Ressource...') + ' → <b>Theme</b>. Nom : <code>theme_jeu.tres</code>.', 'Double-clique dessus et règle ces deux cases :'])}
         ${M.schema('theme_jeu', ['Glisse ta police ici.', '8 ou 16, selon ta police.'])}`},
       {t: 'Tout le monde s\'habille', h: `<p>Menu ${E('Project', 'Projet')} → ${E('Project Settings...', 'Paramètres du projet...')} → ${E('General', 'Général')}, puis cherche <b>theme</b> :</p>
-        ${M.schema('theme_projet', ['Tape <code>theme</code> dans la recherche.', 'Choisis <code>theme_jeu.tres</code>.'])}
+        ${M.schema('theme_projet', ['Tape <code>theme</code> dans la recherche.', 'À gauche, sous GUI, clique sur <b>Theme</b>.', 'Sur la ligne <b>Custom</b>, clique sur le dossier et choisis <code>theme_jeu.tres</code>.'])}
         ${vois('lance le jeu : le compteur et les villageois ont changé d\'écriture. Un seul réglage !')}`},
-      {t: 'Des boutons à ton goût', h: `<p>Dans l'éditeur de thème, en bas, clique sur ${E('Add Type', 'Ajouter un type')} et choisis <b>Button</b>. Puis, pour chaque état, crée un <b>StyleBoxFlat</b> :</p>
+      {t: 'Des boutons à ton goût', h: `<p>Dans l'éditeur de thème, en bas, clique sur le petit <b>＋</b> à côté de <b>Type:</b> et choisis <b>Button</b>. Puis, pour chaque état, crée un <b>StyleBoxFlat</b> :</p>
         ${M.schema('jeu_boutons', [E('normal', 'normal') + ' : fond violet, bordure bleue de 1 pixel.', E('hover', 'survol') + ' : plus clair, quand la souris passe dessus.', E('pressed', 'appuyé') + ' : plus sombre, quand on clique.'])}
         ${tip('Garde des coins à 0. Des coins ronds et du pixel art, ça ne va pas ensemble.')}`}
     ],
@@ -53,12 +54,12 @@ const W4 = {
     objectifs: ['Créer une scène d\'interface (Control)', 'Utiliser le signal pressed des boutons', 'Faire de l\'écran titre la scène principale'],
     etapes: [
       {t: 'Une affiche pour ton jeu', h: `${ol(['Nouvelle scène → <b>' + E('User Interface', 'Interface utilisateur') + '</b>. Renomme le node en <code>Titre</code>.', 'Ajoute un <b>TextureRect</b> nommé <code>Fond</code> avec une belle image de 320 × 180.', 'Ajoute un <b>Label</b> nommé <code>NomDuJeu</code>, bien grand. Écris « {JEU} ».', 'Sauvegarde : <code>scenes/titre.tscn</code>.'])}
-        ${M.schema('plein_ecran', ['Choisis <code>Titre</code>, puis <code>Fond</code>.', 'Clique sur l\'icône des ancres.', 'Prends ' + E('Full Rect', 'Rectangle complet') + ' : le node remplit tout l\'écran.'])}`},
+        ${M.schema('plein_ecran', ['Clique sur <code>Fond</code>. <code>Titre</code>, lui, remplit déjà tout l\'écran.', 'Au-dessus de la vue, clique sur le rond vert avec une croix.', 'Prends le dernier carré, en bas à droite : c\'est ' + E('Full Rect', 'Rectangle complet') + '. L\'image remplit tout l\'écran.'])}`},
       {t: 'Trois boutons', h: `${ol(['Ajoute à <code>Titre</code> un <b>VBoxContainer</b> nommé <code>Boutons</code>.', 'Ajoute-lui un <b>Button</b> nommé <code>Jouer</code>, et écris « Jouer » dans ' + E('Text', 'Texte') + '.', K('Ctrl', 'D') + ' deux fois, puis change les noms et les textes : <code>Continuer</code>, <code>Quitter</code>.'])}
         ${M.schema('jeu_titre', ['Le nom de ton jeu.', 'Les trois boutons, rangés par le VBoxContainer.'])}
         ${vois(K('F6') + ' : ton écran titre. Les boutons s\'enfoncent, mais ne font rien.')}`},
       {t: 'Quitter, le plus simple', h: `<p>Attache un script à <code>Titre</code>, puis connecte le signal <code>pressed</code> de <code>Quitter</code>.</p>
-        ${M.schema('signal_bouton', ['Choisis le bouton.', 'Ce signal sonne quand on clique.'])}
+        ${M.schema('signal_bouton', ['Choisis le bouton.', '<code>pressed()</code> : ce signal sonne quand on clique.'])}
         ${code(`
 extends Control
 
@@ -90,7 +91,7 @@ func _on_jouer_pressed() -> void:
 `, 'GDScript', 'scripts/titre.gd')}
         ${vois('Jouer t\'envoie sur la carte, et l\'histoire recommence au début. <code>Continuer</code> attendra la séance 6.')}`},
       {t: 'Le premier écran', h: `<p>Ton jeu doit s'ouvrir sur ce titre.</p>
-        ${M.schema('scene_principale', ['Clic droit sur <code>titre.tscn</code>.', 'La scène qui s\'ouvre avec ' + K('F5') + '.'])}
+        ${M.schema('scene_principale', ['Clic droit sur <code>titre.tscn</code>.', 'Prends ' + E('Set as Main Scene', 'Définir comme scène principale') + ' : c\'est elle qui s\'ouvrira avec ' + K('F5') + '.'])}
         ${vois(K('F5') + ' : le titre apparaît en premier. On dirait un vrai jeu, non ? 🎬')}`},
       {t: 'Un titre qui flotte', h: `<p>Ajoute ces trois lignes à la fin de <code>_ready</code> :</p>
         ${code(`
@@ -184,9 +185,9 @@ func basculer() -> void:
     objectifs: ['Créer une animation avec l\'AnimationPlayer', 'Faire un Autoload de transition', 'L\'utiliser dans les portes'],
     etapes: [
       {t: 'Un grand voile noir', h: `${ol(['Nouvelle scène : un <b>CanvasLayer</b> nommé <code>Transition</code>. ' + E('Layer', 'Couche') + ' = 100, et ' + E('Process', 'Traitement') + ' → ' + E('Mode', 'Mode') + ' = Always.', 'Ajoute un <b>ColorRect</b> nommé <code>Voile</code>, noir, en ' + E('Full Rect', 'Rectangle complet') + '. Règle sa transparence (A) à <b>0</b>.', 'Ajoute un <b>AnimationPlayer</b>, et sauvegarde : <code>scenes/transition.tscn</code>.'])}
-        ${M.schema('voile', ['Le voile, invisible au départ.', 'Celui qui va l\'animer.', 'Ignore : le voile ne bloque pas la souris.'])}`},
-      {t: 'Deux photos, un film', h: `<p>Tu donnes le début et la fin, et l'<b>AnimationPlayer</b> invente tout ce qu'il y a entre les deux.</p>${ol(['Clique sur <code>AnimationPlayer</code>. En bas : ' + E('Animation', 'Animation') + ' → ' + E('New...', 'Nouvelle...') + '. Nom : <code>fondu</code>.', 'Règle la durée sur <b>0,3</b> seconde.', 'Clique sur <code>Voile</code>. À 0 seconde, clique sur la clé 🔑 à côté de ' + E('Color', 'Couleur') + '.', 'Va à 0,3 seconde. Mets la transparence (A) au maximum, et reclique sur la clé.'])}
-        ${M.schema('cles_fondu', ['La durée du film.', 'Première photo : invisible.', 'Dernière photo : tout noir.', 'La clé qui prend la photo.'])}
+        ${M.schema('voile', ['Le voile, invisible au départ.', 'Celui qui va l\'animer.', 'Dans ' + E('Mouse', 'Souris') + ', mets ' + E('Filter', 'Filtre') + ' sur <b>Ignore</b> : le voile ne bloque pas la souris.'])}`},
+      {t: 'Deux photos, un film', h: `<p>Tu donnes le début et la fin, et l'<b>AnimationPlayer</b> invente tout ce qu'il y a entre les deux.</p>${ol(['Clique sur <code>AnimationPlayer</code>. En bas : ' + E('Animation', 'Animation') + ' → ' + E('New...', 'Nouvelle...') + '. Nom : <code>fondu</code>.', 'Règle la durée sur <b>0,3</b> seconde.', 'Clique sur <code>Voile</code>. À 0 seconde, clique sur la petite clé, à droite de ' + E('Color', 'Couleur') + '. Si Godot demande une confirmation, réponds ' + E('Create', 'Créer') + '.', 'Va à 0,3 seconde. Mets la transparence (A) au maximum, et reclique sur la clé.'])}
+        ${M.schema('cles_fondu', ['La durée du film, à côté du petit chronomètre.', 'Première photo : invisible. Chaque photo est un petit carré de couleur.', 'Dernière photo : tout noir.', 'La clé qui prend la photo.'])}
         ${vois('appuie sur ▶ dans ce panneau : la vue devient noire en douceur.')}`},
       {t: 'Rideau !', h: `<p>Attache un script à <code>Transition</code>. Il ferme le rideau, change le décor, puis rouvre :</p>
         ${code(`
