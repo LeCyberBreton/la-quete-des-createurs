@@ -306,8 +306,9 @@ test('nothing is loaded from or sent to the network (GUI-001, GUI-010)', () => {
   for (const re of forbidden) assert.doesNotMatch(body, re);
 });
 
-test('the page carries its licenses and the address of its sources (GUI-043)', () => {
+test('the page carries its licenses and the address of its sources (GUI-043, GUI-044)', () => {
   for (const text of ['Copyright (C)', 'AGPL-3.0-only', 'CC BY-SA 4.0', 'CC0 1.0', 'SIL OPEN FONT LICENSE Version 1.1',
+    'Godot Engine contributors', 'Orama Interactive', 'Permission is hereby granted, free of charge',
     'https://github.com/LeCyberBreton/la-quete-des-createurs']) {
     assert.ok(notice.includes(text), text);
   }
@@ -412,6 +413,6 @@ test('names shared between files in biome.jsonc are still declared', () => {
     .filter((file) => file.endsWith('.js'))
     .map((file) => read(`guide/src/${file}`)).join('\n');
   const declared = new Set([...sources.matchAll(/^(?:const|let|function)\s+([\w$]+)/gm)].map((m) => m[1]));
-  for (const name of ['WORLDS', 'DEPART', 'DEPART_POLICE']) declared.add(name); // written by guide/build.py
+  for (const name of ['WORLDS', 'DEPART', 'DEPART_POLICE', 'CAPTURES']) declared.add(name); // written by guide/build.py
   assert.deepEqual(names.filter((name) => !declared.has(name)), []);
 });

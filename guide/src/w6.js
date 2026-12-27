@@ -114,7 +114,7 @@ func couleur_rarete() -> Color:
     objectifs: ['Une scène « Case » réutilisable', 'Remplir une GridContainer par le code', 'Afficher les détails d\'un objet'],
     etapes: [
       {t: 'Une case', h: `<p>Crée <code>case.tscn</code> : un seul <b>Button</b>, nommé <code>Case</code>.</p>
-        ${M.schema('case_sac', ['Une petite case carrée, de 24 sur 24.', 'L\'icône remplit la case.', 'Elle reste au milieu.'])}
+        ${M.schema('case_sac', ['Dans ' + E('Layout', 'Disposition') + ' : une petite case carrée, de 24 sur 24.', 'Dans ' + E('Icon Behavior', 'Comportement de l\'icône') + ' : l\'icône remplit la case.', 'Elle reste au milieu.'])}
         ${code(`
 extends Button
 

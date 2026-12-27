@@ -436,6 +436,7 @@ document.addEventListener('click', e => {
   }
   if (!t.closest('#pop')) $('#pop').style.display = 'none';
   const cp = t.closest('[data-copy]'); if (cp) { copyText(cp.parentElement.querySelector('code').innerText); cp.textContent = '✔ Copié'; setTimeout(() => cp.textContent = '📋 Copier', 1500); return; }
+  const lp = t.closest('[data-loupe]'); if (lp) { const g = lp.closest('.mock').querySelector('.sch').classList.toggle('grande'); lp.textContent = g ? '🔍 Réduire' : '🔍 Agrandir'; return; }
   const fold = t.closest('[data-fold]'); if (fold) { const b = fold.nextElementSibling; b.classList.toggle('hidden'); sfx('click'); return; }
   const ch = t.closest('[data-chest]'); if (ch) {
     const id = ch.dataset.chest; const s = allSessions().find(x => x.id === id); S.chests[id] = Date.now(); sfx('chest');
