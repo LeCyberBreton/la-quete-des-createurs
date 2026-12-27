@@ -1,6 +1,8 @@
 /* ===== Moteur du guide : progression, navigation, sons, recherche ===== */
 const KEY = 'quete-createurs-v1';
-const DEF_STATE = () => ({pseudo: '', fee: 'Lumi', jeu: '', xp: 0, steps: {}, done: {}, hints: {}, chests: {}, quiz: {}, badges: {}, idees: [], notes: '',
+// Version du parcours. À changer quand les séances d'un monde changent de contenu.
+const PLAN = 3;
+const DEF_STATE = () => ({plan: PLAN, pseudo: '', fee: 'Lumi', jeu: '', xp: 0, steps: {}, done: {}, hints: {}, chests: {}, quiz: {}, badges: {}, idees: [], notes: '', dessin: '',
   settings: {sound: true, vol: 0.5, theme: 'nuit', pause: true, unlockAll: false, pauseMin: 60}, parentHash: hash('1234'), stats: {tr: 0, gl: 0, days: {}, start: Date.now()}});
 function hash(s) { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return 'h' + h.toString(36); }
 // Relit une progression enregistrée ou importée : chaque valeur reprend le type
@@ -11,11 +13,19 @@ function cleanState(raw) {
   const text = (v, d) => typeof v === 'string' ? v : d;
   const flag = (v, d) => v == null ? d : Boolean(v);
   const marks = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v).map(([k, v]) => [k, num(v, 1)]));
+  // Le monde 1 a été refait autour du jeu de départ : ses anciennes coches ne
+  // correspondent plus à rien. On les retire, sauf si ce monde est déjà terminé.
+  const refait = num(src.plan, 1) < 2 && !marks(src.quiz)['1'];
+  const suivi = o => Object.fromEntries(Object.entries(marks(o)).filter(([k]) => !(refait && k.startsWith('1-'))));
+  // Les séances des mondes 2 à 7 ont été redécoupées en étapes plus courtes : on ne
+  // garde les coches que des séances terminées. Les points et les séances restent.
+  const fini = marks(src.done);
+  const etapes = o => Object.fromEntries(Object.entries(suivi(o)).filter(([k]) => num(src.plan, 1) > 2 || !/^[2-7]-/.test(k) || fini[k.split(':')[0]]));
   return {
-    pseudo: text(src.pseudo, def.pseudo), fee: text(src.fee, def.fee), jeu: text(src.jeu, def.jeu), xp: Math.max(0, num(src.xp, def.xp)),
-    steps: marks(src.steps), done: marks(src.done), hints: marks(src.hints), chests: marks(src.chests), quiz: marks(src.quiz), badges: marks(src.badges),
+    plan: PLAN, pseudo: text(src.pseudo, def.pseudo), fee: text(src.fee, def.fee), jeu: text(src.jeu, def.jeu), xp: Math.max(0, num(src.xp, def.xp)),
+    steps: etapes(src.steps), done: suivi(src.done), hints: suivi(src.hints), chests: suivi(src.chests), quiz: marks(src.quiz), badges: marks(src.badges),
     idees: (Array.isArray(src.idees) ? src.idees : []).filter(x => x && typeof x.t === 'string').map(x => ({c: text(x.c, '✨ Autre'), t: x.t, d: num(x.d, 0)})),
-    notes: text(src.notes, def.notes),
+    notes: text(src.notes, def.notes), dessin: dessinValide(src.dessin) ? src.dessin : def.dessin,
     settings: {sound: flag(set.sound, def.settings.sound), vol: Math.min(1, Math.max(0, num(set.vol, def.settings.vol))), theme: ['jour', 'nuit'].includes(set.theme) ? set.theme : def.settings.theme,
       pause: flag(set.pause, def.settings.pause), unlockAll: flag(set.unlockAll, def.settings.unlockAll), pauseMin: Math.max(10, num(set.pauseMin, def.settings.pauseMin))},
     parentHash: text(src.parentHash, def.parentHash),
@@ -24,11 +34,13 @@ function cleanState(raw) {
 }
 let S;
 try { S = cleanState(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = DEF_STATE(); }
+// Le héros redessiné dans la séance 0 remplace celui du guide sur l'accueil et le profil.
+const monHeros = () => { if (!S.dessin) return 'heros'; SPRITES.perso = rangsDessin(S.dessin); return 'perso'; };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 let parentMode = sessionStorage.getItem('parent-ok') === '1';
 const $ = (q, el = document) => el.querySelector(q);
 const $$ = (q, el = document) => [...el.querySelectorAll(q)];
-const XP = {step: 10, seance: 30, coffre: 20, boss: 100, indice: -15, duo: 50};
+const XP = {step: 10, seance: 30, coffre: 20, boss: 100, duo: 50};
 const LEVELS = [[0, 'Apprenti', '🌱'], [150, 'Écuyer', '🛡️'], [400, 'Aventurier', '🗡️'], [800, 'Explorateur', '🧭'], [1300, 'Chevalier du Pixel', '⚔️'], [2000, 'Mage du Code', '🔮'], [2900, 'Héros Légendaire', '👑'], [4000, 'Maître du Jeu', '🌟']];
 function level(xp = S.xp) {
   let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1][0]) i++;
@@ -93,8 +105,8 @@ function checkBadges() {
   }
 }
 /* ---------- Utilitaires ---------- */
-// Texte saisi par le lecteur : les guillemets aussi, car il sert dans des attributs.
-const nm = s => esc(s || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// Texte saisi par le lecteur.
+const nm = s => esc(s || '');
 function tok(html) {
   return html.replace(/\{PSEUDO\}/g, () => nm(S.pseudo || 'Héros')).replace(/\{FEE\}/g, () => nm(S.fee || 'Lumi')).replace(/\{JEU\}/g, () => nm(S.jeu || 'Mon Jeu'));
 }
@@ -148,13 +160,15 @@ PAGES.accueil = () => {
   // Séances finies, mais le boss qui ouvre la suite reste à battre.
   const boss = !next && WORLDS.find(w => w.quiz && worldUnlocked(w) && !S.quiz[w.id]);
   const L = level();
-  return `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${spriteSVG('heros', 64)}<div style="flex:1;min-width:200px"><h2 style="margin:0">Salut ${nm(S.pseudo)} !</h2><div class="muted">${L.ico} ${L.name} · ${S.xp} XP · ${Object.keys(S.done).length} séances terminées · ${Object.keys(S.badges).length} runes</div></div>
+  return `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${spriteSVG(monHeros(), 64)}<div style="flex:1;min-width:200px"><h2 style="margin:0">Salut ${nm(S.pseudo)} !</h2><div class="muted">${L.ico} ${L.name} · ${S.xp} XP · ${Object.keys(S.done).length} séances terminées · ${Object.keys(S.badges).length} runes</div></div>
     ${next ? `<a class="btn blue" href="#seance/${next.id}">▶ Continuer : ${next.w.court} ${next.num}</a>` : boss ? `<a class="btn red" href="#quiz/${boss.id}">⚔️ Affronter le boss</a>` : ''}</div>
     ${fee(next ? `Notre prochaine étape : <b>${next.titre}</b>. On y va ? Chaque séance dure environ 30 minutes. Si tu as encore de l'énergie, tu peux en enchaîner une autre !` : boss ? `Bravo, toutes les séances ouvertes sont terminées ! Il te reste à affronter <b>${boss.boss}</b>. Relis tes séances si tu veux réviser, puis lance le combat !` : `Tu as tout terminé... Tu es une véritable légende !`)}
+    <div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${spriteSVG('slime', 48)}<div style="flex:1;min-width:200px"><h2 style="margin:0">${S.steps.prologue ? 'Ton bac à sable' : 'Séance 0 : le jeu à trafiquer'}</h2><div class="muted">${S.steps.prologue ? (nbSecrets(S.steps) < SECRETS.length ? `Secrets trouvés : ${nbSecrets(S.steps)}/${SECRETS.length}. Il en reste à dénicher...` : 'Tous les secrets sont trouvés. Reviens tout casser quand tu veux.') : 'Un petit jeu, son code juste à côté, et le droit de tricher. Rien à installer.'}</div></div><a class="btn green" href="#prologue">🎮 Jouer</a></div>
     <div id="map">${mapSVG()}</div>
     <p class="center muted">Touche un monde sur la carte pour y entrer. Bats le boss d'un monde pour débloquer le suivant.</p>
     <div class="grid">${WORLDS.map(w => { const p = worldProgress(w); const un = worldUnlocked(w); return `<a class="card wcard ${un ? '' : 'locked'}" href="#monde/${w.id}" style="text-decoration:none;color:inherit;display:flex;gap:10px;align-items:center;margin:0"><div class="ic" style="background:var(--w${w.id}b)">${spriteSVG(un ? w.ico : 'cadenas', 44)}</div><div style="flex:1"><b>${w.bonus ? 'Bonus' : 'Monde ' + w.id} · ${w.nom}</b><div class="muted" style="font-size:14px">${p.d}/${p.n} séances</div><div class="prog"><i style="width:${p.pct}%"></i></div></div></a>`; }).join('')}</div>`;
 };
+PAGES.prologue = () => { setWorldColor(null); return prologueHTML(); };
 PAGES.monde = (id) => {
   const w = WORLDS.find(x => x.id == id); if (!w) return PAGES.accueil();
   setWorldColor(w);
@@ -183,14 +197,14 @@ PAGES.seance = (id) => {
   const allOk = s.etapes.every((_, k) => S.steps[`${s.id}:${k}`]);
   const hintUsed = S.hints[s.id];
   const defi = s.defi ? `<div class="card" id="defi" style="border-color:var(--wc)"><h2>🏆 Défi : ${s.defi.t}</h2>${s.defi.h}
-     <div class="row noprint"><button class="btn" data-hint="${s.id}">${hintUsed ? '🧪 Revoir l\'indice' : `🧪 Potion d'indice (${XP.indice} XP)`}</button><button class="btn ghost" data-sol="${s.id}">🔐 Solution (parent)</button></div>
+     <div class="row noprint"><button class="btn" data-hint="${s.id}">${hintUsed ? '🧪 Revoir l\'indice' : '🧪 Un indice (gratuit)'}</button><button class="btn ghost" data-sol="${s.id}">🔐 Solution (parent)</button></div>
      <div id="hint" class="${hintUsed ? '' : 'hidden'}">${tip(s.defi.indice)}</div><div id="sol" class="hidden"></div></div>` : '';
   return `${banner(w, `${w.bonus ? 'BONUS' : 'MONDE ' + w.id} · SÉANCE ${s.num}/${list.length}`, s.titre)}
     <div class="meta"><span>⏱️ ${s.duree || 30} min</span><span>✨ ${s.etapes.length * XP.step + XP.seance} XP</span>${(s.tags || []).map(t => `<span>${TAGS[t] || t}</span>`).join('')}</div>
     ${fee(s.fee)}
-    <div class="obj"><h3>🎯 Objectifs de la séance</h3>${ul(s.objectifs)}${s.besoin ? `<p><b>🎒 Il te faut :</b> ${s.besoin}</p>` : ''}</div>
+    <div class="obj"><h3>🎯 Ta mission</h3><p class="big">${s.resume}.</p>${s.besoin ? `<p><b>🎒 Il te faut :</b> ${s.besoin}</p>` : ''}</div>
     ${steps}${defi}
-    <div class="card endbox"><h2>📖 Ce que tu as appris</h2>${ul(s.bilan)}
+    <div class="card endbox"><h2>⚡ Tes nouveaux pouvoirs</h2>${ul(s.bilan)}
       ${S.done[s.id] ? `<p class="big">⭐ Séance terminée !</p>` : `<button class="btn green big" data-finish="${s.id}" ${allOk ? '' : 'disabled'}>🏁 Quête accomplie ! (+${XP.seance} XP)</button>${allOk ? '' : '<p class="muted">Coche toutes les étapes pour terminer la séance.</p>'}`}</div>
     <div class="row" style="justify-content:space-between">${prev ? `<a class="btn ghost" href="#seance/${prev.id}">◀ ${prev.num}. ${prev.titre}</a>` : `<a class="btn ghost" href="#monde/${w.id}">◀ ${w.nom}</a>`}${next ? `<a class="btn blue" href="#seance/${next.id}">${next.num}. ${next.titre} ▶</a>` : (w.quiz ? `<a class="btn red" href="#quiz/${w.id}">⚔️ Le boss ▶</a>` : '')}</div>`;
 };
@@ -256,7 +270,7 @@ PAGES.profil = () => {
   setWorldColor(null);
   const L = level();
   return `<h1>🎒 Mon profil</h1>
-  <div class="card"><div class="row">${spriteSVG('heros', 64)}<div style="flex:1"><h2 style="margin:0">${nm(S.pseudo)}</h2><div>${L.ico} <b>${L.name}</b> · ${S.xp} XP ${L.next ? `· encore ${L.next - S.xp} XP pour le niveau suivant` : ''}</div><div class="prog"><i style="width:${L.pct}%"></i></div></div></div>
+  <div class="card"><div class="row">${spriteSVG(monHeros(), 64)}<div style="flex:1"><h2 style="margin:0">${nm(S.pseudo)}</h2><div>${L.ico} <b>${L.name}</b> · ${S.xp} XP ${L.next ? `· encore ${L.next - S.xp} XP pour le niveau suivant` : ''}</div><div class="prog"><i style="width:${L.pct}%"></i></div></div></div>
     <p>🧚 Ta fée : <b>${nm(S.fee)}</b> · 🎮 Ton jeu : <b>${nm(S.jeu)}</b></p><button class="btn small ghost" id="rename">✏️ Changer les noms</button></div>
   <div class="card"><h2>🔮 Mes runes (${Object.keys(S.badges).length}/${BADGES.length})</h2><div class="badges">${BADGES.map(([id, ico, name, desc]) => `<div class="badge ${S.badges[id] ? '' : 'off'}"><div style="font-size:32px">${ico}</div><b>${name}</b>${desc}</div>`).join('')}</div></div>
   <div class="card"><h2>💡 Mon carnet d'idées</h2><p class="muted">Note ici tes idées de monstres, de niveaux, d'objets ou d'histoire. Elles sont sauvegardées avec ta progression.</p>
@@ -294,15 +308,20 @@ PAGES.parent = () => {
 function route() {
   const h = location.hash.slice(1) || 'accueil';
   const [page, arg, sub] = h.split('/');
-  const fn = PAGES[page] || PAGES.accueil;
+  // L'adresse vient du lecteur : on la compare aux pages connues, sans l'employer comme clé.
+  const [, fn] = Object.entries(PAGES).find(([nom]) => nom === page) || [null, PAGES.accueil];
   $('main').innerHTML = tok(fn(arg));
-  $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['seance', 'monde', 'quiz'].includes(page) ? 'accueil' : page)));
+  $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + (['prologue', 'seance', 'monde', 'quiz'].includes(page) ? 'accueil' : page)));
   const target = page === 'bestiaire' && arg ? (arg.startsWith('cat-') ? document.getElementById(arg) : $('#g-' + arg)) : (sub ? $('#' + sub) : null);
   if (target) setTimeout(() => target.scrollIntoView({behavior: 'smooth', block: 'start'}), 60); else window.scrollTo(0, 0);
   if (page === 'index') { const q = $('#q'); q.oninput = () => doSearch(q.value); if (sessionStorage.getItem('lastq') && !arg) { q.value = sessionStorage.getItem('lastq'); doSearch(q.value); } }
   bindPage(page); runDemos(); fitMocks();
+  // On joue d'abord : la fée ne demande un pseudo qu'à la sortie de la séance 0.
+  if (!S.pseudo && page !== 'prologue') onboarding();
 }
 function bindPage(page) {
+  if (page === 'prologue') lancerPrologue({libre: !!S.steps.prologue, auBac: () => { if (!S.steps.prologue) { S.steps.prologue = Date.now(); save(); } }, marques: S.steps, noter: cle => { S.steps[cle] = Date.now(); save(); },
+    dessin: S.dessin, garder: d => { S.dessin = d; save(); }});
   if (page === 'profil') {
     $('#rename').onclick = onboarding;
     $('#iadd').onclick = () => { const t = $('#itxt').value.trim(); if (!t) return; S.idees.push({c: $('#icat').value, t, d: Date.now()}); addXP(5, 'idée notée'); route(); };
@@ -384,7 +403,7 @@ function copyText(t) {
 }
 /* ---------- Premier lancement ---------- */
 function onboarding() {
-  modal(`<div class="center">${spriteSVG('fee', 72)}</div>${fee('Bonjour, toi ! Je suis une fée de lumière, et j\'ai un gros problème : une Éclipse avance sur le monde et efface les jeux, un par un. Pour la repousser, il faut quelqu\'un qui sache <b>créer</b>. Dessiner un héros, programmer un vrai jeu d\'aventure : je t\'apprendrai tout. Mais d\'abord... dis-moi qui tu es.')}
+  modal(`<div class="center">${spriteSVG('fee', 72)}</div>${fee(S.steps.prologue ? 'Tu triches drôlement bien. Ça tombe à pic : une Éclipse avance sur le monde et efface les jeux, un par un. Pour la repousser, il faut quelqu\'un qui sache en <b>créer</b>. Dis-moi qui tu es, et on commence !' : 'Bonjour, toi ! Je suis une fée de lumière, et j\'ai un gros problème : une Éclipse avance sur le monde et efface les jeux, un par un. Pour la repousser, il faut quelqu\'un qui sache <b>créer</b>. Dessiner un héros, programmer un vrai jeu d\'aventure : je t\'apprendrai tout. Mais d\'abord... dis-moi qui tu es.')}
    <label><b>Ton pseudo de héros</b><input type="text" id="o1" maxlength="20" value="${nm(S.pseudo)}" placeholder="Ex. : PixelKnight"></label>
    <label><b>Le nom de ta fée</b><input type="text" id="o2" maxlength="20" value="${nm(S.fee || 'Lumi')}"></label>
    <label><b>Le nom de ton futur jeu</b> <small class="muted">(tu pourras le changer plus tard)</small><input type="text" id="o3" maxlength="40" value="${nm(S.jeu)}" placeholder="Ex. : Le Mystère du Rubis perdu"></label>
@@ -401,6 +420,10 @@ function armPause() { clearTimeout(pauseT); if (!S.settings.pause) return; pause
 document.addEventListener('click', e => {
   const t = e.target;
   const go = t.closest('[data-go]'); if (go) { location.hash = go.dataset.go; sfx('page'); return; }
+  if (t.closest('[data-depart]')) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([zip(fichiersDepart({jeu: S.jeu || 'Mon jeu', pseudo: S.pseudo || 'Héros', fee: S.fee || 'Lumi', dessin: S.dessin}))], {type: 'application/zip'}));
+    a.download = 'MonJeu.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); sfx('chest'); toast('⬇️ Ton jeu est dans Téléchargements'); return;
+  }
   if (t.closest('[data-close]')) { closeModal(); return; }
   if (t.id === 'modal') { closeModal(); return; }
   const en = t.closest('.en'); if (en) { en.classList.toggle('fr'); if (en.classList.contains('fr')) { S.stats.tr++; sfx('tr'); checkBadges(); save(); } return; }
@@ -413,7 +436,6 @@ document.addEventListener('click', e => {
   }
   if (!t.closest('#pop')) $('#pop').style.display = 'none';
   const cp = t.closest('[data-copy]'); if (cp) { copyText(cp.parentElement.querySelector('code').innerText); cp.textContent = '✔ Copié'; setTimeout(() => cp.textContent = '📋 Copier', 1500); return; }
-  const zm = t.closest('[data-zoom]'); if (zm) { const m = zm.closest('.mock').cloneNode(true); m.querySelector('[data-zoom]').remove(); m.querySelectorAll('.scroll > *').forEach(x => x.style.zoom = ''); modal(`<div>${m.outerHTML}</div><p class="center"><button class="btn" data-close>Fermer</button></p>`, true); return; }
   const fold = t.closest('[data-fold]'); if (fold) { const b = fold.nextElementSibling; b.classList.toggle('hidden'); sfx('click'); return; }
   const ch = t.closest('[data-chest]'); if (ch) {
     const id = ch.dataset.chest; const s = allSessions().find(x => x.id === id); S.chests[id] = Date.now(); sfx('chest');
@@ -424,8 +446,7 @@ document.addEventListener('click', e => {
   const hb = t.closest('[data-hint]'); if (hb) {
     const id = hb.dataset.hint;
     if (S.hints[id]) { $('#hint').classList.toggle('hidden'); return; }
-    modal(`${fee(`Tu es sûr·e ? Un vrai héros essaie d'abord tout seul ! Boire la potion d'indice va te coûter <b>${-XP.indice} XP</b>. Tu peux aussi relire les étapes ou chercher dans le Grimoire.`)}<div class="row"><button class="btn" id="hok">Oui, je bois la potion</button><button class="btn green" data-close>Non, je réessaie !</button></div>`);
-    $('#hok').onclick = () => { S.hints[id] = Date.now(); closeModal(); sfx('hint'); addXP(XP.indice, 'indice utilisé'); $('#hint').classList.remove('hidden'); hb.textContent = '🧪 Revoir l\'indice'; };
+    S.hints[id] = Date.now(); save(); sfx('hint'); $('#hint').classList.remove('hidden'); hb.textContent = '🧪 Revoir l\'indice';
     return;
   }
   const sb = t.closest('[data-sol]'); if (sb) {
@@ -454,7 +475,7 @@ function init() {
   $('#bsound').onclick = () => { S.settings.sound = !S.settings.sound; save(); updTop(); sfx('click'); };
   $('#btheme').onclick = () => { S.settings.theme = S.settings.theme === 'nuit' ? 'jour' : 'nuit'; save(); updTop(); };
   $('#bsearch').onclick = () => { location.hash = '#index'; setTimeout(() => $('#q') && $('#q').focus(), 80); };
-  updTop(); route(); armPause();
-  if (!S.pseudo) onboarding();
+  updTop(); armPause();
+  if (!S.pseudo && !location.hash) location.replace('#prologue'); else route();
 }
 document.addEventListener('DOMContentLoaded', init);

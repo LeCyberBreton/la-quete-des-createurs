@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { createContext, runInContext } from 'node:vm';
+import { crc32, inflateSync } from 'node:zlib';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const page = read('guide/la-quete-des-createurs.html');
@@ -19,7 +20,9 @@ const [beforeNoticeEnd, body] = split(page, '-->');
 const [, notice] = split(beforeNoticeEnd, '<!--');
 const [script] = split(split(body, '<script>')[1], '</script>');
 const NAMES = ['WORLDS', 'GLOSS', 'CHEATS', 'SPRITES', 'DEMOS', 'PAGES', 'TAGS', 'BADGES', 'LEVELS',
-  'S', 'allSessions', 'esc', 'tok', 'hash', 'level', 'code', 'spriteSVG', 'DEF_STATE', 'paysage'];
+  'S', 'allSessions', 'esc', 'tok', 'hash', 'level', 'code', 'spriteSVG', 'DEF_STATE', 'paysage',
+  'NIVEAUX', 'TRAFIC', 'lireTrafic', 'reactionTrafic', 'SECRETS', 'nbSecrets', 'dessinValide',
+  'fichiersDepart', 'zip', 'DEPART', 'SCHEMAS', 'CK_HEROS_1'];
 
 // A browser reduced to what the script needs to load and to render its pages.
 // Each call returns a new guide, so that no test depends on another.
@@ -36,7 +39,9 @@ function loadGuide(saved = {}, session = {}) {
     window: { addEventListener() {} },
     setTimeout() {},
     clearTimeout() {},
+    atob,
     btoa,
+    TextEncoder,
   });
   return runInContext(`${script}\n;({${NAMES.join(', ')}})`, context);
 }
@@ -54,7 +59,7 @@ function renderAll() {
   const g = loadGuide({ pseudo: 'Martin', jeu: 'Test', settings: { unlockAll: true }, chests: all, hints: all, done: all });
   const pages = new Map();
   const add = (name, arg) => pages.set(arg ? `${name}/${arg}` : name, g.tok(g.PAGES[name](arg)));
-  for (const name of ['accueil', 'index', 'bestiaire', 'pense-betes', 'profil']) add(name);
+  for (const name of ['accueil', 'prologue', 'index', 'bestiaire', 'pense-betes', 'profil']) add(name);
   for (const w of g.WORLDS) {
     add('monde', String(w.id));
     if (w.quiz) add('quiz', String(w.id));
@@ -120,6 +125,24 @@ test('every picture, theme and demo exists', () => {
   }
 });
 
+test('every diagram is shown, with one sentence for each number', () => {
+  const numbers = (html) => [...html.matchAll(/class="num">(\d+)</g)].map((m) => Number(m[1])).sort();
+  const shown = new Set();
+  for (const [page, html] of pages) {
+    for (const part of html.split('data-schema="').slice(1)) {
+      const name = part.slice(0, part.indexOf('"'));
+      const [drawing, rest] = part.split('<div class="legend">');
+      shown.add(name);
+      const marks = numbers(guide.SCHEMAS[name]());
+      if (marks.length === 0) continue;
+      const sentences = rest.split('</div></div>')[0];
+      assert.deepEqual(numbers(drawing), marks, `${page}, ${name}: the drawing is cut`);
+      assert.deepEqual(numbers(sentences), marks, `${page}, ${name}: numbers and sentences differ`);
+    }
+  }
+  assert.deepEqual(Object.keys(guide.SCHEMAS).filter((name) => !shown.has(name)), []);
+});
+
 test('the menu only uses known sprites', () => {
   const icons = [...body.matchAll(/data-ico="([^"]*)"/g)].map((m) => m[1]);
   assert.equal(icons.length, 5);
@@ -165,7 +188,7 @@ test('every quiz question has one valid answer and an explanation', () => {
 
 test('the home page announces the end only once every boss is beaten', () => {
   const home = (saved) => {
-    const g = loadGuide({ pseudo: 'Martin', ...saved });
+    const g = loadGuide({ plan: 2, pseudo: 'Martin', ...saved });
     return g.tok(g.PAGES.accueil());
   };
   const finished = (list) => Object.fromEntries(list.map((s) => [s.id, 1]));
@@ -181,6 +204,47 @@ test('the home page announces the end only once every boss is beaten', () => {
   }
   assert.match(home({ done: finished(sessions), quiz: beaten(bosses) }), /Tu as tout terminé/);
   assert.doesNotMatch(home({}), /href="#quiz\//);
+});
+
+test('session 0: every level has a start, rubies and known variables', () => {
+  for (const n of guide.NIVEAUX) {
+    assert.deepEqual([...new Set([...n.plan].map((row) => row.length))], [20], n.titre);
+    assert.equal(n.plan.length, 11, n.titre);
+    const cells = [...n.plan].join('');
+    assert.match(cells, /^[#.HRS]+$/, n.titre);
+    assert.equal(cells.split('H').length, 2, n.titre);
+    if (!n.libre) assert.ok(cells.includes('R'), n.titre);
+    for (const name of n.vars) assert.ok(Object.hasOwn(guide.TRAFIC, name), `${n.titre}: ${name}`);
+    if (n.ici) assert.ok(n.vars.includes(n.ici), n.titre);
+  }
+});
+
+test('session 0: secrets are unique and counted from the saved progress', () => {
+  assert.deepEqual(duplicates([...guide.SECRETS].map((s) => s[0])), []);
+  assert.equal(guide.nbSecrets({ prologue: 1, '1-1:0': 1 }), 0);
+  const saved = loadGuide({ steps: { prologue: 1, 'secret-geant': 5 } });
+  assert.equal(saved.nbSecrets(saved.S.steps), 1);
+  assert.match(saved.PAGES.accueil(), new RegExp(`1/${guide.SECRETS.length}`));
+});
+
+test('session 0: only a drawing of 256 known colors is read back', () => {
+  const drawing = '.k'.repeat(128);
+  assert.equal(loadGuide({ dessin: drawing }).S.dessin, drawing);
+  for (const bad of ['', 'k', '?'.repeat(256), '<'.repeat(256), 5, null]) assert.equal(loadGuide({ dessin: bad }).S.dessin, '', String(bad));
+  assert.notEqual(loadGuide({ dessin: drawing }).PAGES.accueil(), loadGuide().PAGES.accueil());
+});
+
+test('session 0: typed values are read, limited or refused', () => {
+  const read = (name, text) => ({ ...guide.lireTrafic(name, text) });
+  assert.deepEqual(read('vitesse', ' 80 '), { ok: true, v: 80, trop: false });
+  assert.equal(read('taille_du_slime', '0,5').v, 0.5);
+  assert.equal(read('vitesse', '-80').v, -80);
+  assert.deepEqual(read('nombre_de_slimes', '999999'), { ok: true, v: 150, trop: true });
+  for (const text of ['', '-', 'vite', '1e9', '<b>']) assert.equal(read('vitesse', text).ok, false, text);
+  assert.deepEqual(read('traverser_les_murs', 'true'), { ok: true, v: true });
+  assert.equal(read('traverser_les_murs', 'oui').ok, false);
+  assert.equal(read('cri_du_slime', 'a'.repeat(99)).v.length, 24);
+  for (const name of Object.keys(guide.TRAFIC)) assert.ok(guide.reactionTrafic(name, guide.TRAFIC[name].v), name);
 });
 
 test('levels follow the experience points', () => {
@@ -249,6 +313,97 @@ test('the page carries its licenses and the address of its sources (GUI-043)', (
   }
 });
 
+// The starter game, with names that try to leave their quotes and a hero drawn in session 0.
+const NOMS = { jeu: 'Le "jeu" \\ $&', pseudo: 'Martin"\n', fee: 'Lumi' };
+const starter = guide.fichiersDepart({ ...NOMS, dessin: 'r'.repeat(256) });
+
+test('starter game: every file named in a scene or a script is in the archive', () => {
+  for (const [file, content] of Object.entries(starter)) {
+    if (typeof content !== 'string') continue;
+    for (const [, path] of content.matchAll(/res:\/\/([\w/.]+\.\w+)/g)) assert.ok(starter[path], `${file}: ${path}`);
+    assert.doesNotMatch(content, /NOM_D[UE]/, file);
+  }
+});
+
+test('starter game: a name cannot close its quotes', () => {
+  assert.match(starter['project.godot'], /^config\/name="Le jeu {2}\$&"$/m);
+  for (const line of starter['scripts/histoire.gd'].match(/^\t\t.*$/gm)) assert.match(line, /^\t\t"[^"\\]+",$/);
+});
+
+test('starter game: every room has a story, a way out and rubies', () => {
+  const rooms = Object.keys(starter).filter((f) => /salle_\d\.tscn$/.test(f));
+  assert.equal(rooms.length, 3);
+  for (const room of rooms) {
+    const key = starter[room].match(/^cle = "(\w+)"$/m)[1];
+    for (const moment of ['debut', 'fin']) assert.ok(starter['scripts/histoire.gd'].includes(`"${key}_${moment}": [`), key);
+    assert.match(starter[room], /vers = "res:\/\/scenes\/carte\.tscn"/, room);
+    assert.match(starter[room], /name="Rubis"/, room);
+    assert.ok(starter['scenes/carte.tscn'].includes(`vers = "res://${room}"`), room);
+  }
+});
+
+test('starter game: the pictures are valid and carry the drawing of session 0', () => {
+  const sizes = { heros_marche: [32, 48], slime: [32, 16], rubis: [64, 16], passage: [48, 16], tuiles_plaine: [64, 32] };
+  for (const [name, [width, height]] of Object.entries(sizes)) {
+    const image = Buffer.from(starter[`art/${name}.png`]);
+    assert.equal(image.subarray(1, 4).toString(), 'PNG', name);
+    const chunks = {};
+    for (let i = 8; i < image.length;) {
+      const length = image.readUInt32BE(i);
+      const body = image.subarray(i + 4, i + 8 + length);
+      assert.equal(image.readUInt32BE(i + 8 + length), crc32(body), name);
+      chunks[body.subarray(0, 4).toString()] = body.subarray(4);
+      i += length + 12;
+    }
+    assert.deepEqual([chunks.IHDR.readUInt32BE(0), chunks.IHDR.readUInt32BE(4)], [width, height], name);
+    const pixels = inflateSync(chunks.IDAT);
+    assert.equal(pixels.length, height * (1 + width * 4), name);
+    if (name === 'heros_marche') assert.deepEqual([...pixels.subarray(1, 5)], [255, 77, 94, 255]);
+  }
+});
+
+test('starter game: the archive lists every file with the right checksum', () => {
+  const archive = Buffer.from(guide.zip(starter));
+  // Godot only imports an archive that lists its folders before their files.
+  const files = ['art/', 'scenes/', 'scripts/', ...Object.keys(starter)];
+  assert.ok(Object.keys(starter).every((f) => !f.includes('/') || files.includes(`${f.split('/')[0]}/`)));
+  const end = archive.length - 22;
+  assert.equal(archive.readUInt32LE(end), 0x06054b50);
+  assert.equal(archive.readUInt16LE(end + 10), files.length);
+  let i = archive.readUInt32LE(end + 16);
+  for (const file of files) {
+    const [checksum, size, nameLength, offset] = [archive.readUInt32LE(i + 16), archive.readUInt32LE(i + 24), archive.readUInt16LE(i + 28), archive.readUInt32LE(i + 42)];
+    assert.equal(archive.subarray(i + 46, i + 46 + nameLength).toString(), file);
+    const start = offset + 30 + nameLength;
+    assert.equal(crc32(archive.subarray(start, start + size)), checksum, file);
+    i += 46 + nameLength;
+  }
+});
+
+test('starter game: the hero script is the one of the first checkpoint', () => {
+  const bare = (script) => script.replace(/^ *#.*$|\s*#.*$/gm, '').replace(/\t/g, '    ').replace(/\n\s*\n+/g, '\n').trim();
+  assert.equal(bare(guide.DEPART['scripts/heros.gd']), bare(guide.CK_HEROS_1));
+});
+
+test('a save from the former first world keeps its points but not its ticks', () => {
+  const old = { xp: 90, steps: { '1-1:0': 5, prologue: 6 }, done: { '1-1': 5, '2-1': 7 }, chests: { '1-1': 5 } };
+  const { S } = loadGuide(old);
+  assert.deepEqual([S.xp, { ...S.steps }, { ...S.done }, { ...S.chests }], [90, { prologue: 6 }, { '2-1': 7 }, {}]);
+  assert.deepEqual({ ...loadGuide({ ...old, quiz: { 1: 9 } }).S.done }, old.done);
+  assert.deepEqual({ ...loadGuide({ ...old, plan: 2 }).S.done }, old.done);
+});
+
+test('a save made before worlds 2 to 7 were redrawn only loses their open ticks', () => {
+  const old = { plan: 2, xp: 90, steps: { '1-1:0': 5, '2-1:0': 5, '3-1:0': 5 }, done: { '2-1': 7 } };
+  const { S } = loadGuide(old);
+  assert.deepEqual([S.xp, { ...S.steps }, { ...S.done }], [90, { '1-1:0': 5, '2-1:0': 5 }, { '2-1': 7 }]);
+  assert.deepEqual({ ...loadGuide({ ...old, plan: 3 }).S.steps }, old.steps);
+});
+
+test('escaped text is safe in an attribute too', () => {
+  assert.equal(guide.esc(`<b a="1" b='2'>&`), '&lt;b a=&quot;1&quot; b=&#39;2&#39;&gt;&amp;');
+});
+
 test('names shared between files in biome.jsonc are still declared', () => {
   const list = read('biome.jsonc').match(/"globals": \[([\s\S]*?)\]/)[1];
   const names = [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
@@ -257,6 +412,6 @@ test('names shared between files in biome.jsonc are still declared', () => {
     .filter((file) => file.endsWith('.js'))
     .map((file) => read(`guide/src/${file}`)).join('\n');
   const declared = new Set([...sources.matchAll(/^(?:const|let|function)\s+([\w$]+)/gm)].map((m) => m[1]));
-  declared.add('WORLDS'); // written by guide/build.py
+  for (const name of ['WORLDS', 'DEPART', 'DEPART_POLICE']) declared.add(name); // written by guide/build.py
   assert.deepEqual(names.filter((name) => !declared.has(name)), []);
 });

@@ -1,5 +1,6 @@
 /* ===== Petits outils pour écrire le contenu ===== */
-const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// Les guillemets aussi : le résultat sert parfois dans un attribut.
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 // Terme anglais cliquable -> traduction française
 const E = (en, fr) => `<span class="en" data-tr="${esc(fr)}">${en}</span>`;
 // Lien vers le Bestiaire (glossaire)
@@ -8,6 +9,7 @@ const K = (...keys) => keys.map(k => `<span class="key">${k}</span>`).join('+');
 const info = h => `<div class="info"><b>ℹ️ Bon à savoir.</b> ${h}</div>`;
 const warn = h => `<div class="warn"><b>⚠️ Attention !</b> ${h}</div>`;
 const tip = h => `<div class="tip"><b>💡 Astuce.</b> ${h}</div>`;
+const vois = h => `<div class="vois"><b>👀 Tu dois voir :</b> ${h}</div>`;
 const math = h => `<div class="math"><b>📐 Coin des maths.</b> ${h}</div>`;
 const fee = h => `<div class="dlg"><div class="who">${spriteSVG('fee',52)}<small>{FEE}</small></div><div class="box">${h}</div></div>`;
 const ol = items => `<ol class="do">${items.map(i => `<li>${i}</li>`).join('')}</ol>`;
@@ -17,7 +19,7 @@ const tbl = (head, rows) => `<div class="tw"><table class="t"><tr>${head.map(h =
 
 // Coloration syntaxique GDScript (simple)
 const GD_KW = 'extends|func|var|const|if|elif|else|for|while|in|return|and|or|not|true|false|null|self|signal|match|await|break|continue|pass|class_name|enum|static|super|is|as|preload|load';
-const GD_TY = 'int|float|bool|String|Vector2|Vector2i|Node|Node2D|Area2D|CharacterBody2D|Sprite2D|AnimatedSprite2D|Label|Timer|Array|Dictionary|Color|PackedScene|AudioStreamPlayer|Tween|Camera2D|Control|Button|FileAccess|JSON|Input|Engine|InputEvent|Marker2D|ProgressBar|DisplayServer|AudioServer|CanvasLayer|RayCast2D|StaticBody2D|TileMapLayer|ColorRect|AnimationPlayer|void';
+const GD_TY = 'int|float|bool|String|Vector2|Vector2i|Node|Node2D|Area2D|CharacterBody2D|AnimatableBody2D|Sprite2D|AnimatedSprite2D|Label|Timer|Array|Dictionary|Color|PackedScene|AudioStreamPlayer|Tween|Camera2D|Control|Button|FileAccess|JSON|Input|Engine|InputEvent|Marker2D|ProgressBar|DisplayServer|AudioServer|CanvasLayer|RayCast2D|StaticBody2D|TileMapLayer|ColorRect|AnimationPlayer|void';
 function hlGD(src) {
   const re = new RegExp(`(#[^\\n]*)|("(?:[^"\\\\]|\\\\.)*")|(@\\w+)|\\b(${GD_KW})\\b|\\b(${GD_TY})\\b|(\\$[\\w/]+|%[\\w]+)|\\b(\\d+\\.?\\d*)\\b|\\b([a-z_]\\w*)(?=\\()`, 'g');
   let out = '', last = 0, m;

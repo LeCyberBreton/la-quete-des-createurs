@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rubis.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/rubis.png" id="2"]
+
+[sub_resource type="AtlasTexture" id="image_0"]
+atlas = ExtResource("2")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="image_1"]
+atlas = ExtResource("2")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="image_2"]
+atlas = ExtResource("2")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="image_3"]
+atlas = ExtResource("2")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="images"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("image_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("image_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("image_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("image_3")
+}],
+"loop": true,
+"name": &"brille",
+"speed": 6.0
+}]
+
+[sub_resource type="CircleShape2D" id="rond"]
+radius = 7.0
+
+[node name="Rubis" type="Area2D" groups=["tresors"]]
+script = ExtResource("1")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("images")
+animation = &"brille"
+autoplay = "brille"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("rond")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

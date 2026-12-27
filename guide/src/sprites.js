@@ -402,7 +402,7 @@ const SPRITES = {
     "................"]
 };
 // Les 6 images de la marche (marche1 à marche6) : face, dos, profil. À chaque
-// image, un pied se lève d'un pixel, comme dans la séance 1-4.
+// image, un pied se lève d'un pixel, comme dans la séance 1-3.
 function leverPied(rows, x0) {
   const lift = (haut, bas) => haut.slice(0, x0) + bas.slice(x0, x0 + 8) + haut.slice(x0 + 8);
   return [...rows.slice(0, 14), lift(rows[14], rows[15]), lift(rows[15], '.'.repeat(16))];
@@ -411,7 +411,7 @@ function leverPied(rows, x0) {
   SPRITES[`marche${i * 2 + 1}`] = leverPied(SPRITES[nom], 0);
   SPRITES[`marche${i * 2 + 2}`] = leverPied(SPRITES[nom], 8);
 });
-// Le rubis pas à pas (séance 1-9) : le contour, puis le carbone et le filet d'or.
+// Le rubis pas à pas (séance 1-7) : le contour, puis le carbone et le filet d'or.
 SPRITES.rubis_etape1 = SPRITES.rubis.map(rang => rang.replace(/[^k]/g, '.'));
 SPRITES.rubis_etape2 = SPRITES.rubis.map(rang => rang.replace(/[wxRQ]/g, '.'));
 // Les 4 images du rubis animé : l'éclat traverse la pierre, puis disparaît.

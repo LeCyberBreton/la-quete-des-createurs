@@ -14,9 +14,17 @@ const W5 = {
     fee: "La neige n'est jamais vraiment blanche ! Elle est bleutée à l'ombre, et un peu jaune ou rose au soleil. Aujourd'hui, on joue avec les couleurs froides et les <b>reflets</b>.",
     objectifs: ['Une palette froide', 'Dessiner une glace brillante avec des reflets', 'Le tileset de la montagne et un bloc de glace'],
     etapes: [
-      {t: 'Une palette froide', h: `<div class="row">${['#1a2a4a', '#2a4a7a', '#5aa8e6', '#8fc8f0', '#c8e0f4', '#eef8ff', '#ffffff', '#b07aff'].map(c => `<span style="display:inline-block;width:38px;height:38px;background:${c};border:3px solid #1d1530;border-radius:4px"></span>`).join('')}</div>${info('Le violet (dernière couleur) sert pour les ombres les plus profondes et pour les cristaux magiques. Une petite touche de couleur « inattendue » rend un décor beaucoup plus vivant.')}`},
-      {t: 'Le reflet sur la glace', h: `<p>Pour qu'une surface paraisse brillante : une couleur moyenne, une ombre en bas, et 2 ou 3 pixels <b>blancs</b> en diagonale en haut à gauche. C'est le reflet de la lumière !</p>${fig(`<svg viewBox="0 0 16 16" width="128" shape-rendering="crispEdges" style="border:2px solid #1d1530"><rect width="16" height="16" fill="#8fc8f0"/><rect y="12" width="16" height="4" fill="#5aa8e6"/><rect x="12" width="4" height="16" fill="#5aa8e6"/><rect x="2" y="2" width="1" height="1" fill="#fff"/><rect x="3" y="3" width="1" height="1" fill="#fff"/><rect x="4" y="2" width="1" height="1" fill="#eef8ff"/><rect x="0" y="0" width="16" height="1" fill="#c8e0f4"/></svg>`, 'Un bloc de glace 16 × 16 : le reflet fait toute la différence')}`},
-      {t: 'Le tileset de la montagne', h: `<p>Tileset 64 × 32 : neige, neige avec traces, glace (sol glissant), roche, roche enneigée, cristal violet, plaque de pression (relâchée), plaque (enfoncée). Dessine aussi un <b>bloc de glace</b> de 16 × 16 et une porte de glace.</p>${tip('Pour la tuile de glace, ajoute des lignes diagonales légères : le joueur doit tout de suite comprendre qu\'elle est différente de la neige. En ' + E('game design', 'conception de jeu') + ', on dit qu\'une chose doit être « lisible ».')}`}
+      {t: 'Du blanc... pas si blanc', h: `<p>Regarde de la vraie neige : l'ombre est bleue, et le soleil la rend un peu jaune.</p>
+        ${M.schema('px_givre', ['Du bleu nuit au blanc : la neige et la glace.', 'Un violet surprise, pour les cristaux magiques.'])}
+        ${tip('Les codes : <code>#1a2a4a</code>, <code>#2a4a7a</code>, <code>#5aa8e6</code>, <code>#8fc8f0</code>, <code>#c8e0f4</code>, <code>#eef8ff</code>, <code>#ffffff</code>, et <code>#b07aff</code>.')}`},
+      {t: 'Trois pixels qui changent tout', h: `<p>Dessine un bloc de glace de <b>16 × 16</b> : du bleu clair, une ombre en bas et à droite. Il est un peu triste, non ? Ajoute trois pixels blancs en haut à gauche.</p>
+        ${M.schema('px_reflet', ['Un carré bleu.', 'De la glace ! Seul le reflet a changé.'])}
+        ${vois('le bloc brille. C\'est la lumière qui se reflète dessus.')}
+        <p>Exporte-le : <code>bloc_glace.png</code>. On va bientôt le pousser !</p>`},
+      {t: 'La montagne en trois tuiles', h: `${ol(['Toile de <b>64 × 32</b>, remplie de neige.', 'Change deux cases : la <b>glace</b>, avec quelques diagonales claires, et la <b>roche</b>, qui bloque.', 'Exporte <code>tuiles_givre.png</code>, ajoute-la à ton TileSet, et copie une salle pour en faire <code>givre_1.tscn</code>.'])}
+        ${vois('une première salle toute blanche, prête pour les énigmes.')}
+        ${tip('Le joueur doit voir <b>tout de suite</b> que la glace n\'est pas de la neige. Bientôt, elle glissera.')}`},
+      {t: 'Pour plus tard', h: `<p>Quand tu en auras envie, complète la planche : neige avec des traces de pas, roche enneigée, cristal violet. Et prépare deux petits dessins à part :</p>${ul(['une <b>plaque</b> de 32 × 16, avec deux images : relâchée, puis enfoncée', 'une <b>porte de glace</b> de 16 × 16'])}`}
     ],
     coffre: {t: 'Le blanc qui n\'est pas blanc', h: 'Les peintres impressionnistes, il y a plus de 100 ans, peignaient la neige avec du bleu, du violet et du rose. Les artistes pixel art utilisent la même idée !'},
     bilan: ['Ombres bleutées, touches de violet', 'Le reflet : quelques pixels blancs en haut à gauche', 'Les éléments importants doivent être lisibles']},
@@ -25,37 +33,67 @@ const W5 = {
     fee: "C'est l'énigme la plus classique des jeux d'aventure : pousser un bloc ! Il doit avancer <b>d'une case entière</b>, et seulement si la case derrière est libre. Pour vérifier, on va lancer un <b>rayon invisible</b>.",
     objectifs: ['Détecter ce que le héros touche', 'Vérifier si la case suivante est libre avec un RayCast2D', 'Faire glisser le bloc d\'une case avec un tween'],
     etapes: [
-      {t: 'La scène du bloc', h: `${ol(['Nouvelle scène : <b>StaticBody2D</b> nommé <code>Bloc</code>, avec un Sprite2D (ton bloc de glace) et un CollisionShape2D carré de <b>15 × 15</b> (un pixel de moins que la case, pour qu\'il ne frotte pas contre ses voisins).', 'Ajoute un <b>RayCast2D</b>. Il apparaît comme une flèche dans la vue 2D.', 'Place l\'origine du bloc au <b>centre</b> de la tuile.'])}${info('Un ' + G('RayCast2D', 'raycast') + ' est un rayon laser invisible : il dit s\'il touche quelque chose sur son chemin. Parfait pour regarder « est-ce qu\'il y a un mur derrière moi ? ».')}`},
-      {t: 'Le code du bloc', h: `${code(`
-extends StaticBody2D
+      {t: 'Un bloc qui a le droit de bouger', h: `${ol(['Nouvelle scène : un <b>AnimatableBody2D</b> nommé <code>Bloc</code>.', 'Ajoute ton image de glace, et un CollisionShape2D carré de <b>15 × 15</b>.', 'Sauvegarde : <code>scenes/bloc.tscn</code>.'])}
+        ${M.schema('bloc', ['Solide comme un mur, mais déplaçable.', 'Un pixel de moins que la case : il ne frotte pas ses voisins.'])}
+        ${info('Pourquoi pas un StaticBody2D, comme le coffre ? Lui, il est fait pour ne jamais bouger.')}`},
+      {t: 'Pousse !', h: `<p>Le bloc apprend à sauter d'une case :</p>
+        ${code(`
+extends AnimatableBody2D
 
 const CASE := 16
+
+func _ready() -> void:
+    sync_to_physics = false   # c'est nous qui le déplaçons
+
+func pousser(direction: Vector2) -> void:
+    position += direction * CASE
+`, 'GDScript', 'scripts/bloc.gd')}
+        <p>Et le héros regarde ce qu'il vient de cogner. Dans <code>_physics_process</code>, juste après le dernier <code>move_and_slide()</code> :</p>
+        ${code(`
+    for i in get_slide_collision_count():
+        var choc := get_slide_collision(i)
+        var objet := choc.get_collider()
+        if objet and objet.has_method("pousser"):
+            objet.pousser(direction_4(-choc.get_normal()))
+`, 'GDScript', 'heros.gd')}
+        ${fig(`<svg viewBox="0 0 260 90" width="260" style="font-family:Pixelify,sans-serif"><rect width="260" height="90" fill="#fffdf4"/>${spriteSVG('heros', 32).replace('<svg', '<svg x="40" y="28"')}<rect x="110" y="28" width="32" height="32" fill="#8fc8f0" stroke="#1d1530" stroke-width="2"/><path d="M108,20 L80,20" stroke="#e0344b" stroke-width="3" marker-end="url(#n5)"/><text x="84" y="14" font-size="10" fill="#e0344b">normale</text><path d="M146,44 L190,44" stroke="#2fa84f" stroke-width="3" marker-end="url(#n5g)"/><text x="196" y="48" font-size="10" fill="#2fa84f">poussée</text><defs><marker id="n5" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#e0344b"/></marker><marker id="n5g" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#2fa84f"/></marker></defs></svg>`, 'La normale pointe du bloc vers toi. On pousse dans l\'autre sens, d\'où le signe moins')}
+        ${vois('fonce dans le bloc : hop, une case plus loin.')}`},
+      {t: 'Il glisse en douceur', h: `<p>Un bloc qui se téléporte, c'est bizarre. Fais-le glisser avec un tween :</p>
+        ${code(`
 var en_mouvement: bool = false
-@onready var rayon: RayCast2D = $RayCast2D
 
 func pousser(direction: Vector2) -> void:
     if en_mouvement:
         return
-    # On regarde une case plus loin, dans la direction de la poussée
-    rayon.target_position = direction * CASE
-    rayon.force_raycast_update()
-    if rayon.is_colliding():
-        return            # un mur ou un autre bloc : impossible !
     en_mouvement = true
     var t := create_tween()
     t.tween_property(self, "position", position + direction * CASE, 0.25)
     await t.finished
     en_mouvement = false
-`, 'GDScript', 'scripts/bloc.gd')}`},
-      {t: 'Le héros pousse', h: `<p>Après <code>move_and_slide()</code>, le héros peut demander « qu'est-ce que je viens de toucher ? ». Ajoute dans <code>_physics_process</code>, juste après <code>move_and_slide()</code> :</p>${code(`
-    for i in get_slide_collision_count():
-        var choc := get_slide_collision(i)
-        var objet := choc.get_collider()
-        if objet and objet.has_method("pousser"):
-            # La normale pointe du bloc vers le héros : on pousse dans l'autre sens
-            objet.pousser(direction_4(-choc.get_normal()))
-`, 'GDScript', 'heros.gd')}${math('La <b>normale</b> d\'une collision est une flèche perpendiculaire à la surface touchée. Si tu touches le côté gauche d\'un bloc, la normale pointe vers la gauche (vers toi), donc −normale pointe vers la droite : c\'est la direction de poussée !')}${fig(`<svg viewBox="0 0 260 90" width="260" style="font-family:Pixelify,sans-serif"><rect width="260" height="90" fill="#fffdf4"/>${spriteSVG('heros', 32).replace('<svg', '<svg x="40" y="28"')}<rect x="110" y="28" width="32" height="32" fill="#8fc8f0" stroke="#1d1530" stroke-width="2"/><path d="M108,20 L80,20" stroke="#e0344b" stroke-width="3" marker-end="url(#n5)"/><text x="84" y="14" font-size="10" fill="#e0344b">normale</text><path d="M146,44 L190,44" stroke="#2fa84f" stroke-width="3" marker-end="url(#n5g)"/><text x="196" y="48" font-size="10" fill="#2fa84f">poussée</text><defs><marker id="n5" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#e0344b"/></marker><marker id="n5g" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#2fa84f"/></marker></defs></svg>`, 'La poussée est l\'inverse de la normale')}`},
-      {t: 'Une première énigme', h: `${ol(['Construis une salle avec 2 ou 3 blocs qui bloquent un passage.', 'Le joueur doit les pousser dans le bon ordre pour passer.', 'Attention aux blocs coincés dans un coin : ils ne peuvent plus bouger ! Ajoute une statue de « réinitialisation » qui recharge la salle (<code>get_tree().reload_current_scene()</code>).'])}${tip('Teste ton énigme en essayant de la <b>rater</b> exprès. Si on peut se bloquer définitivement, il faut un moyen de recommencer.')}`}
+`, 'GDScript', 'scripts/bloc.gd')}
+        ${vois('il glisse sur la neige. Pousse-le maintenant contre un mur... Aïe, il passe à travers !')}`},
+      {t: 'Le rayon invisible', h: `<p>Avant de bouger, le bloc doit regarder la case suivante. Ajoute-lui un <b>RayCast2D</b> : un ${G('rayon', 'raycast')} invisible, qui dit s'il touche quelque chose.</p>
+        ${M.schema('jeu_rayon', ['Le bloc.', 'Le rayon regarde ici : la place est prise, il ne bouge pas.'])}
+        ${code(`
+@onready var rayon: RayCast2D = $RayCast2D
+
+func pousser(direction: Vector2) -> void:
+    if en_mouvement:
+        return
+    rayon.target_position = direction * CASE
+    rayon.force_raycast_update()
+    if rayon.is_colliding():
+        return            # un mur ou un autre bloc : impossible
+    en_mouvement = true
+    var t := create_tween()
+    t.tween_property(self, "position", position + direction * CASE, 0.25)
+    await t.finished
+    en_mouvement = false
+`, 'GDScript', 'scripts/bloc.gd')}
+        ${vois('devant un mur, le bloc refuse de bouger. Deux blocs collés aussi.')}`},
+      {t: 'Ta première énigme', h: `<p>Place deux ou trois blocs dans un couloir. Il faut les pousser dans le bon ordre pour passer.</p>
+        ${warn('Un bloc coincé dans un coin ne sortira plus jamais. Pose une statue qui recommence la salle, avec <code>get_tree().reload_current_scene()</code>, ou laisse le joueur sortir et revenir.')}
+        ${tip('Essaie de <b>rater</b> ton énigme exprès. Si tu restes bloqué pour toujours, le joueur aussi.')}`}
     ],
     defi: {t: 'Pousser seulement en insistant', h: '<p>Actuellement, le bloc bouge dès qu\'on le frôle. Fais en sorte qu\'il faille <b>pousser pendant 0,3 seconde</b> avant qu\'il avance (comme dans les vrais jeux).</p>', indice: 'Dans le héros, compte le temps passé à toucher un bloc (variable augmentée de <code>delta</code>), remets-la à 0 quand on ne touche rien, et n\'appelle <code>pousser</code> que si elle dépasse 0,3.', solution: code(`
 var temps_poussee: float = 0.0
@@ -83,9 +121,21 @@ else:
     fee: "Pose un bloc sur une plaque... et une porte s'ouvre au loin ! Tu vas relier des objets entre eux directement depuis l'Inspector. C'est comme brancher des fils électriques entre une sonnette et une lampe.",
     objectifs: ['Une plaque qui compte ce qui est posé dessus', 'Un signal personnalisé « change »', 'Une porte qui écoute plusieurs plaques'],
     etapes: [
-      {t: 'La plaque de pression', h: `<p>Scène <code>plaque.tscn</code> : Area2D + Sprite2D (2 images côte à côte : relâchée / enfoncée, avec ${E('Hframes', 'Images horizontales')} = 2) + CollisionShape2D un peu plus petit qu'une case. Dans son ${E('Collision Mask', 'Masque')}, coche <b>1</b> (les blocs, qui sont sur la couche « monde ») <b>et 2</b> (le héros) : la plaque doit sentir les deux !</p>${code(`
+      {t: 'Une plaque qui s\'enfonce', h: `${ol(['Nouvelle scène : un <b>Area2D</b> nommé <code>Plaque</code>.', 'Ajoute un Sprite2D avec tes deux images, et une forme un peu plus petite qu\'une case.', 'Connecte <code>body_entered</code> et <code>body_exited</code>.'])}
+        ${M.schema('plaque', ['L\'image contient deux dessins.', 'Elle sent les blocs (étage 1) et le héros (étage 2).'])}
+        ${code(`
 extends Area2D
 
+func _on_body_entered(_body: Node2D) -> void:
+    $Sprite2D.frame = 1
+
+func _on_body_exited(_body: Node2D) -> void:
+    $Sprite2D.frame = 0
+`, 'GDScript', 'scripts/plaque.gd')}
+        ${vois('marche dessus : elle s\'enfonce. Descends : elle remonte.')}`},
+      {t: 'Et à deux dessus ?', h: `<p>Pousse un bloc sur la plaque, monte aussi, puis descends. Elle remonte... alors que le bloc est encore là ! La solution : <b>compter</b>.</p>
+        ${M.schema('idee_compter', ['Personne : relâchée.', 'Le bloc arrive : enfoncée.', 'Toi aussi : toujours enfoncée.', 'Tu pars : il reste le bloc. Enfoncée !'])}
+        ${code(`
 signal change(active: bool)
 var nb_dessus: int = 0
 var active: bool = false
@@ -104,25 +154,11 @@ func mettre_a_jour() -> void:
     $Sprite2D.frame = 1 if active else 0
     if active != avant:
         change.emit(active)
-`, 'GDScript', 'scripts/plaque.gd')}${info('Pourquoi compter au lieu d\'un simple vrai/faux ? Si le héros ET un bloc sont sur la plaque, et que le héros part, la plaque doit rester enfoncée. Avec un compteur, c\'est automatique !')}`},
-      {t: 'La porte de glace', h: `${code(`
+`, 'GDScript', 'scripts/plaque.gd')}
+        ${vois('le bloc tient la plaque enfoncée, même quand tu pars. En plus, elle sonne : une porte va pouvoir l\'écouter.')}`},
+      {t: 'Une porte de glace', h: `<p>Crée <code>porte_glace.tscn</code> : un <b>StaticBody2D</b> nommé <code>PorteGlace</code>, ton image et une forme. Elle sait s'ouvrir et se fermer :</p>
+        ${code(`
 extends StaticBody2D
-
-@export var plaques: Array[Area2D] = []   # on les choisit dans l'Inspector !
-
-func _ready() -> void:
-    for p in plaques:
-        p.change.connect(_on_plaque_change)
-
-func _on_plaque_change(_active: bool) -> void:
-    var toutes := true
-    for p in plaques:
-        if not p.active:
-            toutes = false
-    if toutes:
-        ouvrir()
-    else:
-        fermer()
 
 func ouvrir() -> void:
     create_tween().tween_property(self, "modulate:a", 0.15, 0.2)
@@ -131,9 +167,29 @@ func ouvrir() -> void:
 func fermer() -> void:
     create_tween().tween_property(self, "modulate:a", 1.0, 0.2)
     $CollisionShape2D.set_deferred("disabled", false)
-`, 'GDScript', 'scripts/porte_glace.gd')}`},
-      {t: 'Brancher dans l\'Inspector', h: `${ol(['Place 2 plaques et une porte dans ta salle.', 'Sélectionne la porte. Dans l\'' + E('Inspector', 'Inspecteur') + ', ' + E('Plaques', 'Plaques') + ' → ' + E('Add Element', 'Ajouter un élément') + ' deux fois.', 'Pour chaque case, clique sur ' + E('Assign...', 'Assigner...') + ' et choisis une plaque.'])}${M.godot({tree: [['Node2D', 'Givre3', 0, 'script'], ['TileMapLayer', 'Sol', 1], ['StaticBody2D', 'Bloc', 1, 'scene'], ['StaticBody2D', 'Bloc2', 1, 'scene'], ['Area2D', 'PlaqueA', 1, 'scene'], ['Area2D', 'PlaqueB', 1, 'scene'], ['StaticBody2D', 'PorteGlace', 1, 'scene sel'], ['CharacterBody2D', 'Heros', 1, 'scene']], sceneTab: 'givre_3', insp: {type: 'StaticBody2D', name: 'PorteGlace', props: [['#', 'porte_glace.gd'], ['Plaques', 'Array[Area2D] (size 2)', true], ['  0', '🔗 PlaqueA'], ['  1', '🔗 PlaqueB']]}, hl: ['inspector'], notes: ['La porte connaît ses deux plaques : il suffit de les choisir dans la liste.']})}`},
-      {t: 'Une énigme à deux plaques', h: `<p>Construis une salle où il faut poser <b>deux blocs</b> sur <b>deux plaques</b> pour ouvrir la porte. Le héros peut se tenir sur une plaque, mais il ne peut pas être sur les deux à la fois !</p>${tip('Une énigme réussie donne un petit « eurêka ! » au joueur. Le secret : que la solution soit surprenante mais logique. Teste-la sur ton parent !')}`}
+`, 'GDScript', 'scripts/porte_glace.gd')}
+        ${info('Ouverte, elle devient presque transparente et ne bloque plus. Elle n\'est pas supprimée, pour pouvoir se refermer.')}`},
+      {t: 'Branche les fils', h: `<p>La porte écoute une liste de plaques. Elle s'ouvre si elles sont <b>toutes</b> enfoncées :</p>
+        ${code(`
+@export var plaques: Array[Area2D] = []
+
+func _ready() -> void:
+    for p in plaques:
+        p.change.connect(_on_plaque_change)
+
+func _on_plaque_change(_active: bool) -> void:
+    for p in plaques:
+        if not p.active:
+            fermer()      # il en manque une
+            return
+    ouvrir()
+`, 'GDScript', 'scripts/porte_glace.gd')}
+        <p>Pose deux plaques et la porte dans ta salle. Clique sur la porte :</p>
+        ${M.schema('fils', [E('Add Element', 'Ajouter un élément') + ', deux fois.', 'La première plaque.', 'La deuxième.'])}
+        ${vois('un bloc sur chaque plaque : la porte fond. Retire un bloc : elle se referme.')}`},
+      {t: 'Invente une énigme', h: `${M.schema('jeu_enigme', ['Deux blocs à pousser.', 'Deux plaques à enfoncer.', 'La porte, qui attend.'])}
+        <p>Le héros ne peut pas être sur deux plaques à la fois : il a besoin des blocs. À toi de les cacher, ou de les placer au mauvais endroit.</p>
+        ${tip('Commence par une salle toute simple : un bloc, une plaque. Le joueur comprend la règle tout seul, sans rien lire. Ensuite, complique.')}`}
     ],
     defi: {t: 'La porte minutée', h: '<p>Crée un <b>interrupteur à frapper</b> avec l\'épée : il ouvre une porte pendant <b>5 secondes</b> seulement. Il faut courir !</p>', indice: 'L\'interrupteur a une fonction <code>subir_coup()</code> (l\'épée l\'appelle déjà). Il émet un signal ; la porte s\'ouvre, démarre un Timer de 5 s, puis se referme sur <code>timeout</code>.', solution: code(`
 # interrupteur.gd (StaticBody2D)
@@ -159,26 +215,41 @@ func _on_frappe() -> void:
     fee: "Wheeee ! Sur la glace, le héros glisse et a du mal à s'arrêter. Pour savoir si une tuile est glissante, on va écrire une <b>étiquette secrète</b> directement sur les tuiles du TileSet.",
     objectifs: ['Créer une Custom Data Layer dans le TileSet', 'Lire la tuile sous les pieds du héros', 'Programmer l\'inertie avec lerp'],
     etapes: [
-      {t: 'Une donnée « glissant » sur les tuiles', h: `${ol(['Sélectionne le TileMapLayer <code>Sol</code> et ouvre son TileSet dans l\'' + E('Inspector', 'Inspecteur') + '.', E('Custom Data Layers', 'Couches de données personnalisées') + ' → ' + E('Add Element', 'Ajouter un élément') + '. Nom : <code>glissant</code>, ' + E('Type', 'Type') + ' : <b>bool</b>.', 'Dans l\'onglet ' + E('TileSet', 'Jeu de tuiles') + ' du bas, mode ' + E('Paint', 'Peindre') + ', choisis ' + E('Custom Data', 'Données personnalisées') + ' → <code>glissant</code>, coche la case et clique sur tes tuiles de glace.'])}${info('Tu peux inventer toutes les données que tu veux : « degats » (lave), « vitesse » (boue), « bruit » (le son des pas)... Chaque tuile devient « intelligente » !')}`},
-      {t: 'Lire la tuile sous les pieds', h: `<p>Ajoute le TileMapLayer <code>Sol</code> de chaque salle au groupe <code>sol</code>. Puis, dans <code>heros.gd</code> :</p>${code(`
+      {t: 'Une étiquette secrète', h: `<p>On va écrire « ça glisse » sur certaines tuiles. Le joueur ne le verra pas, mais ton code, si.</p>${ol(['Dans une salle de givre, clique sur <code>Sol</code>, puis sur son TileSet dans l\'' + E('Inspector', 'Inspecteur') + '.', 'Ouvre ' + E('Custom Data Layers', 'Couches de données personnalisées') + '.'])}
+        ${M.schema('donnee_tuile', [E('Add Element', 'Ajouter un élément') + '.', 'Son nom : <code>glissant</code>.', 'Son type : <b>bool</b>, c\'est-à-dire oui ou non.'])}`},
+      {t: 'Colle-la sur la glace', h: `<p>Dans l'onglet ${E('TileSet', 'Jeu de tuiles')}, en bas, prends le mode ${E('Paint', 'Peindre')} :</p>
+        ${M.schema('peindre_glace', ['Choisis <code>glissant</code>.', 'Coche la case.', 'Clique sur ta tuile de glace.'])}
+        ${tip('Tu peux inventer d\'autres étiquettes : « degats » pour de la lave, « bruit » pour les pas dans la neige...')}`},
+      {t: 'Que sentent mes pieds ?', h: `<p>Mets le node <code>Sol</code> de tes salles gelées dans le groupe <code>sol</code>. <b>Seulement</b> celles-là. Puis, dans <code>heros.gd</code> :</p>
+        ${code(`
 func sur_la_glace() -> bool:
     var sol := get_tree().get_first_node_in_group("sol") as TileMapLayer
     if sol == null:
         return false
-    # On transforme la position du héros en numéro de case
+    # De la position en pixels au numéro de la case
     var case_sol := sol.local_to_map(sol.to_local(global_position))
     var donnees := sol.get_cell_tile_data(case_sol)
     return donnees != null and donnees.get_custom_data("glissant")
-`, 'GDScript', 'heros.gd')}${math('<code>local_to_map()</code> fait l\'inverse d\'une multiplication par 16 : un héros en x = 50 pixels est dans la case 50 ÷ 16 = 3 (on garde la partie entière). C\'est une <b>division entière</b>.')}`},
-      {t: 'L\'inertie', h: `<p>Remplace la ligne <code>velocity = direction * vitesse + recul</code> par :</p>${code(`
+`, 'GDScript', 'heros.gd')}
+        <p>Pour vérifier, ajoute cette ligne au début de <code>_physics_process</code> :</p>
+        ${code(`
+    modulate = Color.CYAN if sur_la_glace() else Color.WHITE
+`, 'GDScript', 'heros.gd')}
+        ${vois('le héros devient bleu dès qu\'il touche la glace. Ça marche ? Efface la ligne de test.')}
+        ${math('Un héros à 50 pixels est dans la case 50 ÷ 16 = 3. On garde seulement la partie entière.')}`},
+      {t: 'Wheeee !', h: `<p>Sur la glace, le héros veut s'arrêter, mais il n'y arrive pas tout de suite. Remplace la ligne <code>velocity = direction * vitesse + recul</code> par :</p>
+        ${code(`
     var cible_vitesse := direction * vitesse
     if sur_la_glace():
-        # Sur la glace : on se rapproche TRÈS lentement de la vitesse voulue
         velocity = velocity.lerp(cible_vitesse, 0.03) + recul
     else:
         velocity = cible_vitesse + recul
-`, 'GDScript', 'heros.gd')}${math('<code>lerp(cible, 0.03)</code> veut dire « fais 3 % du chemin vers la cible ». À chaque image, on se rapproche un peu, mais jamais d\'un coup. Résultat : on démarre doucement et on glisse longtemps avant de s\'arrêter. Essaie 0,1 (un peu glissant) ou 0,01 (patinoire de l\'extrême) !')}`},
-      {t: 'Une énigme de glisse', h: `<p>Construis un « lac gelé » où le héros glisse jusqu'à toucher un rocher. Le joueur doit trouver le bon chemin de rocher en rocher pour atteindre la sortie.</p>${tip('Pour une vraie énigme de glisse (où l\'on ne peut pas tourner en glissant), on peut bloquer la direction pendant la glissade. Mais commence par la version simple !')}`}
+`, 'GDScript', 'heros.gd')}
+        ${vois('prends de l\'élan, lâche la touche... et tu glisses jusqu\'au mur. ⛸️')}
+        ${math('<code>lerp(cible, 0.03)</code> fait 3 % du chemin à chaque image. Essaie 0,1 : ça glisse un peu. 0,01 : bonne chance.')}`},
+      {t: 'Le lac gelé', h: `<p>Peins un grand lac de glace avec quelques rochers. Il faut rebondir de rocher en rocher pour atteindre la sortie.</p>
+        ${M.schema('jeu_lac', ['Le départ.', 'Un rocher pour s\'arrêter.', 'La sortie, juste à côté d\'un autre rocher.'])}
+        ${tip('Ajoute un slime au milieu. Voilà, c\'est diabolique.')}`}
     ],
     defi: {t: 'La lave qui brûle', h: '<p>Ajoute une donnée <code>degats</code> (type <b>int</b>) aux tuiles. Une tuile de lave (ou d\'eau glacée) avec <code>degats = 1</code> blesse le héros quand il marche dessus.</p>', indice: 'Écris une fonction <code>donnee_sol(nom: String)</code> qui renvoie la donnée personnalisée de la tuile sous le héros. Dans <code>_physics_process</code>, si elle est plus grande que 0, appelle <code>prendre_degats()</code> (l\'invincibilité évite de mourir en une seconde).', solution: code(`
 func donnee_sol(nom: String) -> Variant:
@@ -199,16 +270,39 @@ if brulure and brulure > 0:
     fee: "Des milliers de flocons qui tombent doucement... Ce n'est pas toi qui vas les dessiner un par un ! Les <b>particules</b> sont des petites images que Godot fait naître, bouger et disparaître tout seul.",
     objectifs: ['Créer une chute de neige avec CPUParticles2D', 'Une explosion d\'éclats quand un ennemi meurt', 'Comprendre les réglages principaux'],
     etapes: [
-      {t: 'La neige qui tombe', h: `${ol(['Dans <code>heros.tscn</code>, ajoute un <b>CPUParticles2D</b> comme enfant de la <b>Camera2D</b> (comme ça, il neige partout où va la caméra). Nomme-le <code>Neige</code>.', 'Place-le en haut de l\'écran : position (0, −100).', 'Réglages dans l\'' + E('Inspector', 'Inspecteur') + ' :'])}${tbl(['Réglage', 'Valeur', 'Ce que ça fait'], [[E('Amount', 'Quantité'), '80', 'le nombre de flocons en même temps'], [E('Lifetime', 'Durée de vie'), '6', 'chaque flocon vit 6 secondes'], [E('Emission Shape', 'Forme d\'émission'), 'Rectangle, puis ' + E('Rect Extents', 'Demi-taille du rectangle') + ' = (170, 2)', 'les flocons naissent sur toute la largeur. Attention : on donne la <b>moitié</b> de la taille (170 × 2 = 340 pixels, un peu plus que l\'écran de 320)'], [E('Direction', 'Direction'), '(0, 1)', 'vers le bas'], [E('Spread', 'Dispersion'), '20', 'un peu de hasard dans la direction'], [E('Gravity', 'Gravité'), '(0, 8)', 'ils tombent doucement'], [E('Initial Velocity', 'Vitesse initiale'), '10 à 20', 'leur vitesse de départ'], [E('Scale Amount', 'Taille'), '1 à 2', 'des flocons de tailles différentes'], [E('Color', 'Couleur'), 'blanc', '—']])}${info('Si tu laisses ' + E('Texture', 'Texture') + ' vide, chaque particule est un petit carré : parfait pour de la neige pixel art ! Pour des flocons plus jolis, dessine un flocon de 3 × 3 pixels.')}`},
-      {t: 'Des éclats quand un ennemi meurt', h: `<p>Scène <code>eclats.tscn</code> : un CPUParticles2D avec ${E('One Shot', 'Une seule fois')} coché, ${E('Explosiveness', 'Explosivité')} = 1 (toutes les particules partent en même temps), ${E('Amount', 'Quantité')} = 16, ${E('Spread', 'Dispersion')} = 180 (dans toutes les directions), ${E('Initial Velocity', 'Vitesse initiale')} = 40 à 80, ${E('Lifetime', 'Durée de vie')} = 0,5.</p>${code(`
+      {t: 'Il neige !', h: `<p>Tu ne vas pas dessiner cent flocons. Godot les fabrique : ce sont des <b>particules</b>.</p>${ol(['Dans <code>heros.tscn</code>, ajoute un <b>CPUParticles2D</b> <b>sous la Camera2D</b>. Nomme-le <code>Neige</code>.', 'Mets sa ' + E('Position', 'Position') + ' sur (0, −100) : le haut de l\'écran.'])}
+        ${M.schema('neige_1', ['Sous la caméra : il neige partout où tu vas.', 'Le nombre de flocons.', 'Chaque flocon vit 6 secondes.'])}
+        ${vois('des petits carrés blancs tombent d\'un seul point. C\'est plutôt une fuite. On les étale !')}`},
+      {t: 'Une vraie chute de neige', h: `${M.schema('neige_2', ['Une forme : Rectangle.', 'La <b>moitié</b> de sa taille : 170 de chaque côté, plus large que l\'écran.', 'Ils tombent tout doucement.', 'Des flocons petits, et d\'autres plus gros.'])}
+        <p>Règle aussi ${E('Direction', 'Direction')} sur (0, 1), donc vers le bas, et ${E('Initial Velocity', 'Vitesse initiale')} entre 10 et 20.</p>
+        ${vois('lance une salle : la neige tombe sur tout l\'écran. ❄️')}
+        ${tip('Il neige aussi dans le désert ? Décoche ' + E('Emitting', 'Émission') + ', et allume-la dans tes salles de givre avec <code>$Heros/Camera2D/Neige.emitting = true</code>.')}`},
+      {t: 'Une explosion d\'éclats', h: `<p>Mêmes particules, autre caractère. Crée <code>eclats.tscn</code> : un seul <b>CPUParticles2D</b> nommé <code>Eclats</code>.</p>
+        ${M.schema('eclats', ['Une seule fois, pas en boucle.', '1 : tout part en même temps. Boum !', '180 : dans toutes les directions.'])}
+        <p>Règle ${E('Amount', 'Quantité')} sur 16, ${E('Lifetime', 'Durée de vie')} sur 0,5 et ${E('Initial Velocity', 'Vitesse initiale')} entre 40 et 80. Son script :</p>
+        ${code(`
 extends CPUParticles2D
 
 func _ready() -> void:
     emitting = true
-    await finished       # quand toutes les particules ont disparu...
-    queue_free()         # ... on supprime l'effet
-`, 'GDScript', 'scripts/eclats.gd')}<p>Fais-la apparaître dans <code>mourir()</code> des ennemis, comme le butin.</p>`},
-      {t: 'Une courbe pour disparaître en douceur', h: `<p>Dans ${E('Color', 'Couleur')}, utilise ${E('Color Ramp', 'Dégradé de couleur')} → ${E('New Gradient', 'Nouveau dégradé')} : blanc opaque au début, blanc transparent à la fin. Les éclats s'effacent au lieu de disparaître d'un coup.</p>${tip('Les particules sont parfaites pour : la poussière quand on court, les étincelles d\'une épée, la fumée d\'une cheminée, les bulles sous l\'eau, la magie d\'une potion... Note des idées dans ton carnet !')}`}
+    await finished
+    queue_free()
+`, 'GDScript', 'scripts/eclats.gd')}`},
+      {t: 'Boum sur les ennemis', h: `<p>Tu connais la recette du moule. Dans <code>slime.gd</code>, en haut :</p>
+        ${code(`
+const ECLATS = preload("res://scenes/eclats.tscn")
+`, 'GDScript', 'slime.gd')}
+        <p>Et dans <code>mourir</code>, juste avant <code>queue_free()</code> :</p>
+        ${code(`
+    var e := ECLATS.instantiate()
+    e.position = position
+    get_parent().call_deferred("add_child", e)
+`, 'GDScript', 'slime.gd')}
+        ${vois('le slime vole en éclats. Fais pareil avec les autres ennemis.')}`},
+      {t: 'Ils s\'effacent', h: `<p>Les éclats disparaissent d'un coup, c'est dommage. Dans ${E('Color', 'Couleur')} → ${E('Color Ramp', 'Dégradé de couleur')}, crée un ${E('Gradient', 'Dégradé')} :</p>
+        ${M.schema('degrade', ['À la naissance : blanc, bien visible.', 'À la fin : blanc, mais transparent.'])}
+        ${vois('les éclats fondent dans l\'air. Beaucoup plus joli.')}
+        ${tip('Poussière sous les pieds, étincelles, bulles, fumée... Presque tout peut être fait avec des particules.')}`}
     ],
     defi: {t: 'Les traces de pas', h: '<p>Quand le héros marche dans la neige, de petites bouffées de neige sortent de ses pieds.</p>', indice: 'Un CPUParticles2D aux pieds du héros, avec peu de particules (4), une courte durée de vie (0,4 s) et ' + E('Emitting', 'Émission') + ' activé seulement quand le héros bouge.', solution: code(`
 # dans _physics_process, après move_and_slide() :
@@ -220,13 +314,23 @@ $Poussiere.emitting = velocity.length() > 10`) + '<p>CPUParticles2D « Poussiere
     fee: "Au cœur de la montagne, il fait tout noir, et je n'éclaire plus assez pour nous deux. Heureusement, quelques cristaux magiques brillent encore ! Godot sait calculer de vraies lumières en 2D. L'ambiance va être incroyable.",
     objectifs: ['Assombrir une salle avec CanvasModulate', 'Ajouter des PointLight2D', 'Donner une torche au héros'],
     etapes: [
-      {t: 'Éteindre la lumière', h: `<p>Dans ta salle de grotte, ajoute un node <b>CanvasModulate</b>. Règle sa ${E('Color', 'Couleur')} sur un bleu très sombre, par exemple <code>#1a2040</code>. Toute la salle devient sombre !</p>${warn('Le HUD est dans un CanvasLayer : il n\'est pas assombri. Ouf, on voit toujours ses cœurs !')}`},
-      {t: 'Des cristaux lumineux', h: `${ol(['Ajoute à un cristal un enfant <b>PointLight2D</b>.', 'Dans ' + E('Texture', 'Texture') + ' → <b>New GradientTexture2D</b>. Clique dessus : ' + E('Fill', 'Remplissage') + ' = <b>Radial</b>, ' + E('Fill From', 'Remplir depuis') + ' = (0,5 ; 0,5), ' + E('Fill To', 'Remplir jusqu\'à') + ' = (1 ; 0,5). Dans le ' + E('Gradient', 'Dégradé') + ', blanc au centre et noir sur le bord.', E('Color', 'Couleur') + ' = violet clair, ' + E('Energy', 'Énergie') + ' = 1,2, ' + E('Texture Scale', 'Échelle de texture') + ' = 2.'])}${fig(`<svg viewBox="0 0 300 120" width="300"><rect width="300" height="120" fill="#1a2040"/><defs><radialGradient id="lg5"><stop offset="0" stop-color="#d8b8ff" stop-opacity=".9"/><stop offset="1" stop-color="#d8b8ff" stop-opacity="0"/></radialGradient><radialGradient id="lg6"><stop offset="0" stop-color="#ffd890" stop-opacity=".9"/><stop offset="1" stop-color="#ffd890" stop-opacity="0"/></radialGradient></defs><circle cx="80" cy="60" r="55" fill="url(#lg5)"/><circle cx="210" cy="70" r="45" fill="url(#lg6)"/><rect x="74" y="50" width="12" height="18" fill="#b07aff"/>${spriteSVG('heros', 24).replace('<svg', '<svg x="198" y="58"')}</svg>`, 'Un cristal violet et la torche du héros dans le noir')}`},
-      {t: 'La torche du héros', h: `<p>Ajoute un PointLight2D au héros, nomme-le <code>Torche</code> (même texture que le cristal, couleur orangée, ${E('Texture Scale', 'Échelle de texture')} = 1,5). Pour qu'il « vacille » comme une vraie flamme :</p>${code(`
+      {t: 'Éteins tout', h: `<p>Crée une salle de grotte. Ajoute-lui un <b>CanvasModulate</b> : il teinte toute la salle.</p>
+        ${M.schema('nuit', ['Un bleu presque noir : <code>#1a2040</code>.'])}
+        ${vois('la salle plonge dans la nuit, mais tes cœurs restent bien visibles. Le HUD est sur sa propre feuille.')}`},
+      {t: 'Un cristal qui éclaire', h: `${ol(['Pose un cristal (un Sprite2D) et ajoute-lui un enfant <b>PointLight2D</b>.', 'Dans ' + E('Texture', 'Texture') + ', crée une <b>GradientTexture2D</b>, puis clique dessus.', 'Règle son remplissage pour dessiner un rond de lumière :'])}
+        ${M.schema('lumiere', [E('Fill', 'Remplissage') + ' : Radial, donc un rond.', 'Le départ : le centre.', 'La fin : le bord.', 'Le rond obtenu : blanc au milieu, noir autour.'])}
+        ${vois('un halo autour du cristal ! Mets sa ' + E('Color', 'Couleur') + ' en violet clair, et ' + E('Texture Scale', 'Échelle de texture') + ' sur 2 pour l\'agrandir.')}`},
+      {t: 'Une torche pour le héros', h: `<p>Ajoute au héros un <b>PointLight2D</b> nommé <code>Torche</code>. Même texture que le cristal, avec une couleur orange et ${E('Texture Scale', 'Échelle de texture')} = 1,5.</p>${fig(`<svg viewBox="0 0 300 120" width="300"><rect width="300" height="120" fill="#1a2040"/><defs><radialGradient id="lg5"><stop offset="0" stop-color="#d8b8ff" stop-opacity=".9"/><stop offset="1" stop-color="#d8b8ff" stop-opacity="0"/></radialGradient><radialGradient id="lg6"><stop offset="0" stop-color="#ffd890" stop-opacity=".9"/><stop offset="1" stop-color="#ffd890" stop-opacity="0"/></radialGradient></defs><circle cx="80" cy="60" r="55" fill="url(#lg5)"/><circle cx="210" cy="70" r="45" fill="url(#lg6)"/><rect x="74" y="50" width="12" height="18" fill="#b07aff"/>${spriteSVG('heros', 24).replace('<svg', '<svg x="198" y="58"')}</svg>`, 'Le cristal et la torche, dans le noir')}${vois('tu avances dans le noir avec ton petit rond de lumière. Qui est là ?')}`},
+      {t: 'La flamme tremble', h: `<p>Une vraie flamme n'est jamais tranquille. Trois lignes suffisent :</p>
+        ${code(`
 func _process(_delta: float) -> void:
     $Torche.energy = 1.0 + randf_range(-0.08, 0.08)
-`, 'GDScript', 'heros.gd')}${tip('Les lumières ne sont visibles que dans une salle avec un CanvasModulate sombre. Dans les plaines en plein jour, elles ne gênent pas. Tu peux aussi les éteindre avec <code>$Torche.enabled = false</code>.')}`},
-      {t: 'Des ombres (bonus)', h: `<p>Pour que les rochers projettent des ombres : coche ${E('Shadow', 'Ombre')} → ${E('Enabled', 'Activé')} sur la lumière, et ajoute aux rochers un <b>LightOccluder2D</b> avec un polygone qui suit leur forme (dessine-le en cliquant dans la vue 2D).</p>${info('Les ombres demandent plus de calculs. Utilise-les seulement là où elles comptent vraiment, par exemple autour de la torche du héros.')}`}
+`, 'GDScript', 'heros.gd')}
+        ${vois('la lumière vacille. Essaie 0,5 au lieu de 0,08 : ta torche est cassée !')}
+        ${tip('En plein jour, tu ne veux pas de torche ? <code>$Torche.enabled = false</code> l\'éteint.')}`},
+      {t: 'Des ombres (si tu veux)', h: `<p>Pour qu'un rocher fasse de l'ombre :</p>${ol(['Sur la lumière, coche ' + E('Shadow', 'Ombre') + ' → ' + E('Enabled', 'Activé') + '.', 'Ajoute au rocher un <b>LightOccluder2D</b>, et dessine sa forme en cliquant autour.'])}
+        ${vois('l\'ombre du rocher tourne quand tu marches autour. Magique.')}
+        ${info('Les ombres demandent beaucoup de calculs. Garde-les pour les grands moments.')}`}
     ],
     coffre: {t: 'La peur du noir', h: 'Dans les jeux, réduire ce que voit le joueur crée tout de suite du suspense. Une simple torche qui n\'éclaire qu\'autour du héros peut rendre un couloir vide terriblement inquiétant !'},
     bilan: ['CanvasModulate assombrit la scène', 'PointLight2D + GradientTexture2D radiale', 'Un petit hasard sur energy pour faire vaciller']},
@@ -235,7 +339,8 @@ func _process(_delta: float) -> void:
     fee: "Les créateurs de jeux parlent de « jus » (<i>juice</i>) : tous les petits effets qui rendent un jeu agréable à jouer. Un écran qui tremble, une pause d'un instant quand on frappe... Puis tu construiras ton donjon de cristal, avec toutes les énigmes du monde !",
     objectifs: ['Faire trembler la caméra', 'Un arrêt sur image (hit-stop) quand on frappe', 'Assembler le donjon de cristal'],
     etapes: [
-      {t: 'La caméra qui tremble', h: `<p>Attache un script à la Camera2D du héros et ajoute-la au groupe <code>camera</code> :</p>${code(`
+      {t: 'Tremblement de terre', h: `<p>Attache un script à la <b>Camera2D</b> du héros, et mets-la dans le groupe <code>camera</code>.</p>
+        ${code(`
 extends Camera2D
 
 var force: float = 0.0
@@ -249,15 +354,35 @@ func _process(delta: float) -> void:
         force = move_toward(force, 0.0, 20.0 * delta)
     else:
         offset = Vector2.ZERO
-`, 'GDScript', 'scripts/camera.gd')}<p>Depuis n'importe où : <code>get_tree().call_group("camera", "secouer", 3.0)</code>. Mets-le quand le héros est touché, ou quand un bloc tombe !</p>${info('<code>call_group()</code> appelle une fonction sur <b>tous</b> les nodes d\'un groupe. Pas besoin de savoir où se trouve la caméra !')}`},
-      {t: 'L\'arrêt sur image', h: `${code(`
-# Dans global.gd : figer le temps une fraction de seconde
+`, 'GDScript', 'scripts/camera.gd')}
+        <p>Puis secoue-la quand le héros a mal. Dans <code>prendre_degats</code>, juste après <code>$SonAie.play()</code> :</p>
+        ${code(`
+    get_tree().call_group("camera", "secouer", 3.0)
+`, 'GDScript', 'heros.gd')}
+        ${vois('laisse un slime te toucher : tout l\'écran tremble !')}
+        ${info('<code>call_group</code> appelle une fonction chez tous les membres d\'un groupe. Pas besoin de savoir où est la caméra.')}`},
+      {t: 'Le temps s\'arrête', h: `<p>Quand l'épée touche, le jeu se fige un tout petit instant. On ne le voit pas, on le <b>sent</b>.</p>
+        ${code(`
 func arret_sur_image(duree: float = 0.06) -> void:
     Engine.time_scale = 0.05
     await get_tree().create_timer(duree, true, false, true).timeout
     Engine.time_scale = 1.0
-`, 'GDScript', 'global.gd')}<p>Appelle <code>Global.arret_sur_image()</code> quand l'épée touche un ennemi. Le coup paraît beaucoup plus puissant !</p>${info('<code>Engine.time_scale</code> règle la vitesse du temps : 1 = normal, 0,5 = ralenti, 0,05 = presque figé. Le dernier <code>true</code> de <code>create_timer</code> veut dire « ce minuteur ignore le ralenti », sinon il durerait 20 fois plus longtemps !')}`},
-      {t: 'Le donjon de cristal', h: `<p>Assemble 4 ou 5 salles qui utilisent tout ce que tu as appris dans ce monde :</p>${ul(['une salle de blocs à pousser', 'une salle à plaques de pression', 'un lac gelé à traverser', 'une grotte sombre éclairée par des cristaux', 'la salle du boss avec une porte qui ne s\'ouvre qu\'avec la « clé de cristal »'])}${tip('Place une statue de sauvegarde (monde 4) au milieu du donjon. Le joueur sera content de ne pas tout recommencer !')}${fee('Les sages des Pics de Givre seraient fiers de toi ! Prépare-toi à affronter le Golem de Givre : ses questions portent sur tout le monde 5.')}`}
+`, 'GDScript', 'global.gd')}
+        ${code(`
+func _on_epee_body_entered(body: Node2D) -> void:
+    if body.has_method("subir_coup"):
+        body.subir_coup(1, global_position)
+        Global.arret_sur_image()
+`, 'GDScript', 'heros.gd')}
+        ${vois('frappe un ennemi : le coup paraît deux fois plus lourd. Essaie 0,3 pour exagérer.')}
+        ${info('<code>time_scale</code> est la vitesse du temps : 1, c\'est normal. 0,05, c\'est presque figé.')}`},
+      {t: 'Avec et sans', h: `<p>Joue une minute. Puis mets un <code>#</code> devant les deux lignes que tu viens d'ajouter dans <code>heros.gd</code>, et rejoue.</p>
+        ${M.schema('idee_jus', ['Le même coup, sans rien.', 'Avec le tremblement, la pause et les éclats.'])}
+        ${vois('... la différence. Ces petits riens s\'appellent le « jus » d\'un jeu. Enlève les <code>#</code>, bien sûr !')}`},
+      {t: 'Le donjon de cristal', h: `<p>Tu as tout ce qu'il faut. Une idée par salle, de la plus simple à la plus dure :</p>
+        ${M.schema('idee_donjon', ['Des blocs à pousser.', 'Des plaques et une porte de glace.', 'Un lac gelé à traverser.', 'Une grotte sombre, avec ta torche.', 'La salle du boss, fermée à clé.'])}
+        ${tip('Pose une statue de sauvegarde au milieu. Personne n\'aime tout recommencer.')}
+        ${fee('Les sages des Pics de Givre seraient fiers de toi ! Prépare-toi pour le Golem : ses questions portent sur tout le monde 5.')}`}
     ],
     defi: {t: 'Le héros qui s\'écrase', h: '<p>Ajoute un effet « écraser-étirer » au héros quand il est touché : il s\'aplatit (scale 1,3 × 0,7) puis revient à la normale avec un rebond.</p>', indice: 'Un tween sur <code>anim.scale</code> avec <code>.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)</code> pour le retour.', solution: code(`
 func ecraser() -> void:
