@@ -532,7 +532,7 @@ func devenir_invincible() -> void:
         ${vois('rentre dans un slime, ressors, rentre encore : un seul cœur perdu.')}
         ${info('<code>await</code> veut dire « attends la sonnerie ». Le reste du jeu continue pendant ce temps.')}`},
       {t: 'Boum, tu recules', h: `<p>On veut que le héros soit poussé <b>loin</b> de l'ennemi. Il a besoin de savoir d'où vient le coup.</p>
-        ${M.schema('jeu_recul', ['L\'ennemi dit où il est.', 'Le héros est poussé de l\'autre côté...', '... et s\'arrête un peu plus loin.'])}
+        ${M.schema('jeu_recul', ['L\'ennemi dit où il est.', 'Le héros clignote, et il est poussé de l\'autre côté...', '... puis il s\'arrête un peu plus loin.'])}
         ${code(`
 var recul := Vector2.ZERO
 

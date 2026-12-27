@@ -180,7 +180,7 @@ func subir_coup(degats: int, _depuis: Vector2) -> void:
     if vie <= 0:
         queue_free()
 `, 'GDScript', 'slime.gd')}
-        ${M.schema('jeu_flash', ['Avant.', 'Pendant un instant, il devient tout blanc.', 'Et il reprend sa couleur.'])}
+        ${M.schema('jeu_flash', ['Avant.', 'Pendant un instant, il devient presque tout blanc.', 'Et il reprend sa couleur.'])}
         ${vois('le slime clignote quand tu le frappes. Tout de suite, l\'épée paraît plus forte.')}
         ${info('Une couleur plus grande que 1 éclaire l\'image. Ici, 4 fois plus.')}`},
       {t: 'Et il recule', h: `<p>Même recette que pour le héros. Ajoute la variable, et une ligne dans <code>subir_coup</code> (enlève le tiret bas de <code>_depuis</code>) :</p>

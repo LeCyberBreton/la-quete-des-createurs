@@ -20,7 +20,7 @@ const W7 = {
       {t: 'Neuf fois plus grand', h: `<p>Ton boss fait <b>48 × 48</b>. Pour ne pas t'y perdre, dessine-le par morceaux, un calque à la fois :</p>
         ${M.schema('px_boss', ['Les ailes, tout au fond.', 'Le corps.', 'Les détails : couronne, armure, bijoux.', 'La lumière : les yeux et ce qui brille.'])}
         ${vois('un monstre qui fait presque peur. Mets-le à côté de ton héros pour comparer !')}`},
-      {t: 'Trois humeurs', h: `${M.schema('px_humeurs', ['<b>repos</b> (4 images) : ses ailes battent doucement.', '<b>attaque</b> (3 images) : il lève les bras.', '<b>vulnerable</b> (2 images) : il est à genoux, épuisé.'])}
+      {t: 'Trois humeurs', h: `${M.schema('px_humeurs', ['<b>repos</b> (4 images) : sa cape bouge doucement.', '<b>attaque</b> (3 images) : il lève les bras.', '<b>vulnerable</b> (2 images) : il est à genoux, épuisé.'])}
         <p>Fais une étiquette par humeur, comme pour ton héros. Puis exporte <code>boss.png</code>.</p>
         ${vois('on devine son humeur sans rien lire. C\'est ça qui aidera le joueur à le battre.')}`},
       {t: 'Une boule d\'ombre et une arène', h: `${ul(['Une <b>boule d\'ombre</b> de 8 × 8, bien visible : <code>boule_ombre.png</code>.', 'Trois tuiles pour l\'arène : une dalle noire, une dalle à ligne dorée, un pilier brisé.', 'Une salle toute simple avec ces tuiles : <code>arene.tscn</code>. Laisse beaucoup de place pour courir !'])}
@@ -155,7 +155,7 @@ func attaque_spirale() -> void:
 `, 'GDScript', 'scripts/boss.gd')}
         <p>Pour la voir, remplace <code>attaque_cercle()</code> par <code>attaque_spirale()</code> dans <code>commencer</code>.</p>
         ${vois('un tourbillon hypnotique. Tourne avec lui !')}`},
-      {t: 'La charge', h: `${M.schema('jeu_charge', ['Il clignote en rouge : attention...', '... il fonce là où tu étais. Pousse-toi !'])}
+      {t: 'La charge', h: `${M.schema('jeu_charge', ['Il clignote en rouge : attention...', '... il fonce là où tu étais. Tu t\'es poussé à temps !'])}
         ${code(`
 var direction_charge := Vector2.ZERO
 
@@ -218,11 +218,12 @@ func attaque_eventail() -> void:
       {t: 'Une barre digne d\'un roi', h: `<p>Dans <code>arene.tscn</code>, ajoute :</p>
         ${M.schema('barre_boss', ['Un CanvasLayer nommé <code>InterfaceBoss</code>.', 'Un Label avec le nom de ton boss.', 'Une ProgressBar en bas de l\'écran, de 260 × 8.', 'Le résultat.'])}
         ${tip('Pour les couleurs : ' + E('Theme Overrides', 'Surcharges du thème') + ' → ' + E('Styles', 'Styles') + '. Un <b>StyleBoxFlat</b> rouge pour ' + E('Fill', 'Remplissage') + ', un noir à bord doré pour ' + E('Background', 'Fond') + '.')}`},
-      {t: 'Elle descend !', h: `<p>Le boss sonne à chaque coup reçu. L'arène l'écoute. Donne-lui ce script :</p>
+      {t: 'Elle descend !', h: `<p>Le boss sonne à chaque coup reçu. L'arène l'écoute. Donne-lui un nouveau script, <code>scripts/arene.gd</code>, à la place de <code>salle.gd</code> :</p>
         ${code(`
-extends Node2D
+extends "res://scripts/salle.gd"   # l'arène est une salle, avec un boss en plus
 
 func _ready() -> void:
+    super()                         # d'abord, tout ce que fait une salle
     $Boss.vie_change.connect(_on_boss_vie_change)
 
 func _on_boss_vie_change(vie: int, vie_max: int) -> void:

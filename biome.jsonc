@@ -34,7 +34,7 @@
           "$", "$$", "CHEATS", "CK_GLOBAL_4", "CK_GLOBAL_6", "CK_HEROS_1", "CK_HEROS_2",
           "CK_HEROS_3", "CK_HEROS_6", "E", "G", "GLOSS", "K", "M", "PARENT_HTML", "PAL", "SPRITES", "tok",
           "WORLDS", "DEPART", "DEPART_POLICE", "TUILES", "PASSAGES", "legend", "SCHEMAS", "CAPTURES", "ICONES", "I",
-          "repere", "boite", "damier", "plan", "ILE", "PLAINE",
+          "repere", "boite", "plan", "PLAINE",
           "boutonDepart", "fichiersDepart", "png", "rvb", "toile", "zip", "carte", "code", "controle", "decor", "demo", "dessinValide", "esc", "fee", "fig", "hasard", "hlGD", "info", "lancerPrologue", "leverPied", "math", "modal",
           "ol", "nbSecrets", "prologueHTML", "rangsDessin", "runDemos", "SECRETS", "sfx", "spriteSVG", "tbl", "tip", "tok", "ul", "vois", "warn"
         ]
