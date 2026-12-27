@@ -386,19 +386,25 @@ test('starter game: the hero script is the one of the first checkpoint', () => {
   assert.equal(bare(guide.DEPART['scripts/heros.gd']), bare(guide.CK_HEROS_1));
 });
 
-test('a save from the former first world keeps its points but not its ticks', () => {
-  const old = { xp: 90, steps: { '1-1:0': 5, prologue: 6 }, done: { '1-1': 5, '2-1': 7 }, chests: { '1-1': 5 } };
+test('a save from any former version keeps every finished session', () => {
+  const old = { xp: 90, steps: { '1-1:0': 5, '1-2:0': 5, '2-1:0': 5, '3-1:0': 5, prologue: 6 }, done: { '1-1': 5, '2-1': 7 }, chests: { '1-1': 5 }, hints: { '1-2': 5 } };
   const { S } = loadGuide(old);
-  assert.deepEqual([S.xp, { ...S.steps }, { ...S.done }, { ...S.chests }], [90, { prologue: 6 }, { '2-1': 7 }, {}]);
-  assert.deepEqual({ ...loadGuide({ ...old, quiz: { 1: 9 } }).S.done }, old.done);
-  assert.deepEqual({ ...loadGuide({ ...old, plan: 2 }).S.done }, old.done);
+  assert.deepEqual([S.xp, { ...S.done }, { ...S.chests }, { ...S.hints }], [90, old.done, old.chests, old.hints]);
+  // The ticks of an unfinished session that was redrawn no longer match its steps.
+  assert.deepEqual({ ...S.steps }, { '1-1:0': 5, '2-1:0': 5, prologue: 6 });
+  assert.deepEqual({ ...loadGuide({ ...old, plan: 2 }).S.steps }, { '1-1:0': 5, '1-2:0': 5, '2-1:0': 5, prologue: 6 });
+  assert.deepEqual({ ...loadGuide({ ...old, plan: 3 }).S.steps }, old.steps);
 });
 
-test('a save made before worlds 2 to 7 were redrawn only loses their open ticks', () => {
-  const old = { plan: 2, xp: 90, steps: { '1-1:0': 5, '2-1:0': 5, '3-1:0': 5 }, done: { '2-1': 7 } };
-  const { S } = loadGuide(old);
-  assert.deepEqual([S.xp, { ...S.steps }, { ...S.done }], [90, { '1-1:0': 5, '2-1:0': 5 }, { '2-1': 7 }]);
-  assert.deepEqual({ ...loadGuide({ ...old, plan: 3 }).S.steps }, old.steps);
+test('sessions of the first world erased by a former version come back', () => {
+  const done = (saved) => Object.keys(loadGuide(saved).S.done).sort();
+  const days = { '2026-01-10': 2, '2026-01-11': 1 };
+  assert.deepEqual(done({ plan: 3, stats: { days } }), ['1-1', '1-2', '1-3']);
+  // One session finished since then, and a challenge for two, which no day counts.
+  assert.deepEqual(done({ plan: 3, done: { '1-1': 5, duo1: 5 }, stats: { days: { ...days, '2026-01-12': 1 } } }), ['1-1', '1-2', '1-3', 'duo1']);
+  // Nothing is made up when nothing is missing, or once the save is up to date.
+  assert.deepEqual(done({ plan: 3, done: { '1-4': 5 }, stats: { days: { '2026-01-10': 1 } } }), ['1-4']);
+  assert.deepEqual(done({ plan: 4, stats: { days } }), []);
 });
 
 test('escaped text is safe in an attribute too', () => {
