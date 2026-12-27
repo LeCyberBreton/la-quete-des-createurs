@@ -55,9 +55,9 @@ const W4 = {
     etapes: [
       {t: 'Une affiche pour ton jeu', h: `${ol(['Nouvelle scène → <b>' + E('User Interface', 'Interface utilisateur') + '</b>. Renomme le node en <code>Titre</code>.', 'Ajoute un <b>TextureRect</b> nommé <code>Fond</code> avec une belle image de 320 × 180.', 'Ajoute un <b>Label</b> nommé <code>NomDuJeu</code>, bien grand. Écris « {JEU} ».', 'Sauvegarde : <code>scenes/titre.tscn</code>.'])}
         ${M.schema('plein_ecran', ['Clique sur <code>Fond</code>. <code>Titre</code>, lui, remplit déjà tout l\'écran.', 'Au-dessus de la vue, clique sur le rond vert avec une croix.', 'Prends le dernier carré, en bas à droite : c\'est ' + E('Full Rect', 'Rectangle complet') + '. L\'image remplit tout l\'écran.'])}`},
-      {t: 'Trois boutons', h: `${ol(['Ajoute à <code>Titre</code> un <b>VBoxContainer</b> nommé <code>Boutons</code>.', 'Ajoute-lui un <b>Button</b> nommé <code>Jouer</code>, et écris « Jouer » dans ' + E('Text', 'Texte') + '.', K('Ctrl', 'D') + ' deux fois, puis change les noms et les textes : <code>Continuer</code>, <code>Quitter</code>.'])}
+      {t: 'Trois boutons', h: `${ol(['Ajoute à <code>Titre</code> un <b>VBoxContainer</b> nommé <code>Boutons</code>.', 'Ajoute-lui un <b>Button</b> nommé <code>Jouer</code>, et écris « Jouer » dans ' + E('Text', 'Texte') + '.', 'Clic droit sur <code>Jouer</code> → ' + E('Duplicate', 'Dupliquer') + ', deux fois. Puis change les noms et les textes : <code>Continuer</code>, <code>Quitter</code>.'])}
         ${M.schema('jeu_titre', ['Le nom de ton jeu.', 'Les trois boutons, rangés par le VBoxContainer.'])}
-        ${vois(K('F6') + ' : ton écran titre. Les boutons s\'enfoncent, mais ne font rien.')}`},
+        ${vois('lance la scène avec ' + I('clap') + ' : ton écran titre. Les boutons s\'enfoncent, mais ne font rien.')}`},
       {t: 'Quitter, le plus simple', h: `<p>Attache un script à <code>Titre</code>, puis connecte le signal <code>pressed</code> de <code>Quitter</code>.</p>
         ${M.schema('signal_bouton', ['Choisis le bouton.', '<code>pressed()</code> : ce signal sonne quand on clique.'])}
         ${code(`
@@ -91,8 +91,8 @@ func _on_jouer_pressed() -> void:
 `, 'GDScript', 'scripts/titre.gd')}
         ${vois('Jouer t\'envoie sur la carte, et l\'histoire recommence au début. <code>Continuer</code> attendra la séance 6.')}`},
       {t: 'Le premier écran', h: `<p>Ton jeu doit s'ouvrir sur ce titre.</p>
-        ${M.schema('scene_principale', ['Clic droit sur <code>titre.tscn</code>.', 'Prends ' + E('Set as Main Scene', 'Définir comme scène principale') + ' : c\'est elle qui s\'ouvrira avec ' + K('F5') + '.'])}
-        ${vois(K('F5') + ' : le titre apparaît en premier. On dirait un vrai jeu, non ? 🎬')}`},
+        ${M.schema('scene_principale', ['Clic droit sur <code>titre.tscn</code>.', 'Prends ' + E('Set as Main Scene', 'Définir comme scène principale') + ' : c\'est elle qui s\'ouvrira avec ' + I('jouer') + '.'])}
+        ${vois('lance le jeu avec ' + I('jouer') + ' : le titre apparaît en premier. On dirait un vrai jeu, non ? 🎬')}`},
       {t: 'Un titre qui flotte', h: `<p>Ajoute ces trois lignes à la fin de <code>_ready</code> :</p>
         ${code(`
     var t := create_tween().set_loops()

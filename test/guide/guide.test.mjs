@@ -413,6 +413,6 @@ test('names shared between files in biome.jsonc are still declared', () => {
     .filter((file) => file.endsWith('.js'))
     .map((file) => read(`guide/src/${file}`)).join('\n');
   const declared = new Set([...sources.matchAll(/^(?:const|let|function)\s+([\w$]+)/gm)].map((m) => m[1]));
-  for (const name of ['WORLDS', 'DEPART', 'DEPART_POLICE', 'CAPTURES']) declared.add(name); // written by guide/build.py
+  for (const name of ['WORLDS', 'DEPART', 'DEPART_POLICE', 'CAPTURES', 'ICONES']) declared.add(name); // written by guide/build.py
   assert.deepEqual(names.filter((name) => !declared.has(name)), []);
 });

@@ -228,7 +228,7 @@ PAGES.index = (qs) => {
   <div id="toc">${WORLDS.map(w => `<div class="card ${worldUnlocked(w) ? '' : 'locked'}" style="border-left:10px solid var(--w${w.id})"><h2>${spriteSVG(w.ico, 28)} ${w.bonus ? 'Bonus' : 'Monde ' + w.id} · ${w.nom} ${worldUnlocked(w) ? '' : '🔒'}</h2>
     <div class="toc">${w.seances.filter(s => !tag || (s.tags || []).includes(tag)).map(s => `<a href="#seance/${s.id}">${S.done[s.id] ? '✅' : '▫️'} ${s.num}. ${s.titre}</a>`).join('') || '<span class="muted">Aucune séance pour ce thème.</span>'}</div>
     ${w.quiz ? `<a href="#quiz/${w.id}">⚔️ Boss : ${w.boss}</a>` : ''}</div>`).join('')}
-    <div class="card"><h2>🧭 Autres pages</h2><div class="toc"><a href="#bestiaire">🐉 Le Bestiaire des termes</a><a href="#pense-betes">📜 Pense-bêtes (raccourcis)</a><a href="#profil">🎒 Mon profil, badges et carnet</a><a href="#parent">🔐 Espace parent</a></div></div></div>`;
+    <div class="card"><h2>🧭 Autres pages</h2><div class="toc"><a href="#bestiaire">🐉 Le Bestiaire des termes</a><a href="#pense-betes">📜 Pense-bêtes (boutons et menus)</a><a href="#profil">🎒 Mon profil, badges et carnet</a><a href="#parent">🔐 Espace parent</a></div></div></div>`;
 };
 let SEARCH_IDX = null;
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -264,7 +264,7 @@ PAGES.bestiaire = (id) => {
 PAGES['pense-betes'] = () => {
   setWorldColor(null);
   return `<h1>📜 Pense-bêtes</h1><p class="noprint">Garde ces fiches près de toi. <button class="btn small" onclick="window.print()">🖨️ Imprimer</button></p>
-  ${CHEATS.map(c => `<div class="card"><h2>${c.titre}</h2><div class="tw"><table class="t kbd-tbl"><tr><th>Touche ou action</th><th>Effet</th></tr>${c.rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div></div>`).join('')}`;
+  ${CHEATS.map(c => `<div class="card"><h2>${c.titre}</h2><div class="tw"><table class="t kbd-tbl"><tr><th>Bouton, menu ou touche</th><th>Effet</th></tr>${c.rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div></div>`).join('')}`;
 };
 PAGES.profil = () => {
   setWorldColor(null);

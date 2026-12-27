@@ -27,6 +27,9 @@ for name, views in marks.items():
     for i, view in enumerate(views, 1):
         view['src'] = b64(shots/f'{name}-{i}.webp')
 js += f"const CAPTURES = {json.dumps(marks, separators=(',', ':'))};\n"
+# The buttons of both programs, shown inside the sentences.
+icons = {p.stem: b64(p) for p in sorted((shots/'icones').glob('*.webp'))}
+js += f"const ICONES = {json.dumps(icons, separators=(',', ':'))};\n"
 js += '\n'.join((src/f).read_text(encoding='utf-8') for f in order)
 worlds = [w for w in ['W1','W2','W3','W4','W5','W6','W7','WB'] if f"const {w} =" in js]
 js += f"\nconst WORLDS = [{','.join(worlds)}];\n"

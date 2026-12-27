@@ -17,13 +17,13 @@ const W2 = {
       {t: 'Une nouvelle salle en 30 secondes', h: `${ol(['Dans le dock ' + E('FileSystem', 'Système de fichiers') + ', clic droit sur <code>scenes/salle_1.tscn</code> → ' + E('Duplicate...', 'Dupliquer...') + '. Nom : <code>desert_1.tscn</code>.', 'Ouvre la copie. Renomme le premier node en <code>Desert1</code>.', 'Clique sur <code>Quete</code>, et écris <code>desert</code> dans la case <b>Cle</b>.'])}
         ${M.schema('desert_cle', ['Le premier node a son nouveau nom.', 'Le node à choisir.', 'Le nom de l\'histoire de cette salle.'])}
         ${tip('Pour raconter une histoire dans le désert, ajoute <code>desert_debut</code> et <code>desert_fin</code> dans <code>histoire.gd</code>, comme à la séance 1-10.')}`},
-      {t: 'Un passage sur la carte', h: `${ol(['Ouvre <code>carte.tscn</code>. Choisis un passage et copie-le avec ' + K('Ctrl', 'D') + '.', 'Pose la copie sur l\'herbe, loin des autres.', 'Règle ses trois cases dans l\'' + E('Inspector', 'Inspecteur') + '.'])}
+      {t: 'Un passage sur la carte', h: `${ol(['Ouvre <code>carte.tscn</code>. Clic droit sur un passage → ' + E('Duplicate', 'Dupliquer') + '.', 'Pose la copie sur l\'herbe, loin des autres.', 'Règle ses trois cases dans l\'' + E('Inspector', 'Inspecteur') + '.'])}
         ${M.schema('vers_desert', ['Ton nouveau passage.', 'La salle où il mène.', 'Le nom écrit au-dessus.', '0 : il est ouvert tout de suite.'])}
-        ${vois('lance le jeu avec ' + K('F5') + ' et marche sur le passage. Te voilà dans ta nouvelle salle !')}`},
+        ${vois('lance le jeu avec ' + I('jouer') + ' et marche sur le passage. Te voilà dans ta nouvelle salle !')}`},
       {t: 'Pousse les murs', h: `<p>Un désert, c'est grand. Le tien fera <b>quatre écrans</b>.</p>${ol(['Ouvre <code>desert_1.tscn</code> et clique sur <code>Sol</code>.', 'Avec l\'outil rectangle de l\'onglet TileMap, peins du sol vers la <b>droite</b> et vers le <b>bas</b>. Vise environ 40 tuiles de large et 22 de haut.', 'Efface les anciens murs du milieu, puis fais le tour avec des murs.'])}
         ${M.schema('idee_ecrans', ['L\'écran que tu avais : 20 × 11 tuiles.', 'La même taille, à droite.', 'La même taille, en dessous.', 'Et le dernier coin.'])}
-        ${vois('lance la salle seule avec ' + K('F6') + ' et marche vers la droite. Oups, le héros sort de l\'image ! Il lui faut une caméra.')}`},
-      {t: 'La caméra qui suit', h: `${ol(['Ouvre <code>heros.tscn</code> et clique sur <code>Heros</code>.', 'Ajoute-lui un enfant (' + K('Ctrl', 'A') + ') : <b>Camera2D</b>.', 'Sauvegarde, puis relance <code>desert_1</code> avec ' + K('F6') + '.'])}
+        ${vois('lance la salle seule avec ' + I('clap') + ' et marche vers la droite. Oups, le héros sort de l\'image ! Il lui faut une caméra.')}`},
+      {t: 'La caméra qui suit', h: `${ol(['Ouvre <code>heros.tscn</code> et clique sur <code>Heros</code>.', 'Ajoute-lui un enfant avec ' + I('plus') + ' : <b>Camera2D</b>.', 'Retourne dans l\'onglet <code>desert_1</code> et relance-le avec ' + I('clap') + '.'])}
         ${warn('Tu avais déjà posé une <code>Camera2D</code> dans une salle ? Supprime-la : une seule caméra suffit, celle du héros.')}
         ${M.schema('camera', ['La caméra, rangée sous le héros. C\'est tout !'])}
         ${vois('le héros reste au milieu, et c\'est le désert qui défile. 🎥')}
@@ -91,7 +91,7 @@ func _on_body_exited(body: Node2D) -> void:
       {t: 'Les couleurs du désert', h: `${ol(['Dans le panneau ' + E('Palettes', 'Palettes') + ', clique sur la palette avec un +. Écris « Désert » dans ' + E('Name', 'Nom') + ', puis <b>OK</b>.', 'Choisis une couleur, puis range-la avec <b>＋</b>.', 'Recommence avec les autres. Leurs codes : <code>#5a2a3a</code>, <code>#8a5cd0</code>, <code>#c25e14</code>, <code>#e0a050</code>, <code>#f0c070</code>, <code>#ffe0a0</code>, <code>#fff4c0</code>.'])}
         ${M.schema('px_palette', ['Créer une nouvelle palette.', 'Y ranger la couleur choisie.'])}
         ${info('Secret d\'artiste : l\'ombre du sable n\'est pas grise. Elle est violette ou rouge foncé !')}`},
-      {t: 'Des dunes en trois coups de brosse', h: `<p>L'outil ${E('Shading', 'Ombrage')} (${K('U')}) éclaircit ou assombrit les pixels que tu touches. En mode <b>Color Replace</b>, il passe d'une couleur de ta palette à la suivante.</p>
+      {t: 'Des dunes en trois coups de brosse', h: `<p>L'outil ${E('Shading', 'Ombrage')} ${I('px_ombrage')} éclaircit ou assombrit les pixels que tu touches. En mode <b>Color Replace</b>, il passe d'une couleur de ta palette à la suivante.</p>
         ${M.schema('px_ombrage', ['Le mode à choisir.', 'Puis clique sur ton sable dans la palette. Sans ça, l\'outil attend.'])}
         ${vois('passe l\'outil sur ton sable : le haut des dunes brille, le bas s\'assombrit.')}`},
       {t: 'Deux tuiles, et c\'est parti', h: `<p>On commence petit, pour voir le désert dans le jeu tout de suite.</p>${ol(['Crée une toile de <b>64 × 32</b>, avec la grille de 16 × 16.', 'Remplis <b>toute</b> la toile de sable : tes huit cases sont déjà prêtes.', 'Dans la deuxième case, dessine une pierre de pyramide.', 'Exporte dans <code>art</code> : <code>tuiles_desert.png</code>.'])}
@@ -100,8 +100,8 @@ func _on_body_exited(body: Node2D) -> void:
         ${M.schema('atlas', ['L\'onglet des planches.', 'Ta planche, sous celle de la plaine.', 'Godot découpe les tuiles tout seul.'])}
         ${vois('dans l\'onglet TileMap, tes tuiles de sable sont là. Peins un grand bout de désert !')}`},
       {t: 'La pierre doit bloquer', h: `<p>Rends la pierre solide, comme à la séance 1-8 : onglet TileSet, mode ${E('Paint', 'Peindre')}, ${E('Physics Layer 0', 'Couche physique 0')}, puis un clic sur la tuile de pierre. Construis ensuite les murs de ta salle avec elle.</p>
-        ${vois(K('F6') + ' : le sable se traverse, la pierre te bloque. Tout est encore gris ? Ramasse les rubis pour voir tes couleurs.')}`},
-      {t: 'Remplis les six autres cases', h: `<p>À ton rythme, dessine le reste dans la même image, puis exporte avec ${K('Ctrl', 'E')}.</p>${tbl(['Case', 'Idée'], [['3 et 4', 'sable ridé, pierre fissurée'], ['5 et 6', 'palmier, cactus'], ['7 et 8', 'dalles dorées, statue']])}
+        ${vois('lance la salle avec ' + I('clap') + ' : le sable se traverse, la pierre te bloque. Tout est encore gris ? Ramasse les rubis pour voir tes couleurs.')}`},
+      {t: 'Remplis les six autres cases', h: `<p>À ton rythme, dessine le reste dans la même image, puis remplace le fichier : ${E('File', 'Fichier')} → <b>Export tuiles_desert.png</b> (ou <b>Overwrite</b>, si tu as rouvert l'image).</p>${tbl(['Case', 'Idée'], [['3 et 4', 'sable ridé, pierre fissurée'], ['5 et 6', 'palmier, cactus'], ['7 et 8', 'dalles dorées, statue']])}
         ${vois('dès que tu exportes, Godot remplace les tuiles dans toutes tes salles.')}`},
       {t: 'Une créature mythique', h: `<p>Invente un habitant du désert : un griffon, un chat-lion ailé, un serpent à plumes... En <b>16 × 16</b> ou <b>32 × 32</b>, avec au moins deux calques.</p><div class="center">${spriteSVG('scarabee', 80)}</div>${tip('La recette : la tête d\'un animal, le corps d\'un autre, et un détail magique. Note tes idées dans ton <a href="#profil">carnet</a>, elles serviront plus tard !')}`}
     ],
@@ -288,7 +288,7 @@ func _on_body_entered(body: Node2D) -> void:
       {t: 'Un cœur à l\'écran', h: `${ol(['Ouvre <code>hud.tscn</code>. Ajoute à <code>HUD</code> un <b>HBoxContainer</b> nommé <code>Coeurs</code>, en haut à gauche.', 'Ajoute à <code>Coeurs</code> un enfant <b>TextureRect</b>.', 'Glisse <code>coeur.png</code> dans sa case ' + E('Texture', 'Texture') + '.'])}
         ${M.schema('un_coeur', ['La boîte qui range les cœurs.', 'Le premier cœur.', 'Son image.'])}
         ${vois('un cœur, en haut à gauche de l\'écran.')}`},
-      {t: 'Et de trois !', h: `<p>Choisis le <code>TextureRect</code> et appuie deux fois sur ${K('Ctrl', 'D')}. Descends <code>LabelRubis</code> un peu plus bas s'il gêne.</p>
+      {t: 'Et de trois !', h: `<p>Clic droit sur le <code>TextureRect</code> → ${E('Duplicate', 'Dupliquer')}. Fais-le deux fois. Descends <code>LabelRubis</code> un peu plus bas s'il gêne.</p>
         ${M.schema('jeu_coeurs', ['Les trois cœurs se rangent tout seuls, côte à côte.', 'Le compteur de rubis, en dessous.'])}
         ${info('Un <b>HBoxContainer</b> range ses enfants en ligne. Un <b>VBoxContainer</b> les range en colonne. Un <b>GridContainer</b>, en grille.')}`},
       {t: 'Le grimoire sonne aussi pour les vies', h: `<p>Même idée que pour les rubis. Remplace la ligne <code>var vies</code> :</p>

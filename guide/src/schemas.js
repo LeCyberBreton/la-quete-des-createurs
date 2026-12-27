@@ -28,7 +28,7 @@ const SCHEMAS = {
   jeu: () => `<div class="s-jeu">${plan(ILE, [['passage1', 3, 1], ['passage1', 10, 1], ['passage1', 3, 5], ['passage0', 10, 5], ['heros', 6, 4]], [], {gris: true})}<p>{FEE} : Enfin ! Regarde l'île... Toute grise !</p></div>`,
 };
 // Les captures viennent de guide/captures : build.py les range dans CAPTURES, avec leurs repères en pixels.
-const PXO = ['pixelorama', 'seau', 'couronne', 'export_monstre', 'nouveau', 'clone', 'images', 'planche', 'grille16'];
+const PXO = ['pixelorama', 'seau', 'ecraser', 'couronne', 'export_monstre', 'nouveau', 'clone', 'images', 'planche', 'grille16'];
 const logiciel = nom => PXO.includes(nom) || nom.startsWith('px_') ? 'Pixelorama 1.2' : 'Godot 4.8';
 const capture = nom => `<div class="s-vues">${CAPTURES[nom].map(({w, h, z, src}) => {
   const cadres = z.map(([n, x, y, l, t]) => `<span class="s-cadre rep" style="left:${(x / w * 100).toFixed(2)}%;top:${(y / h * 100).toFixed(2)}%;width:${(l / w * 100).toFixed(2)}%;height:${(t / h * 100).toFixed(2)}%">${repere(n)}</span>`);

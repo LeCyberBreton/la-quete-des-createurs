@@ -6,6 +6,10 @@ const E = (en, fr) => `<span class="en" data-tr="${esc(fr)}">${en}</span>`;
 // Lien vers le Bestiaire (glossaire)
 const G = (txt, id) => `<a class="gl" data-g="${id}" href="#bestiaire/${id}">${txt}</a>`;
 const K = (...keys) => keys.map(k => `<span class="key">${k}</span>`).join('+');
+// Le vrai bouton du logiciel, au milieu d'une phrase
+const NOMS_ICONES = {jouer: 'triangle', clap: 'clap', stop: 'carré', pause: 'pause', plus: 'plus', instancier: 'maillon', selection: 'flèche', deplacer: 'croix fléchée', tourner: 'flèche ronde', agrandir: 'flèches opposées', centrer: 'quatre flèches vers le centre',
+  px_rectangle: 'rectangle en pointillés', px_crop: 'cadre', px_bouger: 'croix fléchée', px_zoom: 'loupe', px_main: 'main', px_pipette: 'pipette', px_crayon: 'crayon', px_gomme: 'gomme', px_seau: 'pot de peinture', px_ombrage: 'dégradé', px_ligne: 'trait', px_carre: 'carré', px_rond: 'rond', px_lire: 'triangle'};
+const I = nom => `<img class="ico-log" src="data:image/webp;base64,${ICONES[nom]}" alt="[${NOMS_ICONES[nom]}]">`;
 const info = h => `<div class="info"><b>ℹ️ Bon à savoir.</b> ${h}</div>`;
 const warn = h => `<div class="warn"><b>⚠️ Attention !</b> ${h}</div>`;
 const tip = h => `<div class="tip"><b>💡 Astuce.</b> ${h}</div>`;
